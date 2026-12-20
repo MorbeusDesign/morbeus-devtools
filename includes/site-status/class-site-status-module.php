@@ -110,7 +110,7 @@ class Site_Status_Module extends Module {
 	}
 
 	/**
-	 * Adds the widget's few style rules to the dashboard stylesheet.
+	 * Loads the widget stylesheet on the dashboard only.
 	 *
 	 * @param string $hook_suffix Current admin page.
 	 * @return void
@@ -120,20 +120,11 @@ class Site_Status_Module extends Module {
 			return;
 		}
 
-		$css = '#dashboard-widgets .morbeus-devtools-site-status h3{margin:1.25em 0 .25em;font-size:14px;font-weight:600}'
-			. '.morbeus-devtools-site-status__table{width:100%;border-collapse:collapse}'
-			. '.morbeus-devtools-site-status__table th,.morbeus-devtools-site-status__table td{padding:3px 0;text-align:start;vertical-align:top;border-bottom:1px solid #f0f0f1}'
-			. '.morbeus-devtools-site-status__table th{width:45%;padding-inline-end:8px;font-weight:400;color:#50575e}'
-			. '.morbeus-devtools-site-status__table code{padding:0 3px;font-size:12px;overflow-wrap:anywhere}'
-			. '.morbeus-devtools-site-status__hints{margin:0}'
-			. '.morbeus-devtools-site-status__hints li,.morbeus-devtools-site-status__ok{display:flex;gap:6px;align-items:flex-start;margin:0 0 6px}'
-			. '.morbeus-devtools-site-status .dashicons{flex:none}'
-			. '.morbeus-devtools-site-status .is-warning .dashicons{color:#996800}'
-			. '.morbeus-devtools-site-status .is-info .dashicons{color:#2271b1}'
-			. '.morbeus-devtools-site-status__ok .dashicons{color:#008a20}'
-			. '.morbeus-devtools-site-status__note{color:#50575e;font-size:12px}'
-			. '.morbeus-devtools-site-status__footer{margin-bottom:0}';
-
-		wp_add_inline_style( 'dashboard', $css );
+		wp_enqueue_style(
+			'morbeus-devtools-site-status',
+			plugins_url( 'widget.css', __FILE__ ),
+			array( 'dashboard' ),
+			MORBEUS_DEVTOOLS_VERSION . '-' . (string) filemtime( __DIR__ . '/widget.css' )
+		);
 	}
 }

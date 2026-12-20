@@ -203,6 +203,27 @@ $morbeus_devtools_check( array( 'warning', 'warning', 'warning', 'info', 'info' 
 $morbeus_devtools_check( array( 'debug-in-production', 'debug-display', 'plain-permalinks', 'object-cache', 'classic-theme' ) === wp_list_pluck( $morbeus_devtools_hints, 'id' ), 'order within a level is kept' );
 
 // ---------------------------------------------------------------------------
+// Score and rating.
+// ---------------------------------------------------------------------------
+$morbeus_devtools_level       = function ( $level, $count ) {
+	return array_fill( 0, $count, array( 'level' => $level ) );
+};
+$morbeus_devtools_score_cases = array(
+	array( array(), 100, 'good' ),
+	array( $morbeus_devtools_level( 'info', 1 ), 95, 'good' ),
+	array( $morbeus_devtools_level( 'info', 4 ), 80, 'good' ),
+	array( $morbeus_devtools_level( 'warning', 1 ), 75, 'fair' ),
+	array( array_merge( $morbeus_devtools_level( 'warning', 2 ), $morbeus_devtools_level( 'info', 1 ) ), 45, 'poor' ),
+	array( $morbeus_devtools_level( 'warning', 5 ), 0, 'poor' ),
+	array( $morbeus_devtools_level( 'unknown', 2 ), 100, 'good' ),
+);
+foreach ( $morbeus_devtools_score_cases as $morbeus_devtools_case ) {
+	$morbeus_devtools_score = Site_Status_Report::score( $morbeus_devtools_case[0] );
+	$morbeus_devtools_check( $morbeus_devtools_case[1] === $morbeus_devtools_score, 'score ' . $morbeus_devtools_case[1] . ', got ' . $morbeus_devtools_score );
+	$morbeus_devtools_check( Site_Status_Report::rate( $morbeus_devtools_score ) === $morbeus_devtools_case[2], 'rating ' . $morbeus_devtools_case[2] . ' for ' . $morbeus_devtools_score );
+}
+
+// ---------------------------------------------------------------------------
 // WP_DEBUG_LOG is read like wp_debug_mode() does, and a path never leaks.
 // ---------------------------------------------------------------------------
 $morbeus_devtools_log_cases = array(
@@ -334,7 +355,9 @@ if ( ! is_multisite() && $morbeus_devtools_admins ) {
 
 	$morbeus_devtools_html = $morbeus_devtools_render();
 	$morbeus_devtools_check( false !== strpos( $morbeus_devtools_html, 'morbeus-devtools-site-status' ), 'administrator: widget rendered' );
-	$morbeus_devtools_check( 4 === substr_count( $morbeus_devtools_html, '<h3>' ), 'four sections' );
+	$morbeus_devtools_check( 2 === substr_count( $morbeus_devtools_html, '<h3>' ), 'debugging and caching groups' );
+	$morbeus_devtools_check( 1 === substr_count( $morbeus_devtools_html, '<svg' ) && false !== strpos( $morbeus_devtools_html, 'aria-hidden="true" focusable="false"' ), 'one decorative gauge' );
+	$morbeus_devtools_check( 1 === preg_match( '#<span class="screen-reader-text">Score: </span>\d+<#', $morbeus_devtools_html ), 'score is printed as text' );
 	$morbeus_devtools_check( false === strpos( $morbeus_devtools_html, ABSPATH ), 'rendered widget has no absolute path' );
 	$morbeus_devtools_check( false !== strpos( $morbeus_devtools_html, esc_html( wp_get_theme()->get( 'Name' ) ) ), 'theme name is shown' );
 } else {
@@ -365,6 +388,7 @@ ob_start();
 $morbeus_devtools_html = (string) ob_get_clean();
 $morbeus_devtools_check( false === strpos( $morbeus_devtools_html, '<script>' ) && false !== strpos( $morbeus_devtools_html, '&lt;script&gt;' ), 'hint message is escaped' );
 $morbeus_devtools_check( false === strpos( $morbeus_devtools_html, 'javascript:' ), 'hint link is escaped' );
+$morbeus_devtools_check( false !== strpos( $morbeus_devtools_html, 'is-fair' ) && false !== strpos( $morbeus_devtools_html, 'stroke-dasharray="75 100"' ), 'one warning: fair gauge at 75' );
 
 wp_set_current_user( 0 );
 

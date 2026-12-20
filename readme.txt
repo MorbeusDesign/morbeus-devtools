@@ -63,6 +63,7 @@ Only the list of enabled modules is stored, in a single option. Commands that ch
 = Unreleased =
 * Alt-text guard: in German, the media modal's "Alt Text" label is shown as "Alt-Text" in wp-admin, so it no longer breaks in the middle of the word.
 * Site status widget: dashboard widget with theme, versions, debug flags, environment type, development mode, permalinks and caching, and hints for risky settings; translated into German and Italian.
+* Site status widget: compact layout that fits a dashboard column without scrolling: score gauge (inline SVG) with a rating, version tiles, debugging and caching flags as on/off pills in two columns, rows marked when a hint concerns them; styles moved to `includes/site-status/widget.css`.
 * Translations: German (de_DE) and Italian (it_IT) for the admin screens, the block editor and WP-CLI output; `languages/morbeus-devtools.pot` for new languages.
 * `wp devtools module` messages are now translatable.
 * Alt-text guard: featured images whose attachment has no alt text are reported in the editor, the pre-publish panel and `wp devtools alt-text report` (block "featured-image").

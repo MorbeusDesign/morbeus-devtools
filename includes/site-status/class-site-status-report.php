@@ -30,6 +30,21 @@ class Site_Status_Report {
 	const LEVEL_INFO    = 'info';
 
 	/**
+	 * Points a hint takes off the score of 100, by level.
+	 */
+	const PENALTY = array(
+		self::LEVEL_WARNING => 25,
+		self::LEVEL_INFO    => 5,
+	);
+
+	/**
+	 * Ratings returned by rate().
+	 */
+	const RATING_GOOD = 'good';
+	const RATING_FAIR = 'fair';
+	const RATING_POOR = 'poor';
+
+	/**
 	 * Collects the facts shown by the widget.
 	 *
 	 * @return array<string, array<string, mixed>> Facts grouped by section.
@@ -275,5 +290,37 @@ class Site_Status_Report {
 			'message' => $message,
 			'link'    => $link,
 		);
+	}
+
+	/**
+	 * Turns hints into a score from 0 to 100.
+	 *
+	 * Each warning takes 25 points and each note 5, so one warning is enough
+	 * to leave the "good" range while a few notes are not. The score is a
+	 * reading aid for the widget, not a measurement: the hints stay the
+	 * source of truth.
+	 *
+	 * @param array<int, array{level: string}> $hints Hints from build_hints().
+	 * @return int
+	 */
+	public static function score( array $hints ) {
+		$score = 100;
+		foreach ( $hints as $hint ) {
+			$score -= isset( self::PENALTY[ $hint['level'] ] ) ? self::PENALTY[ $hint['level'] ] : 0;
+		}
+		return max( 0, $score );
+	}
+
+	/**
+	 * Rating of a score: good from 80, fair from 50, poor below.
+	 *
+	 * @param int $score Score from score().
+	 * @return string One of the RATING_* constants.
+	 */
+	public static function rate( $score ) {
+		if ( $score >= 80 ) {
+			return self::RATING_GOOD;
+		}
+		return $score >= 50 ? self::RATING_FAIR : self::RATING_POOR;
 	}
 }
