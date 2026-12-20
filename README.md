@@ -682,7 +682,7 @@ The Site status tests check every hint on hand-made facts, read the real facts o
 
 ```bash
 wp eval-file wp-content/plugins/morbeus-devtools/tests/site-status/test-site-status.php
-# Success: All 50 assertions passed.
+# Success: All 57 assertions passed.
 ```
 
 To try the lint command itself on the fixture, copy `tests/fixtures/lint-fixture` into `wp-content/themes/` of a development site and run `wp devtools lint --theme=lint-fixture`: it reports 5 errors and 9 warnings and exits with code `1`. The `tests/` folder is left out of release archives (`.gitattributes`).
