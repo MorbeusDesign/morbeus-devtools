@@ -238,13 +238,64 @@ $morbeus_devtools_check( wp_get_theme()->get( 'Name' ) === $morbeus_devtools_fac
 $morbeus_devtools_check( wp_get_environment_type() === $morbeus_devtools_facts['debug']['environment'], 'environment type' );
 $morbeus_devtools_check( is_array( $morbeus_devtools_report->build_hints( $morbeus_devtools_facts ) ), 'real facts build hints' );
 
-$morbeus_devtools_json = wp_json_encode( $morbeus_devtools_facts );
-foreach ( array( ABSPATH, WP_CONTENT_DIR, DB_NAME, DB_USER, DB_HOST ) as $morbeus_devtools_secret ) {
-	if ( '' === (string) $morbeus_devtools_secret || 'x' === $morbeus_devtools_secret ) {
-		continue;
-	}
-	$morbeus_devtools_check( false === strpos( $morbeus_devtools_json, $morbeus_devtools_secret ), 'facts do not contain ' . ( ABSPATH === $morbeus_devtools_secret || WP_CONTENT_DIR === $morbeus_devtools_secret ? 'an absolute path' : 'database credentials' ) );
+// Exactly the documented fields: a new fact must be added here on purpose.
+$morbeus_devtools_fields = array(
+	'theme'    => array( 'name', 'version', 'is_block_theme', 'parent_name', 'parent_version', 'theme_json_version' ),
+	'versions' => array( 'wordpress', 'php', 'database' ),
+	'debug'    => array( 'wp_debug', 'wp_debug_log', 'wp_debug_display', 'script_debug', 'environment', 'development_mode' ),
+	'caching'  => array( 'permalink_structure', 'object_cache', 'wp_cache', 'advanced_cache', 'opcache' ),
+);
+foreach ( $morbeus_devtools_fields as $morbeus_devtools_section => $morbeus_devtools_keys ) {
+	$morbeus_devtools_check( array_keys( $morbeus_devtools_facts[ $morbeus_devtools_section ] ) === $morbeus_devtools_keys, 'facts: ' . $morbeus_devtools_section . ' has only the documented fields' );
 }
+$morbeus_devtools_check( array( 'type', 'version' ) === array_keys( $morbeus_devtools_facts['versions']['database'] ), 'facts: database has only type and version' );
+$morbeus_devtools_check( in_array( $morbeus_devtools_facts['debug']['wp_debug_log'], array( 'off', 'default', 'custom' ), true ), 'facts: WP_DEBUG_LOG is a status, never a path' );
+
+$morbeus_devtools_check( in_array( $morbeus_devtools_facts['debug']['environment'], array( 'local', 'development', 'staging', 'production' ), true ), 'facts: environment type is one of the core values' );
+$morbeus_devtools_check( in_array( $morbeus_devtools_facts['debug']['development_mode'], array( '', 'core', 'plugin', 'theme', 'all' ), true ), 'facts: development mode is one of the core values' );
+
+// Compare the raw values, not a JSON string: JSON escapes "/" and would
+// hide a path, and short credentials such as "local" or "wp" could match
+// unrelated text by chance. The fields checked against a fixed list just
+// above are left out, so a database called "local" does not clash with
+// the environment type "local".
+$morbeus_devtools_free_text = $morbeus_devtools_facts;
+unset( $morbeus_devtools_free_text['debug']['environment'], $morbeus_devtools_free_text['debug']['development_mode'], $morbeus_devtools_free_text['debug']['wp_debug_log'] );
+$morbeus_devtools_values = array();
+array_walk_recursive(
+	$morbeus_devtools_free_text,
+	function ( $value ) use ( &$morbeus_devtools_values ) {
+		if ( is_string( $value ) ) {
+			$morbeus_devtools_values[] = $value;
+		}
+	}
+);
+$morbeus_devtools_paths = array_filter( array( untrailingslashit( ABSPATH ), untrailingslashit( WP_CONTENT_DIR ) ) );
+$morbeus_devtools_creds = array_filter(
+	array(
+		defined( 'DB_NAME' ) ? (string) DB_NAME : '',
+		defined( 'DB_USER' ) ? (string) DB_USER : '',
+		defined( 'DB_PASSWORD' ) ? (string) DB_PASSWORD : '',
+		defined( 'DB_HOST' ) ? (string) DB_HOST : '',
+	),
+	'strlen'
+);
+$morbeus_devtools_leaks = array(
+	'paths'       => 0,
+	'credentials' => 0,
+);
+foreach ( $morbeus_devtools_values as $morbeus_devtools_value ) {
+	foreach ( $morbeus_devtools_paths as $morbeus_devtools_path ) {
+		if ( false !== strpos( $morbeus_devtools_value, $morbeus_devtools_path ) ) {
+			++$morbeus_devtools_leaks['paths'];
+		}
+	}
+	if ( in_array( $morbeus_devtools_value, $morbeus_devtools_creds, true ) ) {
+		++$morbeus_devtools_leaks['credentials'];
+	}
+}
+$morbeus_devtools_check( 0 === $morbeus_devtools_leaks['paths'], 'facts contain no absolute path' );
+$morbeus_devtools_check( 0 === $morbeus_devtools_leaks['credentials'], 'no fact is a database name, user, password or host' );
 
 // ---------------------------------------------------------------------------
 // Rendering and access.
