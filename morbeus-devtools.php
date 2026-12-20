@@ -25,6 +25,7 @@ define( 'MORBEUS_DEVTOOLS_URL', plugin_dir_url( __FILE__ ) );
 
 require_once MORBEUS_DEVTOOLS_DIR . 'includes/class-module.php';
 require_once MORBEUS_DEVTOOLS_DIR . 'includes/class-module-registry.php';
+require_once MORBEUS_DEVTOOLS_DIR . 'includes/class-options.php';
 require_once MORBEUS_DEVTOOLS_DIR . 'includes/class-settings.php';
 require_once MORBEUS_DEVTOOLS_DIR . 'includes/class-ui.php';
 require_once MORBEUS_DEVTOOLS_DIR . 'includes/class-admin-page.php';

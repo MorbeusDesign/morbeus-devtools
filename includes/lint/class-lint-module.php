@@ -64,6 +64,7 @@ class Lint_Module extends Module {
 
 		if ( is_admin() ) {
 			$admin->register_admin();
+			add_filter( 'morbeus_devtools_saved_results', array( __CLASS__, 'add_saved_result' ) );
 		}
 		add_filter( 'morbeus_devtools_pre_launch_checks', array( $admin, 'add_pre_launch_check' ) );
 
@@ -108,12 +109,35 @@ class Lint_Module extends Module {
 
 		$cached = Lint_Runner::present( $cached );
 		return array(
-			'score'  => Lint_Runner::score( $cached['errors'], $cached['warnings'] ),
-			'count'  => $cached['errors'] + $cached['warnings'],
-			'value'  => Lint_Runner::counts_text( $cached['errors'], $cached['warnings'] ),
-			'detail' => $cached['age'],
-			'url'    => $url,
+			'score'    => Lint_Runner::score( $cached['errors'], $cached['warnings'] ),
+			'count'    => $cached['errors'] + $cached['warnings'],
+			'critical' => $cached['errors'],
+			'value'    => Lint_Runner::counts_text( $cached['errors'], $cached['warnings'] ),
+			'detail'   => $cached['age'],
+			'url'      => $url,
 		);
+	}
+
+	/**
+	 * Lists the cached analysis in the DevTools settings, so it can be cleared.
+	 *
+	 * @param array $results Saved results.
+	 * @return array
+	 */
+	public static function add_saved_result( $results ) {
+		require_once __DIR__ . '/class-lint-runner.php';
+		$cached = get_transient( Lint_Runner::TRANSIENT );
+		$valid  = is_array( $cached ) && isset( $cached['time'] );
+
+		$results['lint'] = array(
+			'label'  => __( 'Lint', 'morbeus-devtools' ),
+			'time'   => $valid ? (int) $cached['time'] : null,
+			'detail' => $valid && isset( $cached['theme_name'] ) && is_scalar( $cached['theme_name'] ) ? (string) $cached['theme_name'] : '',
+			'clear'  => function () {
+				delete_transient( Lint_Runner::TRANSIENT );
+			},
+		);
+		return $results;
 	}
 
 	/**

@@ -18,7 +18,8 @@ defined( 'ABSPATH' ) || exit;
  *       "lint": {
  *         "paths": [ "templates", "parts", "patterns" ],
  *         "ignore": [ "patterns/legacy-*.php" ],
- *         "rules": { "unused-presets": "off", "hardcoded-values": "error" }
+ *         "rules": { "unused-presets": "off", "hardcoded-values": "error" },
+ *         "allowUnused": [ "warning", "color|error" ]
  *       }
  *     }
  *
@@ -70,6 +71,21 @@ class Lint_Config {
 	private $rules = array();
 
 	/**
+	 * Presets the unused-presets rule skips: "slug" or "type|slug".
+	 *
+	 * @var string[]
+	 */
+	private $allow_unused = array();
+
+	/**
+	 * Whether the configuration file sets "allowUnused". The file then wins
+	 * over the list saved in the DevTools settings.
+	 *
+	 * @var bool
+	 */
+	private $allow_unused_from_file = false;
+
+	/**
 	 * Whether a configuration file was found.
 	 *
 	 * @var bool
@@ -114,6 +130,27 @@ class Lint_Config {
 	}
 
 	/**
+	 * Loads the configuration of a theme, then fills what the file leaves
+	 * out with the site's DevTools settings.
+	 *
+	 * This is what `wp devtools lint` and the Lint tab use. from_theme_dir()
+	 * alone reads only the file.
+	 *
+	 * @param string $theme_dir Absolute path of the theme root.
+	 * @return Lint_Config|\WP_Error Error when the file exists but is invalid.
+	 */
+	public static function for_site( $theme_dir ) {
+		$config = self::from_theme_dir( $theme_dir );
+		if ( is_wp_error( $config ) ) {
+			return $config;
+		}
+		if ( ! $config->allow_unused_from_file ) {
+			$config->allow_unused = (array) \Morbeus_DevTools\Options::get( 'lint_allow_unused' );
+		}
+		return $config;
+	}
+
+	/**
 	 * Builds a configuration from an already decoded "lint" section.
 	 *
 	 * @param mixed $lint Decoded "lint" value.
@@ -136,10 +173,10 @@ class Lint_Config {
 			return self::error( __( '"lint" must be an object.', 'morbeus-devtools' ) );
 		}
 
-		$unknown = array_diff( array_keys( $lint ), array( 'paths', 'ignore', 'rules' ) );
+		$unknown = array_diff( array_keys( $lint ), array( 'paths', 'ignore', 'rules', 'allowUnused' ) );
 		if ( $unknown ) {
 			/* translators: %s: comma-separated list of keys. */
-			return self::error( sprintf( __( 'unknown key(s) in "lint": %s. Allowed: paths, ignore, rules.', 'morbeus-devtools' ), implode( ', ', $unknown ) ) );
+			return self::error( sprintf( __( 'unknown key(s) in "lint": %s. Allowed: paths, ignore, rules, allowUnused.', 'morbeus-devtools' ), implode( ', ', $unknown ) ) );
 		}
 
 		if ( array_key_exists( 'paths', $lint ) ) {
@@ -183,6 +220,24 @@ class Lint_Config {
 				}
 				$this->rules[ $rule ] = $level;
 			}
+		}
+
+		if ( array_key_exists( 'allowUnused', $lint ) ) {
+			$list = $lint['allowUnused'];
+			if ( ! is_array( $list ) || ( $list && ! wp_is_numeric_array( $list ) ) ) {
+				return self::error( __( '"lint.allowUnused" must be a list of preset slugs, such as "warning" or "color|warning".', 'morbeus-devtools' ) );
+			}
+			$this->allow_unused = array();
+			foreach ( $list as $entry ) {
+				$clean = is_string( $entry ) ? \Morbeus_DevTools\Options::preset_entry( $entry ) : null;
+				if ( null === $clean ) {
+					/* translators: %s: entry from the configuration file. */
+					return self::error( sprintf( __( '"lint.allowUnused" entry %s is not a slug or "type|slug".', 'morbeus-devtools' ), wp_json_encode( $entry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) ) );
+				}
+				$this->allow_unused[] = $clean;
+			}
+			$this->allow_unused           = array_values( array_unique( $this->allow_unused ) );
+			$this->allow_unused_from_file = true;
 		}
 
 		return true;
@@ -278,6 +333,48 @@ class Lint_Config {
 	 */
 	public function get_rule_level( $rule ) {
 		return isset( $this->rules[ $rule ] ) ? $this->rules[ $rule ] : null;
+	}
+
+	/**
+	 * Presets the unused-presets rule skips.
+	 *
+	 * @return string[] Entries "slug" or "type|slug".
+	 */
+	public function get_allow_unused() {
+		return $this->allow_unused;
+	}
+
+	/**
+	 * Whether the configuration file sets "allowUnused".
+	 *
+	 * @return bool
+	 */
+	public function has_allow_unused_in_file() {
+		return $this->allow_unused_from_file;
+	}
+
+	/**
+	 * Whether a preset may stay unused.
+	 *
+	 * Slugs are compared in kebab case, as the linter does everywhere.
+	 *
+	 * @param string $type Preset type, for example "color".
+	 * @param string $slug Preset slug.
+	 * @return bool
+	 */
+	public function allows_unused( $type, $slug ) {
+		$slug = Preset_Catalog::normalize_slug( $slug );
+		foreach ( $this->allow_unused as $entry ) {
+			$parts = explode( '|', $entry, 2 );
+			if ( 2 === count( $parts ) ) {
+				if ( $parts[0] === $type && Preset_Catalog::normalize_slug( $parts[1] ) === $slug ) {
+					return true;
+				}
+			} elseif ( Preset_Catalog::normalize_slug( $parts[0] ) === $slug ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

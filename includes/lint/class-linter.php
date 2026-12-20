@@ -537,6 +537,10 @@ class Linter {
 			if ( in_array( $preset['type'], self::UNUSED_EXEMPT_TYPES, true ) || isset( $used[ $preset['type'] . '|' . Preset_Catalog::normalize_slug( $preset['slug'] ) ] ) ) {
 				continue;
 			}
+			// Kept on purpose: listed in "allowUnused" or in the DevTools settings.
+			if ( $this->config->allows_unused( $preset['type'], $preset['slug'] ) ) {
+				continue;
+			}
 			$line = $theme_json ? $theme_json->line_of_pattern( $this->slug_pattern( $preset['slug'] ) ) : 0;
 			if ( 0 === $line ) {
 				// Generated from spacingScale, not written in theme.json.

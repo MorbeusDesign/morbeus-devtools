@@ -95,7 +95,7 @@ class Lint_Command {
 			\WP_CLI::error( sprintf( __( 'Theme "%s" has no theme.json: there is nothing to lint.', 'morbeus-devtools' ), $this->clean( $dirs['slug'] ) ), 2 );
 		}
 
-		$config = Lint_Config::from_theme_dir( $dirs['dir'] );
+		$config = Lint_Config::for_site( $dirs['dir'] );
 		if ( is_wp_error( $config ) ) {
 			\WP_CLI::error( $this->clean( $config->get_error_message() ), 2 );
 		}

@@ -59,11 +59,13 @@ Users with the `manage_options` capability on a single site; on multisite, super
 
 = Does it change my files or database? =
 
-Only the list of enabled modules is stored, in a single option, plus the last lint result (a day) and the last pre-launch check result (a week) in transients. Commands that change anything show what will change and ask for confirmation first.
+Only the list of enabled modules and the DevTools settings are stored, in two options, plus the last lint result (a day) and the last pre-launch check result (a week) in transients, which you can clear in the settings. Commands that change anything show what will change and ask for confirmation first.
 
 == Changelog ==
 
 = Unreleased =
+* DevTools settings: module toggles move out of the tabs into a Settings view, opened from a ⚙ Settings link at the right end of the tab bar and from the Plugins screen (old Modules tab links still work). New settings: presets allowed to stay unused by the lint (`lint.allowUnused` in `morbeus-devtools.json` takes precedence), minimum `memory_limit` of the pre-launch check, points per serious and minor finding for the site status and lint scores, saved results with their age and a Clear button, and whether deleting the plugin keeps the settings. Translated into German and Italian.
+* Tab badges have one meaning on every tab: amber for warnings, red when any finding is an error or critical.
 * Dashboard widget "Morbeus DevTools" replaces the site status widget: a gauge with the score of the weakest area, the area to start with, and one row per area (Site status, Lint, Pre-launch check) linking to its tab. It reads cached results only; disabled modules show an "Off" row with a link to the Modules tab, and with all three disabled there is no widget.
 * DevTools page redesign: header with the environment type, finding badges on the tabs, toolbar cards with the main action, summary tiles, empty states, aligned card grids; the Modules tab shows one card per module. The Overview tab is now the Site status tab (old links still land on it).
 * Lint tab: rule ids and file:line no longer wrap mid-word; file paths are shown relative to the active theme.

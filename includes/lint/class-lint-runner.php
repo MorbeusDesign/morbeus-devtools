@@ -63,7 +63,7 @@ class Lint_Runner {
 			return new \WP_Error( 'morbeus_devtools_lint_no_theme_json', __( 'The active theme has no theme.json: there is nothing to lint.', 'morbeus-devtools' ), array( 'status' => 409 ) );
 		}
 
-		$config = Lint_Config::from_theme_dir( $dirs['dir'] );
+		$config = Lint_Config::for_site( $dirs['dir'] );
 		if ( is_wp_error( $config ) ) {
 			$config->add_data( array( 'status' => 409 ) );
 			return $config;
@@ -175,15 +175,19 @@ class Lint_Runner {
 	}
 
 	/**
-	 * Score from 0 to 100 for the dashboard widget: 25 points per error and
-	 * 5 per warning, the same scale as the site status (warning, note).
+	 * Score from 0 to 100 for the dashboard widget, on the same scale as the
+	 * site status: an error takes off the points of a serious finding (25 by
+	 * default), a warning those of a minor finding (5). Both are set in the
+	 * DevTools settings.
 	 *
 	 * @param int $errors   Number of errors.
 	 * @param int $warnings Number of warnings.
 	 * @return int
 	 */
 	public static function score( $errors, $warnings ) {
-		return max( 0, 100 - 25 * (int) $errors - 5 * (int) $warnings );
+		$major = (int) \Morbeus_DevTools\Options::get( 'weight_major' );
+		$minor = (int) \Morbeus_DevTools\Options::get( 'weight_minor' );
+		return max( 0, 100 - $major * (int) $errors - $minor * (int) $warnings );
 	}
 
 	/**

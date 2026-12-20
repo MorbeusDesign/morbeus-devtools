@@ -14,8 +14,10 @@ defined( 'ABSPATH' ) || exit;
  *
  * The page itself only draws the tab bar. Every tab is contributed through
  * the morbeus_devtools_admin_tabs filter, so a module adds its tab in boot()
- * and a disabled module shows no tab. The "Modules" tab, with the settings
- * that enable or disable modules, is always there.
+ * and a disabled module shows no tab. Configuration is not a tab: the
+ * Settings view (modules on or off, lint, pre-launch and score settings,
+ * saved results, uninstall) opens from a link at the right end of the tab
+ * bar, because it is set once while the tabs are used every day.
  *
  * Tabs are plain links (?tab=…): switching tab is a normal page load, works
  * without JavaScript and changes nothing.
@@ -33,12 +35,17 @@ class Admin_Page {
 	const HOOK_SUFFIX = 'tools_page_morbeus-devtools';
 
 	/**
-	 * Id of the settings tab.
+	 * Id of the Settings view, opened with ?tab=settings.
+	 */
+	const VIEW_SETTINGS = 'settings';
+
+	/**
+	 * Former id of the settings tab: old links open the Settings view.
 	 */
 	const TAB_MODULES = 'modules';
 
 	/**
-	 * Settings screen, rendered as the "Modules" tab.
+	 * Settings screen, rendered as the Settings view.
 	 *
 	 * @var Settings
 	 */
@@ -132,14 +139,7 @@ class Admin_Page {
 			return $this->tabs;
 		}
 
-		$tabs = array(
-			self::TAB_MODULES => array(
-				'label'      => __( 'Modules', 'morbeus-devtools' ),
-				'render'     => array( $this->settings, 'render_tab' ),
-				'capability' => 'manage_options',
-				'priority'   => 100,
-			),
-		);
+		$tabs = array();
 
 		/**
 		 * Filters the tabs of the DevTools admin page.
@@ -153,7 +153,7 @@ class Admin_Page {
 
 		$valid = array();
 		foreach ( (array) $tabs as $id => $tab ) {
-			if ( ! is_string( $id ) || sanitize_key( $id ) !== $id || ! is_array( $tab ) ) {
+			if ( ! is_string( $id ) || sanitize_key( $id ) !== $id || in_array( $id, array( self::VIEW_SETTINGS, self::TAB_MODULES ), true ) || ! is_array( $tab ) ) {
 				continue;
 			}
 			if ( empty( $tab['label'] ) || ! isset( $tab['render'] ) || ! is_callable( $tab['render'] ) ) {
@@ -186,12 +186,15 @@ class Admin_Page {
 
 	/**
 	 * Id of the tab to show: the requested one if the user may open it,
-	 * otherwise the first one.
+	 * otherwise the first one. The Settings view counts as a tab here: it is
+	 * also shown when no module adds a tab.
 	 *
-	 * @return string Tab id, or an empty string when there is no tab.
+	 * @return string Tab id, VIEW_SETTINGS, or an empty string when there is
+	 *                nothing the user may open.
 	 */
 	public function current_tab() {
-		$tabs = $this->get_tabs();
+		$tabs     = $this->get_tabs();
+		$settings = current_user_can( 'manage_options' );
 
 		// Read-only navigation between tabs: no nonce needed.
 		$requested = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -199,9 +202,15 @@ class Admin_Page {
 		if ( '' !== $requested && isset( $tabs[ $requested ] ) ) {
 			return $requested;
 		}
+		if ( $settings && in_array( $requested, array( self::VIEW_SETTINGS, self::TAB_MODULES ), true ) ) {
+			return self::VIEW_SETTINGS;
+		}
 
 		$ids = array_keys( $tabs );
-		return $ids ? (string) $ids[0] : '';
+		if ( $ids ) {
+			return (string) $ids[0];
+		}
+		return $settings ? self::VIEW_SETTINGS : '';
 	}
 
 	/**
@@ -266,11 +275,18 @@ class Admin_Page {
 						<?php echo $id === $current ? 'aria-current="page"' : ''; ?>
 					><?php echo esc_html( $tab['label'] ); ?><?php $this->render_badge( $tab ); ?></a>
 				<?php endforeach; ?>
+				<a
+					href="<?php echo esc_url( self::url( self::VIEW_SETTINGS ) ); ?>"
+					class="nav-tab morbeus-devtools-tabs__settings<?php echo self::VIEW_SETTINGS === $current ? ' nav-tab-active' : ''; ?>"
+					<?php echo self::VIEW_SETTINGS === $current ? 'aria-current="page"' : ''; ?>
+				><span class="dashicons dashicons-admin-generic" aria-hidden="true"></span><?php esc_html_e( 'Settings', 'morbeus-devtools' ); ?></a>
 			</nav>
 
 			<div class="morbeus-devtools-admin__tab">
 				<?php
-				if ( '' !== $current ) {
+				if ( self::VIEW_SETTINGS === $current ) {
+					$this->settings->render_tab();
+				} elseif ( '' !== $current ) {
 					call_user_func( $tabs[ $current ]['render'] );
 				}
 				?>
@@ -306,6 +322,11 @@ class Admin_Page {
 	 * Badge of a tab from a dashboard summary, or null when there is
 	 * nothing to look at.
 	 *
+	 * The colour follows the most serious finding, the same way on every
+	 * tab: red when any finding is an error or critical, amber otherwise.
+	 * The score is left out on purpose: two warnings can still score
+	 * "good", but they are findings to look at.
+	 *
 	 * @param array|null $summary Summary from Module::get_dashboard_summary().
 	 * @return array{count: int, rating: string}|null
 	 */
@@ -316,7 +337,7 @@ class Admin_Page {
 		}
 		return array(
 			'count'  => $summary['count'],
-			'rating' => UI::rate( $summary['score'] ),
+			'rating' => $summary['critical'] > 0 ? UI::POOR : UI::FAIR,
 		);
 	}
 

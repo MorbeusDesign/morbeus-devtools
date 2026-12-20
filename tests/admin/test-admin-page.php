@@ -92,7 +92,7 @@ add_filter( 'morbeus_devtools_admin_tabs', array( $morbeus_devtools_status, 'add
 
 wp_set_current_user( $morbeus_devtools_admin->ID );
 $morbeus_devtools_tabs = array_keys( $morbeus_devtools_page_admin->get_tabs() );
-$morbeus_devtools_check( array( 'site-status', 'lint', 'pre-launch', 'modules' ) === $morbeus_devtools_tabs, 'administrator sees the four tabs in order (got ' . implode( ',', $morbeus_devtools_tabs ) . ')' );
+$morbeus_devtools_check( array( 'site-status', 'lint', 'pre-launch' ) === $morbeus_devtools_tabs, 'administrator sees the three module tabs in order, no Modules tab (got ' . implode( ',', $morbeus_devtools_tabs ) . ')' );
 $morbeus_devtools_check( 'site-status' === $morbeus_devtools_page_admin->current_tab(), 'default tab is Site status' );
 
 $_GET['tab'] = 'pre-launch';
@@ -101,7 +101,38 @@ $_GET['tab'] = '../../etc';
 $morbeus_devtools_check( 'site-status' === $morbeus_devtools_page_admin->current_tab(), 'unknown tab falls back to the first one' );
 $_GET['tab'] = 'overview';
 $morbeus_devtools_check( 'site-status' === $morbeus_devtools_page_admin->current_tab(), 'old Overview links land on Site status' );
+$_GET['tab'] = 'settings';
+$morbeus_devtools_check( Admin_Page::VIEW_SETTINGS === $morbeus_devtools_page_admin->current_tab(), 'the Settings view opens with ?tab=settings' );
+$_GET['tab'] = 'modules';
+$morbeus_devtools_check( Admin_Page::VIEW_SETTINGS === $morbeus_devtools_page_admin->current_tab(), 'old Modules links open the Settings view' );
 unset( $_GET['tab'] );
+
+// The tab bar ends with the Settings link; a module cannot take its id.
+ob_start();
+$morbeus_devtools_page_admin->render();
+$morbeus_devtools_html = (string) ob_get_clean();
+$morbeus_devtools_check( 1 === substr_count( $morbeus_devtools_html, 'morbeus-devtools-tabs__settings' ) && false !== strpos( $morbeus_devtools_html, esc_url( Admin_Page::url( Admin_Page::VIEW_SETTINGS ) ) ), 'tab bar has one Settings link' );
+$morbeus_devtools_check( strpos( $morbeus_devtools_html, 'morbeus-devtools-tabs__settings' ) > strrpos( $morbeus_devtools_html, 'tab=pre-launch' ), 'Settings link comes after the module tabs' );
+$morbeus_devtools_check( false === strpos( $morbeus_devtools_html, 'name="morbeus_devtools_modules[]"' ), 'module toggles are not on the default tab' );
+$morbeus_devtools_hijack = function ( $tabs ) {
+	$tabs['settings'] = array(
+		'label'  => 'Fake',
+		'render' => '__return_null',
+	);
+	return $tabs;
+};
+add_filter( 'morbeus_devtools_admin_tabs', $morbeus_devtools_hijack );
+$morbeus_devtools_tabs = ( new Admin_Page( new Settings( new Module_Registry() ) ) )->get_tabs();
+remove_filter( 'morbeus_devtools_admin_tabs', $morbeus_devtools_hijack );
+$morbeus_devtools_check( ! isset( $morbeus_devtools_tabs['settings'] ), 'a module cannot add a tab with the Settings id' );
+
+// With no module tab, the page opens on the Settings view.
+$morbeus_devtools_no_tabs = function () {
+	return array();
+};
+add_filter( 'morbeus_devtools_admin_tabs', $morbeus_devtools_no_tabs, 999 );
+$morbeus_devtools_check( Admin_Page::VIEW_SETTINGS === ( new Admin_Page( new Settings( new Module_Registry() ) ) )->current_tab(), 'Settings is the default view when no module has a tab' );
+remove_filter( 'morbeus_devtools_admin_tabs', $morbeus_devtools_no_tabs, 999 );
 
 wp_set_current_user( $morbeus_devtools_editor->ID );
 $GLOBALS['current_user']      = $morbeus_devtools_editor; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- In-memory user for the test.
@@ -370,7 +401,46 @@ $morbeus_devtools_summary = $morbeus_devtools_prelaunch->get_dashboard_summary()
 $morbeus_devtools_check( 49 === $morbeus_devtools_summary['score'] && 2 === $morbeus_devtools_summary['count'], 'pre-launch summary from the cached result' );
 $morbeus_devtools_check( 0 === strpos( $morbeus_devtools_summary['value'], '8/10 OK' ), 'pre-launch summary reads 8/10 OK (got ' . $morbeus_devtools_summary['value'] . ')' );
 $morbeus_devtools_badge = Admin_Page::badge_from_summary( $morbeus_devtools_summary );
-$morbeus_devtools_check( 2 === $morbeus_devtools_badge['count'] && UI::POOR === $morbeus_devtools_badge['rating'], 'pre-launch tab badge' );
+$morbeus_devtools_check( 2 === $morbeus_devtools_badge['count'] && UI::POOR === $morbeus_devtools_badge['rating'], 'pre-launch tab badge is red with a critical check' );
+
+// Badge colour follows the most serious finding, never the score.
+$morbeus_devtools_check(
+	UI::FAIR === Admin_Page::badge_from_summary(
+		array(
+			'score' => 90,
+			'count' => 2,
+		)
+	)['rating'],
+	'badge is amber for warnings, even with a good score'
+);
+$morbeus_devtools_check(
+	UI::POOR === Admin_Page::badge_from_summary(
+		array(
+			'score'    => 75,
+			'count'    => 3,
+			'critical' => 1,
+		)
+	)['rating'],
+	'badge is red when one finding is an error'
+);
+$morbeus_devtools_check(
+	null === Admin_Page::badge_from_summary(
+		array(
+			'score' => 100,
+			'count' => 0,
+		)
+	),
+	'no badge without findings'
+);
+$morbeus_devtools_check(
+	2 === Dashboard_Widget::normalize(
+		array(
+			'count'    => 2,
+			'critical' => 9,
+		)
+	)['critical'],
+	'critical never exceeds the count'
+);
 ob_start();
 $morbeus_devtools_widget->render();
 $morbeus_devtools_html = (string) ob_get_clean();
@@ -384,7 +454,7 @@ add_filter( 'pre_option_' . Module_Registry::OPTION, $morbeus_devtools_only );
 ob_start();
 $morbeus_devtools_widget->render();
 $morbeus_devtools_html = (string) ob_get_clean();
-$morbeus_devtools_check( 2 === substr_count( $morbeus_devtools_html, 'Enable it in the Modules tab' ) && false !== strpos( $morbeus_devtools_html, esc_url( Admin_Page::url( 'modules' ) ) ), 'disabled modules link to the Modules tab' );
+$morbeus_devtools_check( 2 === substr_count( $morbeus_devtools_html, 'Enable it in the DevTools settings' ) && false !== strpos( $morbeus_devtools_html, esc_url( Admin_Page::url( Admin_Page::VIEW_SETTINGS ) ) ), 'disabled modules link to the Settings view' );
 remove_filter( 'pre_option_' . Module_Registry::OPTION, $morbeus_devtools_only );
 add_filter( 'pre_option_' . Module_Registry::OPTION, '__return_empty_array' );
 $morbeus_devtools_check( ! $morbeus_devtools_widget->should_show(), 'no widget when every summary module is disabled' );
