@@ -1,0 +1,9 @@
+{
+	"lint": {
+		"paths": [ "templates", "parts", "patterns" ],
+		"ignore": [ "patterns/legacy-*.php" ],
+		"rules": {
+			"hardcoded-values": "warning"
+		}
+	}
+}
