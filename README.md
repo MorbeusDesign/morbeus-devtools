@@ -202,19 +202,32 @@ Exit codes (planned): `0` no errors, `1` errors found, `2` invalid usage or conf
 
 ```
 morbeus-devtools/
-├── morbeus-devtools.php      # Plugin header, bootstrap, module loader
+├── morbeus-devtools.php              # Plugin header and bootstrap
+├── uninstall.php                     # Removes the plugin's option on delete
 ├── includes/
-│   ├── class-module.php      # Base class / interface for modules
-│   ├── lint/                 # WP-CLI: wp devtools lint
-│   ├── alt-text/             # Editor guard
-│   └── site-status/          # Dashboard widget
-├── languages/                # Translation files (.pot)
-├── docs/                     # Project and design notes
-├── readme.txt                # WordPress.org format
-└── README.md                 # This file
+│   ├── class-plugin.php              # Wires translations, modules, settings, CLI
+│   ├── class-module.php              # Abstract base class for modules
+│   ├── class-module-registry.php     # Module registry and context-aware loader
+│   ├── class-settings.php            # Tools > Morbeus DevTools screen
+│   ├── class-cli-module-command.php  # wp devtools module list|enable|disable
+│   ├── lint/                         # WP-CLI: wp devtools lint
+│   ├── alt-text/                     # Editor guard
+│   └── site-status/                  # Dashboard widget
+├── languages/                        # Translation files (.pot)
+├── docs/                             # Project and design notes
+├── phpcs.xml.dist                    # WordPress Coding Standards ruleset
+├── readme.txt                        # WordPress.org format
+└── README.md                         # This file
 ```
 
-Each module lives in its own folder, extends the shared base class and declares where it runs (admin, editor, CLI), so the loader can skip it entirely in other contexts.
+Each module lives in its own folder, extends `Morbeus_DevTools\Module` and declares the contexts it runs in (`admin`, `cli`, `rest`, `frontend`), so the loader can skip it entirely elsewhere. Modules are disabled by default. Other plugins or themes can register their own modules through the `morbeus_devtools_modules` filter:
+
+```php
+add_filter( 'morbeus_devtools_modules', function ( $modules ) {
+	$modules[] = new My_Module(); // Extends \Morbeus_DevTools\Module.
+	return $modules;
+} );
+```
 
 ---
 
