@@ -30,6 +30,7 @@ The plugin is **generic**: it is not tied to any specific theme. Every check rea
 - [Roadmap](#roadmap)
 - [Contributing](#contributing)
 - [Security](#security)
+- [Author](#author)
 - [License](#license)
 
 ---
@@ -518,6 +519,12 @@ Please do not commit local paths, credentials, `.env` files or any other secrets
 ## Security
 
 If you find a security issue, please **do not** open a public issue. Report it privately through GitHub's [private vulnerability reporting](../../security/advisories/new) for this repository.
+
+---
+
+## Author
+
+Morbeus DevTools is designed and developed by **MorbeusDesign** ([morbeusdevelopment.com](https://www.morbeusdevelopment.com) · [GitHub](https://github.com/MorbeusDesign)).
 
 ---
 

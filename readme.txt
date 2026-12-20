@@ -29,6 +29,8 @@ Every module is disabled by default. Enable the ones you need from **Tools → M
 `wp devtools module list`
 `wp devtools module enable lint`
 
+Developed by MorbeusDesign: [morbeusdevelopment.com](https://www.morbeusdevelopment.com).
+
 == Installation ==
 
 1. Upload the `morbeus-devtools` folder to `/wp-content/plugins/`, or install the ZIP from **Plugins → Add New → Upload Plugin**.
