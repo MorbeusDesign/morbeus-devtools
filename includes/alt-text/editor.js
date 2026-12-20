@@ -432,13 +432,15 @@
 	}
 
 	function featuredLabel( file ) {
-		return file
-			? sprintf(
-					/* translators: %s: image file name. */
-					__( 'Featured image (%s)', 'morbeus-devtools' ),
-					file
-				)
-			: __( 'Featured image', 'morbeus-devtools' );
+		// Not a ternary: make-pot drops translator comments inside one.
+		if ( ! file ) {
+			return __( 'Featured image', 'morbeus-devtools' );
+		}
+		return sprintf(
+			/* translators: %s: image file name. */
+			__( 'Featured image (%s)', 'morbeus-devtools' ),
+			file
+		);
 	}
 
 	function AltTextGuard() {

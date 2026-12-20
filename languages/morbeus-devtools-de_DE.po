@@ -6,8 +6,8 @@ msgstr ""
 "Language-Team: German\n"
 "Last-Translator: MorbeusDesign\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-20T14:40:11+00:00\n"
-"POT-Creation-Date: 2026-12-20T14:38:21+00:00\n"
+"PO-Revision-Date: 2026-12-20T14:59:59+00:00\n"
+"POT-Creation-Date: 2026-12-20T14:59:59+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: Morbeus DevTools 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/MorbeusDesign/morbeus-devtools/issues\n"
@@ -42,38 +42,38 @@ msgid "https://www.morbeusdevelopment.com"
 msgstr "https://www.morbeusdevelopment.com"
 
 #. translators: 1: format, 2: comma-separated list of formats.
-#: includes/alt-text/class-alt-text-command.php:76
+#: includes/alt-text/class-alt-text-command.php:80
 #: includes/lint/class-lint-command.php:76
 #, php-format
 msgid "Invalid format \"%1$s\". Use one of: %2$s."
 msgstr "Ungültiges Format „%1$s“. Verwende eines von: %2$s."
 
-#: includes/alt-text/class-alt-text-command.php:148
+#: includes/alt-text/class-alt-text-command.php:157
 msgid "No public post type uses the editor: use --post_type."
 msgstr "Kein öffentlicher Inhaltstyp verwendet den Editor: Verwende --post_type."
 
-#: includes/alt-text/class-alt-text-command.php:155
+#: includes/alt-text/class-alt-text-command.php:164
 msgid "--post_type needs at least one post type, e.g. --post_type=post,page."
 msgstr "--post_type braucht mindestens einen Inhaltstyp, z. B. --post_type=post,page."
 
 #. translators: %s: comma-separated post types.
-#: includes/alt-text/class-alt-text-command.php:166
+#: includes/alt-text/class-alt-text-command.php:175
 #, php-format
 msgid "Unknown post type(s): %s."
 msgstr "Unbekannte(r) Inhaltstyp(en): %s."
 
-#: includes/alt-text/class-alt-text-command.php:185
+#: includes/alt-text/class-alt-text-command.php:194
 msgid "--post_status needs at least one status, e.g. --post_status=publish."
 msgstr "--post_status braucht mindestens einen Status, z. B. --post_status=publish."
 
 #. translators: %s: comma-separated post statuses.
-#: includes/alt-text/class-alt-text-command.php:192
+#: includes/alt-text/class-alt-text-command.php:201
 #, php-format
 msgid "Unknown post status(es): %s."
 msgstr "Unbekannte(r) Status: %s."
 
 #. translators: 1: number of images, 2: number of posts with such images, 3: number of posts checked.
-#: includes/alt-text/class-alt-text-command.php:224
+#: includes/alt-text/class-alt-text-command.php:233
 #, php-format
 msgid "%1$d image(s) without alt text in %2$d post(s), %3$d post(s) checked."
 msgstr "%1$d Bild(er) ohne Alternativtext in %2$d Beitrag/Beiträgen, %3$d Beitrag/Beiträge geprüft."
@@ -360,74 +360,88 @@ msgstr "Website-Status-Widget"
 msgid "Dashboard widget with theme, versions, debug flags and caching hints."
 msgstr "Dashboard-Widget mit Theme, Versionen, Debug-Einstellungen und Caching-Hinweisen."
 
-#: includes/alt-text/editor.js:219
+#: includes/alt-text/editor.js:222
 msgid "This image has no alternative text. Describe it in the Alternative text field, or mark it as decorative."
 msgstr "Dieses Bild hat keinen Alternativtext. Beschreibe es im Feld „Alternativtext“ oder markiere es als dekorativ."
 
-#: includes/alt-text/editor.js:240
+#: includes/alt-text/editor.js:243
 msgid "Marked as decorative with Morbeus DevTools. WordPress now has its own \"Mark as decorative\" option for this block."
 msgstr "Mit Morbeus DevTools als dekorativ markiert. WordPress hat für diesen Block jetzt eine eigene Option „Als dekorativ markieren“."
 
-#: includes/alt-text/editor.js:256
+#: includes/alt-text/editor.js:259
 msgid "Use the WordPress option"
 msgstr "WordPress-Option verwenden"
 
-#: includes/alt-text/editor.js:264
+#: includes/alt-text/editor.js:267
 msgid "Turn on only if the image adds no information, such as a pure ornament. The alternative text stays empty on purpose and screen readers skip the image."
 msgstr "Nur aktivieren, wenn das Bild keine Information hinzufügt, etwa ein reines Ornament. Der Alternativtext bleibt absichtlich leer und Screenreader überspringen das Bild."
 
-#: includes/alt-text/editor.js:269
+#: includes/alt-text/editor.js:272
 msgid "This image has alternative text. To mark it as decorative, delete the alternative text first."
 msgstr "Dieses Bild hat einen Alternativtext. Um es als dekorativ zu markieren, lösche zuerst den Alternativtext."
 
-#: includes/alt-text/editor.js:276
+#: includes/alt-text/editor.js:279
 msgid "Decorative image"
 msgstr "Dekoratives Bild"
 
-#: includes/alt-text/editor.js:304
+#: includes/alt-text/editor.js:307
 msgid "Alternative text check"
 msgstr "Prüfung des Alternativtexts"
 
 #. translators: %d: number of images.
-#: includes/alt-text/editor.js:337
+#: includes/alt-text/editor.js:416
 #, js-format
 msgid "%d image has no alternative text."
 msgid_plural "%d images have no alternative text."
 msgstr[0] "%d Bild hat keinen Alternativtext."
 msgstr[1] "%d Bilder haben keinen Alternativtext."
 
+#: includes/alt-text/editor.js:437
+msgid "Featured image"
+msgstr "Beitragsbild"
+
+#. translators: %s: image file name.
+#: includes/alt-text/editor.js:441
+#, js-format
+msgid "Featured image (%s)"
+msgstr "Beitragsbild (%s)"
+
 #. translators: %d: number of images.
-#: includes/alt-text/editor.js:364
+#: includes/alt-text/editor.js:465
 #, js-format
 msgid "%d image has no alternative text. Describe it or mark it as decorative. You can still save and publish."
 msgid_plural "%d images have no alternative text. Describe each image or mark it as decorative. You can still save and publish."
 msgstr[0] "%d Bild hat keinen Alternativtext. Beschreibe es oder markiere es als dekorativ. Du kannst trotzdem speichern und veröffentlichen."
 msgstr[1] "%d Bilder haben keinen Alternativtext. Beschreibe jedes Bild oder markiere es als dekorativ. Du kannst trotzdem speichern und veröffentlichen."
 
-#: includes/alt-text/editor.js:377
+#: includes/alt-text/editor.js:479
 msgid "Show the first one"
 msgstr "Das erste anzeigen"
 
-#: includes/alt-text/editor.js:410
-msgid "Image alternative text"
-msgstr "Alternativtext der Bilder"
-
-#: includes/alt-text/editor.js:420
-msgid "Screen readers cannot describe these images. Add alternative text, or mark an image as decorative if it adds no information. Publishing is not blocked."
-msgstr "Screenreader können diese Bilder nicht beschreiben. Füge einen Alternativtext hinzu oder markiere ein Bild als dekorativ, wenn es keine Information hinzufügt. Das Veröffentlichen wird nicht blockiert."
-
 #. translators: 1: block title, such as Image, 2: position in the list, 3: image file name.
-#: includes/alt-text/editor.js:442
+#: includes/alt-text/editor.js:526
 #, js-format
 msgid "%1$s %2$d (%3$s)"
 msgstr "%1$s %2$d (%3$s)"
 
 #. translators: 1: block title, such as Image, 2: position in the list.
-#: includes/alt-text/editor.js:452
+#: includes/alt-text/editor.js:533
 #, js-format
 msgid "%1$s %2$d"
 msgstr "%1$s %2$d"
 
-#: includes/alt-text/editor.js:467
+#: includes/alt-text/editor.js:556
+msgid "Edit its alternative text"
+msgstr "Alternativtext bearbeiten"
+
+#: includes/alt-text/editor.js:568
+msgid "Image alternative text"
+msgstr "Alternativtext der Bilder"
+
+#: includes/alt-text/editor.js:579
+msgid "Screen readers cannot describe these images. Add alternative text, or mark an image as decorative if it adds no information. Publishing is not blocked."
+msgstr "Screenreader können diese Bilder nicht beschreiben. Füge einen Alternativtext hinzu oder markiere ein Bild als dekorativ, wenn es keine Information hinzufügt. Das Veröffentlichen wird nicht blockiert."
+
+#: includes/alt-text/editor.js:589
 msgid "Every image has alternative text or is marked as decorative."
 msgstr "Jedes Bild hat einen Alternativtext oder ist als dekorativ markiert."
