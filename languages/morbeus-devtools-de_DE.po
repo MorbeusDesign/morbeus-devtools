@@ -1,0 +1,433 @@
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de_DE\n"
+"Language-Team: German\n"
+"Last-Translator: MorbeusDesign\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: 2026-12-20T14:38:21+00:00\n"
+"POT-Creation-Date: 2026-12-20T14:36:11+00:00\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Project-Id-Version: Morbeus DevTools 0.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/MorbeusDesign/morbeus-devtools/issues\n"
+"X-Domain: morbeus-devtools\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: morbeus-devtools.php:3
+#: includes/class-settings.php:61
+#: includes/class-settings.php:62
+msgid "Morbeus DevTools"
+msgstr "Morbeus DevTools"
+
+#. Plugin URI of the plugin
+#: morbeus-devtools.php:4
+msgid "https://github.com/MorbeusDesign/morbeus-devtools"
+msgstr "https://github.com/MorbeusDesign/morbeus-devtools"
+
+#. Description of the plugin
+#: morbeus-devtools.php:5
+msgid "Modular, dependency-free developer tools for WordPress block themes (FSE)."
+msgstr "Modulare Entwicklerwerkzeuge ohne Abhängigkeiten für WordPress-Block-Themes (FSE)."
+
+#. Author of the plugin
+#: morbeus-devtools.php:9
+msgid "MorbeusDesign"
+msgstr "MorbeusDesign"
+
+#. Author URI of the plugin
+#: morbeus-devtools.php:10
+msgid "https://www.morbeusdevelopment.com"
+msgstr "https://www.morbeusdevelopment.com"
+
+#. translators: 1: format, 2: comma-separated list of formats.
+#: includes/alt-text/class-alt-text-command.php:76
+#: includes/lint/class-lint-command.php:76
+#, php-format
+msgid "Invalid format \"%1$s\". Use one of: %2$s."
+msgstr "Ungültiges Format „%1$s“. Verwende eines von: %2$s."
+
+#: includes/alt-text/class-alt-text-command.php:148
+msgid "No public post type uses the editor: use --post_type."
+msgstr "Kein öffentlicher Inhaltstyp verwendet den Editor: Verwende --post_type."
+
+#: includes/alt-text/class-alt-text-command.php:155
+msgid "--post_type needs at least one post type, e.g. --post_type=post,page."
+msgstr "--post_type braucht mindestens einen Inhaltstyp, z. B. --post_type=post,page."
+
+#. translators: %s: comma-separated post types.
+#: includes/alt-text/class-alt-text-command.php:166
+#, php-format
+msgid "Unknown post type(s): %s."
+msgstr "Unbekannte(r) Inhaltstyp(en): %s."
+
+#: includes/alt-text/class-alt-text-command.php:185
+msgid "--post_status needs at least one status, e.g. --post_status=publish."
+msgstr "--post_status braucht mindestens einen Status, z. B. --post_status=publish."
+
+#. translators: %s: comma-separated post statuses.
+#: includes/alt-text/class-alt-text-command.php:192
+#, php-format
+msgid "Unknown post status(es): %s."
+msgstr "Unbekannte(r) Status: %s."
+
+#. translators: 1: number of images, 2: number of posts with such images, 3: number of posts checked.
+#: includes/alt-text/class-alt-text-command.php:224
+#, php-format
+msgid "%1$d image(s) without alt text in %2$d post(s), %3$d post(s) checked."
+msgstr "%1$d Bild(er) ohne Alternativtext in %2$d Beitrag/Beiträgen, %3$d Beitrag/Beiträge geprüft."
+
+#: includes/alt-text/class-alt-text-module.php:41
+msgid "Alt-text guard"
+msgstr "Alternativtext-Wächter"
+
+#: includes/alt-text/class-alt-text-module.php:48
+msgid "Non-blocking editor notice and pre-publish check for images without alt text."
+msgstr "Nicht blockierender Hinweis im Editor und Prüfung vor dem Veröffentlichen für Bilder ohne Alternativtext."
+
+#. translators: %s: comma-separated list of module ids.
+#: includes/class-cli-module-command.php:144
+#, php-format
+msgid "Unknown module(s): %s"
+msgstr "Unbekannte(s) Modul(e): %s"
+
+#: includes/class-cli-module-command.php:154
+msgid "Nothing to change."
+msgstr "Nichts zu ändern."
+
+#. translators: %s: comma-separated list of module ids.
+#: includes/class-cli-module-command.php:161
+#, php-format
+msgid "Will enable: %s"
+msgstr "Wird aktiviert: %s"
+
+#. translators: %s: comma-separated list of module ids.
+#: includes/class-cli-module-command.php:163
+#, php-format
+msgid "Enabled: %s"
+msgstr "Aktiviert: %s"
+
+#. translators: %s: comma-separated list of module ids.
+#: includes/class-cli-module-command.php:166
+#, php-format
+msgid "Will disable: %s"
+msgstr "Wird deaktiviert: %s"
+
+#. translators: %s: comma-separated list of module ids.
+#: includes/class-cli-module-command.php:168
+#, php-format
+msgid "Disabled: %s"
+msgstr "Deaktiviert: %s"
+
+#: includes/class-cli-module-command.php:172
+msgid "Save this change"
+msgstr "Diese Änderung speichern"
+
+#: includes/class-cli-module-command.php:174
+msgid "Aborted: nothing was saved."
+msgstr "Abgebrochen: Es wurde nichts gespeichert."
+
+#: includes/class-module-registry.php:49
+msgid "Module ids may only contain lowercase letters, digits and single hyphens."
+msgstr "Modul-IDs dürfen nur Kleinbuchstaben, Ziffern und einzelne Bindestriche enthalten."
+
+#. translators: %s: module id.
+#: includes/class-module-registry.php:59
+#, php-format
+msgid "A module with the id \"%s\" is already registered."
+msgstr "Ein Modul mit der ID „%s“ ist bereits registriert."
+
+#: includes/class-settings.php:101
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: includes/class-settings.php:122
+msgid "Enable only the modules you need. A disabled module loads no code beyond its registration."
+msgstr "Aktiviere nur die Module, die du brauchst. Ein deaktiviertes Modul lädt keinen Code außer seiner Registrierung."
+
+#: includes/class-settings.php:130
+msgid "Modules"
+msgstr "Module"
+
+#: includes/class-settings.php:134
+msgid "Enabled"
+msgstr "Aktiviert"
+
+#: includes/class-settings.php:135
+msgid "Module"
+msgstr "Modul"
+
+#: includes/class-settings.php:136
+msgid "Description"
+msgstr "Beschreibung"
+
+#. translators: %s: theme directory name.
+#: includes/lint/class-lint-command.php:95
+#, php-format
+msgid "Theme \"%s\" has no theme.json: there is nothing to lint."
+msgstr "Das Theme „%s“ hat keine theme.json: Es gibt nichts zu prüfen."
+
+#: includes/lint/class-lint-command.php:119
+msgid "--theme needs a value, e.g. --theme=my-block-theme."
+msgstr "--theme braucht einen Wert, z. B. --theme=my-block-theme."
+
+#. translators: %s: theme value given on the command line.
+#: includes/lint/class-lint-command.php:127
+#, php-format
+msgid "Invalid theme \"%s\": use the theme directory name."
+msgstr "Ungültiges Theme „%s“: Verwende den Namen des Theme-Verzeichnisses."
+
+#. translators: %s: theme directory name.
+#: includes/lint/class-lint-command.php:133
+#, php-format
+msgid "Theme \"%s\" is not installed."
+msgstr "Das Theme „%s“ ist nicht installiert."
+
+#. translators: 1: theme directory name, 2: error message.
+#: includes/lint/class-lint-command.php:137
+#, php-format
+msgid "Theme \"%1$s\" is broken: %2$s"
+msgstr "Das Theme „%1$s“ ist fehlerhaft: %2$s"
+
+#: includes/lint/class-lint-command.php:157
+msgid "--only needs at least one rule."
+msgstr "--only braucht mindestens eine Regel."
+
+#. translators: 1: comma-separated unknown rules, 2: comma-separated available rules.
+#: includes/lint/class-lint-command.php:162
+#, php-format
+msgid "Unknown rule(s): %1$s. Available rules: %2$s."
+msgstr "Unbekannte Regel(n): %1$s. Verfügbare Regeln: %2$s."
+
+#. translators: 1: theme directory name, 2: number of errors, 3: number of warnings, 4: number of files.
+#: includes/lint/class-lint-command.php:203
+#, php-format
+msgid "%1$s: %2$d error(s), %3$d warning(s), %4$d file(s) checked."
+msgstr "%1$s: %2$d Fehler, %3$d Warnung(en), %4$d Datei(en) geprüft."
+
+#. translators: %s: file path relative to the themes directory.
+#: includes/lint/class-lint-command.php:237
+#, php-format
+msgid "%s was skipped or only partly scanned: it is unreadable, larger than 1 MB or too complex to parse."
+msgstr "%s wurde übersprungen oder nur teilweise geprüft: Die Datei ist nicht lesbar, größer als 1 MB oder zu komplex zum Parsen."
+
+#: includes/lint/class-lint-config.php:94
+msgid "the file cannot be read (symbolic links are not followed)."
+msgstr "Die Datei kann nicht gelesen werden (symbolischen Links wird nicht gefolgt)."
+
+#. translators: %s: JSON error message.
+#: includes/lint/class-lint-config.php:103
+#, php-format
+msgid "not valid JSON: %s."
+msgstr "kein gültiges JSON: %s."
+
+#: includes/lint/class-lint-config.php:136
+msgid "\"lint\" must be an object."
+msgstr "„lint“ muss ein Objekt sein."
+
+#. translators: %s: comma-separated list of keys.
+#: includes/lint/class-lint-config.php:142
+#, php-format
+msgid "unknown key(s) in \"lint\": %s. Allowed: paths, ignore, rules."
+msgstr "unbekannte(r) Schlüssel in „lint“: %s. Erlaubt: paths, ignore, rules."
+
+#: includes/lint/class-lint-config.php:151
+msgid "\"lint.paths\" must list at least one directory."
+msgstr "„lint.paths“ muss mindestens ein Verzeichnis enthalten."
+
+#: includes/lint/class-lint-config.php:173
+msgid "\"lint.rules\" must be an object."
+msgstr "„lint.rules“ muss ein Objekt sein."
+
+#. translators: 1: rule id, 2: comma-separated list of rule ids.
+#: includes/lint/class-lint-config.php:178
+#, php-format
+msgid "unknown rule \"%1$s\". Available rules: %2$s."
+msgstr "unbekannte Regel „%1$s“. Verfügbare Regeln: %2$s."
+
+#. translators: %s: rule id.
+#: includes/lint/class-lint-config.php:182
+#, php-format
+msgid "rule \"%s\" must be \"error\", \"warning\" or \"off\"."
+msgstr "Regel „%s“ muss „error“, „warning“ oder „off“ sein."
+
+#. translators: %s: configuration key.
+#: includes/lint/class-lint-config.php:205
+#, php-format
+msgid "\"lint.%s\" must be a list of non-empty strings."
+msgstr "„lint.%s“ muss eine Liste nicht leerer Zeichenketten sein."
+
+#. translators: %s: path from the configuration file.
+#: includes/lint/class-lint-config.php:226
+#, php-format
+msgid "\"lint.paths\" entry \"%s\" must be a directory inside the theme."
+msgstr "Der Eintrag „%s“ in „lint.paths“ muss ein Verzeichnis innerhalb des Themes sein."
+
+#: includes/lint/class-lint-module.php:31
+msgid "Lint"
+msgstr "Lint"
+
+#: includes/lint/class-lint-module.php:38
+msgid "WP-CLI command that checks theme.json presets against templates, parts and patterns."
+msgstr "WP-CLI-Befehl, der die Presets der theme.json mit Templates, Template-Teilen und Vorlagen abgleicht."
+
+#: includes/lint/class-linter.php:269
+msgid "Missing \"$schema\": add it to get validation and autocompletion in editors."
+msgstr "„$schema“ fehlt: Füge es hinzu, um Validierung und Autovervollständigung in Code-Editoren zu erhalten."
+
+#: includes/lint/class-linter.php:273
+msgid "Missing \"version\"."
+msgstr "„version“ fehlt."
+
+#: includes/lint/class-linter.php:277
+msgid "\"version\" must be an integer."
+msgstr "„version“ muss eine Ganzzahl sein."
+
+#. translators: 1: version in theme.json, 2: latest version supported by WordPress.
+#: includes/lint/class-linter.php:280
+#, php-format
+msgid "Version %1$d is not supported by this WordPress version (latest: %2$d)."
+msgstr "Version %1$d wird von dieser WordPress-Version nicht unterstützt (neueste: %2$d)."
+
+#. translators: 1: version in theme.json, 2: latest version supported by WordPress.
+#: includes/lint/class-linter.php:283
+#, php-format
+msgid "Version %1$d is outdated: the latest is %2$d."
+msgstr "Version %1$d ist veraltet: Die neueste ist %2$d."
+
+#. translators: %s: dotted key path such as settings.color.foo.
+#: includes/lint/class-linter.php:345
+#, php-format
+msgid "Unknown key \"%s\": this WordPress version ignores it."
+msgstr "Unbekannter Schlüssel „%s“: Diese WordPress-Version ignoriert ihn."
+
+#. translators: 1: preset type, 2: comma-separated preset slugs.
+#: includes/lint/class-linter.php:396
+#, php-format
+msgid "Redefines the %1$s presets but leaves out %2$s, used by the theme: with this variation they keep their theme.json values."
+msgstr "Definiert die %1$s-Presets neu, lässt aber %2$s aus, die das Theme verwendet: Mit dieser Variation behalten sie ihre Werte aus der theme.json."
+
+#. translators: 1: preset type, 2: preset slug.
+#: includes/lint/class-linter.php:447
+#, php-format
+msgid "Unknown preset type \"%1$s\" (in reference to \"%2$s\")."
+msgstr "Unbekannter Preset-Typ „%1$s“ (in der Referenz auf „%2$s“)."
+
+#. translators: 1: preset type, 2: preset slug.
+#: includes/lint/class-linter.php:450
+#, php-format
+msgid "Unknown %1$s preset \"%2$s\": no theme.json defines it."
+msgstr "Unbekanntes %1$s-Preset „%2$s“: Keine theme.json definiert es."
+
+#. translators: %d: number of occurrences in the file.
+#: includes/lint/class-linter.php:454
+#, php-format
+msgid "(%d occurrences)"
+msgstr "(%d Vorkommen)"
+
+#. translators: 1: block name, 2: attribute path, 3: CSS value, 4: suggested preset references.
+#: includes/lint/class-linter.php:478
+#, php-format
+msgid "%1$s %2$s uses \"%3$s\", which matches a preset: use %4$s."
+msgstr "%1$s %2$s verwendet „%3$s“, was einem Preset entspricht: Verwende %4$s."
+
+#. translators: 1: preset type, 2: preset slug.
+#: includes/lint/class-linter.php:552
+#, php-format
+msgid "The %1$s preset \"%2$s\" is not used by any template, part, pattern, style or script."
+msgstr "Das %1$s-Preset „%2$s“ wird von keinem Template, Template-Teil, keiner Vorlage, keinem Stil und keinem Skript verwendet."
+
+#: includes/lint/class-linter.php:679
+msgid "The file could not be read or is larger than 1 MB."
+msgstr "Die Datei konnte nicht gelesen werden oder ist größer als 1 MB."
+
+#: includes/lint/class-linter.php:687
+msgid "the document must be a JSON object"
+msgstr "Das Dokument muss ein JSON-Objekt sein"
+
+#. translators: %s: JSON error message.
+#: includes/lint/class-linter.php:690
+#, php-format
+msgid "Invalid JSON: %s."
+msgstr "Ungültiges JSON: %s."
+
+#: includes/site-status/class-site-status-module.php:31
+msgid "Site status widget"
+msgstr "Website-Status-Widget"
+
+#: includes/site-status/class-site-status-module.php:38
+msgid "Dashboard widget with theme, versions, debug flags and caching hints."
+msgstr "Dashboard-Widget mit Theme, Versionen, Debug-Einstellungen und Caching-Hinweisen."
+
+#: includes/alt-text/editor.js:219
+msgid "This image has no alternative text. Describe it in the Alternative text field, or mark it as decorative."
+msgstr "Dieses Bild hat keinen Alternativtext. Beschreibe es im Feld „Alternativer Text“ oder markiere es als dekorativ."
+
+#: includes/alt-text/editor.js:240
+msgid "Marked as decorative with Morbeus DevTools. WordPress now has its own \"Mark as decorative\" option for this block."
+msgstr "Mit Morbeus DevTools als dekorativ markiert. WordPress hat für diesen Block jetzt eine eigene Option „Als dekorativ markieren“."
+
+#: includes/alt-text/editor.js:256
+msgid "Use the WordPress option"
+msgstr "WordPress-Option verwenden"
+
+#: includes/alt-text/editor.js:264
+msgid "Turn on only if the image adds no information, such as a pure ornament. The alternative text stays empty on purpose and screen readers skip the image."
+msgstr "Nur aktivieren, wenn das Bild keine Information hinzufügt, etwa ein reines Ornament. Der Alternativtext bleibt absichtlich leer und Screenreader überspringen das Bild."
+
+#: includes/alt-text/editor.js:269
+msgid "This image has alternative text. To mark it as decorative, delete the alternative text first."
+msgstr "Dieses Bild hat einen Alternativtext. Um es als dekorativ zu markieren, lösche zuerst den Alternativtext."
+
+#: includes/alt-text/editor.js:276
+msgid "Decorative image"
+msgstr "Dekoratives Bild"
+
+#: includes/alt-text/editor.js:304
+msgid "Alternative text check"
+msgstr "Prüfung des Alternativtexts"
+
+#. translators: %d: number of images.
+#: includes/alt-text/editor.js:337
+#, js-format
+msgid "%d image has no alternative text."
+msgid_plural "%d images have no alternative text."
+msgstr[0] "%d Bild hat keinen Alternativtext."
+msgstr[1] "%d Bilder haben keinen Alternativtext."
+
+#. translators: %d: number of images.
+#: includes/alt-text/editor.js:364
+#, js-format
+msgid "%d image has no alternative text. Describe it or mark it as decorative. You can still save and publish."
+msgid_plural "%d images have no alternative text. Describe each image or mark it as decorative. You can still save and publish."
+msgstr[0] "%d Bild hat keinen Alternativtext. Beschreibe es oder markiere es als dekorativ. Du kannst trotzdem speichern und veröffentlichen."
+msgstr[1] "%d Bilder haben keinen Alternativtext. Beschreibe jedes Bild oder markiere es als dekorativ. Du kannst trotzdem speichern und veröffentlichen."
+
+#: includes/alt-text/editor.js:377
+msgid "Show the first one"
+msgstr "Das erste anzeigen"
+
+#: includes/alt-text/editor.js:410
+msgid "Image alternative text"
+msgstr "Alternativtext der Bilder"
+
+#: includes/alt-text/editor.js:420
+msgid "Screen readers cannot describe these images. Add alternative text, or mark an image as decorative if it adds no information. Publishing is not blocked."
+msgstr "Screenreader können diese Bilder nicht beschreiben. Füge einen Alternativtext hinzu oder markiere ein Bild als dekorativ, wenn es keine Information hinzufügt. Das Veröffentlichen wird nicht blockiert."
+
+#. translators: 1: block title, such as Image, 2: position in the list, 3: image file name.
+#: includes/alt-text/editor.js:442
+#, js-format
+msgid "%1$s %2$d (%3$s)"
+msgstr "%1$s %2$d (%3$s)"
+
+#. translators: 1: block title, such as Image, 2: position in the list.
+#: includes/alt-text/editor.js:452
+#, js-format
+msgid "%1$s %2$d"
+msgstr "%1$s %2$d"
+
+#: includes/alt-text/editor.js:467
+msgid "Every image has alternative text or is marked as decorative."
+msgstr "Jedes Bild hat einen Alternativtext oder ist als dekorativ markiert."

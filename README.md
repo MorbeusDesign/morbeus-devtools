@@ -30,6 +30,7 @@ The plugin is **generic**: it is not tied to any specific theme. Every check rea
 - [Configuration](#configuration)
 - [Writing a module](#writing-a-module)
 - [Project structure](#project-structure)
+- [Translations](#translations)
 - [Development](#development)
 - [Roadmap](#roadmap)
 - [Contributing](#contributing)
@@ -578,7 +579,7 @@ morbeus-devtools/
 │   ├── lint/                         # WP-CLI: wp devtools lint (config, catalog, scanner, linter, command)
 │   ├── alt-text/                     # Editor guard (editor.js) and wp devtools alt-text report
 │   └── site-status/                  # Dashboard widget
-├── languages/                        # Translation files (.pot)
+├── languages/                        # .pot template; .po, .mo, .l10n.php and .json for de_DE and it_IT
 ├── tests/
 │   ├── lint/test-lint.php            # Lint tests, run with wp eval-file
 │   ├── alt-text/test-alt-text.php    # Alt-text scanner tests, run with wp eval-file
@@ -593,6 +594,34 @@ morbeus-devtools/
 ```
 
 See [How it works](#how-it-works) for how these classes fit together.
+
+---
+
+## Translations
+
+The plugin is written in English and ships with **German (`de_DE`)** and **Italian (`it_IT`)** translations. WordPress picks them automatically from the site language (Settings > General) or from the user's own language in their profile; WP-CLI output follows the site language. Every string uses the text domain `morbeus-devtools`.
+
+| File in `languages/` | Used by |
+| --- | --- |
+| `morbeus-devtools.pot` | Template for new translations. |
+| `morbeus-devtools-{locale}.po` | Source of each translation, edited by hand or with Poedit. |
+| `morbeus-devtools-{locale}.mo` and `.l10n.php` | PHP strings: admin screens and WP-CLI. WordPress 6.5+ reads the faster `.l10n.php` first. |
+| `morbeus-devtools-{locale}-{md5}.json` | Strings of `includes/alt-text/editor.js`, loaded with `wp_set_script_translations()`. The hash is the MD5 of the script path relative to the plugin folder. |
+
+Translations from translate.wordpress.org or from `wp-content/languages/plugins/` take precedence over the bundled files. The WP-CLI confirmation keys stay `[y/n]` in every language, as in WP-CLI itself, and machine-readable output (`--format=json|csv`, rule ids, the `enabled`/`disabled` status) is never translated, so scripts behave the same in any locale.
+
+After changing strings, regenerate everything from the plugin folder with WP-CLI (no build step):
+
+```bash
+wp i18n make-pot . languages/morbeus-devtools.pot --exclude=tests,docs,.github --headers='{"Report-Msgid-Bugs-To":"https://github.com/MorbeusDesign/morbeus-devtools/issues"}'
+wp i18n update-po languages/morbeus-devtools.pot languages
+# translate the new or changed strings in each .po, then:
+wp i18n make-mo languages
+wp i18n make-php languages
+wp i18n make-json languages
+```
+
+To add a language, copy the `.pot` to `languages/morbeus-devtools-{locale}.po`, translate it and run the last three commands.
 
 ---
 

@@ -57,6 +57,8 @@ Only the list of enabled modules is stored, in a single option. Commands that ch
 == Changelog ==
 
 = Unreleased =
+* Translations: German (de_DE) and Italian (it_IT) for the admin screens, the block editor and WP-CLI output; `languages/morbeus-devtools.pot` for new languages.
+* `wp devtools module` messages are now translatable.
 * Alt-text guard module: editor notice, pre-publish panel and sidebar panel for images without alt text; decorative flag for Cover and Media & Text (and Image before WordPress 7.1), core's isDecorative respected on Image; `wp devtools alt-text report` with table, JSON, CSV and summary output and exit codes.
 * Lint module: `wp devtools lint` with the rules schema, unknown-presets, hardcoded-values, unused-presets and style-variations.
 * Optional per-theme configuration file `morbeus-devtools.json` (paths, ignore, rule levels).

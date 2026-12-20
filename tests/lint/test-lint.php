@@ -19,6 +19,9 @@ if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
 	exit( 1 );
 }
 
+// Some assertions match English messages: run in English whatever the site language.
+switch_to_locale( 'en_US' );
+
 $morbeus_devtools_lint_dir = dirname( __DIR__, 2 ) . '/includes/lint/';
 require_once $morbeus_devtools_lint_dir . 'class-lint-config.php';
 require_once $morbeus_devtools_lint_dir . 'class-preset-catalog.php';
