@@ -140,6 +140,9 @@ class Module_Registry {
 			return array();
 		}
 
+		// Drop nested arrays and objects (e.g. a crafted form field such as
+		// name[x][y]) before casting, so they cannot raise PHP warnings.
+		$ids = array_filter( $ids, 'is_scalar' );
 		$ids = array_map( 'sanitize_key', array_map( 'strval', $ids ) );
 
 		return array_values( array_unique( array_intersect( $ids, array_keys( $this->modules ) ) ) );
