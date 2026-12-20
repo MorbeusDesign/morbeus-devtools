@@ -6,7 +6,7 @@ Morbeus DevTools is a single WordPress plugin made of small, independently activ
 
 The plugin is **generic**: it is not tied to any specific theme. Every check reads its configuration from the active theme's `theme.json` or from an optional configuration file, never from hard-coded paths, slugs or tokens.
 
-> **Status:** early development. No module has been released yet. This README describes the planned scope and behaviour; details may change before the first release. See the [roadmap](#roadmap).
+> **Status:** early development (0.1). The module framework, the settings screen and the `wp devtools module` commands work. The three modules are registered but still **stubs**: their features arrive in 0.2 to 0.4. Sections marked *planned* describe behaviour that is not implemented yet. See the [roadmap](#roadmap).
 
 ---
 
@@ -17,15 +17,20 @@ The plugin is **generic**: it is not tied to any specific theme. Every check rea
   - [Lint (WP-CLI)](#1-lint-wp-cli)
   - [Alt-text guard](#2-alt-text-guard)
   - [Site status widget](#3-site-status-widget)
+- [How it works](#how-it-works)
 - [Design principles](#design-principles)
 - [Requirements](#requirements)
 - [Installation](#installation)
+- [Enabling modules](#enabling-modules)
+- [WP-CLI usage](#wp-cli-usage)
 - [Configuration](#configuration)
-- [Planned WP-CLI usage](#planned-wp-cli-usage)
+- [Writing a module](#writing-a-module)
 - [Project structure](#project-structure)
+- [Development](#development)
 - [Roadmap](#roadmap)
 - [Contributing](#contributing)
 - [Security](#security)
+- [Author](#author)
 - [License](#license)
 
 ---
@@ -46,11 +51,21 @@ Morbeus DevTools aims to catch these problems early, from the command line or fr
 
 ## Modules
 
-Each module can be enabled or disabled independently. A disabled module loads no code beyond its registration.
+Each module can be enabled or disabled independently, and every module is **off by default**. A disabled module loads no code beyond its registration.
+
+<p align="center"><img src="docs/images/modules-overview.svg" alt="Overview of the three modules: Lint runs in WP-CLI and ships in 0.2; Alt-text guard runs in the admin and WP-CLI and ships in 0.3; Site status widget runs in the admin and ships in 0.4." width="760"></p>
+
+| Module | Id | Runs in | Milestone | State in 0.1 |
+| --- | --- | --- | --- | --- |
+| Lint | `lint` | `cli` | 0.2 | Registered stub |
+| Alt-text guard | `alt-text` | `admin`, `cli` | 0.3 | Registered stub |
+| Site status widget | `site-status` | `admin` | 0.4 | Registered stub |
+
+"Registered stub" means the module appears in the settings screen and in `wp devtools module list`, can be enabled and disabled, and its `boot()` method does nothing yet.
 
 ### 1. Lint (WP-CLI)
 
-**Status:** planned, first module to be built.
+**Status:** stub in 0.1, implemented in 0.2. Next module to be built.
 
 A read-only design system linter for the active block theme, exposed as a WP-CLI command (`wp devtools lint`).
 
@@ -64,11 +79,11 @@ Planned checks:
 | Schema and version | Missing `$schema`, outdated `version`, or keys that are not valid for the declared version. |
 | Style variations | Variation files in `styles/` that redefine slugs not present in the base `theme.json`. |
 
-Output formats: human-readable table (default), JSON and a summary line suitable for CI. The command exits with a non-zero status when errors are found, so it can be used in automated checks.
+Output formats: human-readable table (default), JSON and a summary line suitable for CI. The command exits with a non-zero status when errors are found, so it can be used in automated checks. It runs only in the `cli` context: web requests never load it.
 
 ### 2. Alt-text guard
 
-**Status:** planned.
+**Status:** stub in 0.1, implemented in 0.3.
 
 An editor-side guard that helps authors avoid publishing images without alternative text.
 
@@ -83,7 +98,7 @@ The guard **warns, it does not block**: the final decision always stays with the
 
 ### 3. Site status widget
 
-**Status:** planned.
+**Status:** stub in 0.1, implemented in 0.4.
 
 A dashboard widget, visible only to users with the `manage_options` capability, that summarises the technical state of the site at a glance:
 
@@ -94,6 +109,72 @@ A dashboard widget, visible only to users with the `manage_options` capability, 
 - a link to the full Site Health screen.
 
 The widget only reads data; it never changes settings.
+
+---
+
+## How it works
+
+The plugin is a **container**: it finds modules, remembers which ones are enabled and boots each enabled module only in the kind of request it declares. Features live inside modules, so adding one never touches the core, and a disabled module costs nothing at runtime.
+
+### Request lifecycle
+
+<p align="center"><img src="docs/images/request-lifecycle.svg" alt="Request lifecycle: the main plugin file hooks Plugin::boot() to plugins_loaded; boot registers the modules, the settings screen in the admin and the CLI command under WP-CLI; boot_enabled() reads the enabled modules and boots each one now for cli, admin or frontend, or on rest_api_init for REST." width="760"></p>
+
+1. **`morbeus-devtools.php`** defines the constants (`MORBEUS_DEVTOOLS_VERSION`, `_FILE`, `_DIR`, `_URL`), loads the classes (the CLI command class only under WP-CLI) and hooks `Plugin::instance()->boot()` to `plugins_loaded`.
+2. **Why `plugins_loaded`?** By then every plugin has been loaded, so any `add_filter( 'morbeus_devtools_modules', … )` from another plugin is already in place.
+3. **`Plugin::boot()`** runs once. It hooks translations to `init`, registers the core modules plus any added through the filter, calls `Module_Registry::boot_enabled()`, then registers the settings screen (admin only) and the `wp devtools module` command (WP-CLI only).
+4. **`boot_enabled()`** reads the enabled ids, detects the request context and calls `boot()` on every matching module, at most once per request. The `morbeus_devtools_module_booted` action fires after each one.
+
+### Contexts
+
+| Context | Matches when | `boot()` runs |
+| --- | --- | --- |
+| `cli` | `WP_CLI` is defined and true | Immediately, on `plugins_loaded` |
+| `admin` | `is_admin()`: dashboard, block editor, `admin-ajax.php` | Immediately, on `plugins_loaded` |
+| `frontend` | Not CLI, not admin, not cron | Immediately, on `plugins_loaded` |
+| `rest` | A REST API request | Deferred to `rest_api_init` |
+
+On `plugins_loaded` WordPress does not know yet whether the request is a REST request (`REST_REQUEST` is defined later, while the request is parsed). Instead of guessing, the registry hooks the module's `boot()` to `rest_api_init`, which fires only when the REST API is actually served. Cron requests boot no module. A REST request is not an admin request, so a `frontend` module also boots on REST requests.
+
+### Architecture
+
+<p align="center"><img src="docs/images/architecture.svg" alt="Architecture: Plugin owns Module_Registry, Settings and CLI_Module_Command; Settings and the CLI command use the registry; the registry reads and writes the morbeus_devtools_modules option and boots the modules, which all extend the abstract Module class." width="760"></p>
+
+- **`Plugin`** (`includes/class-plugin.php`) is a singleton that wires everything together. It keeps no logic of its own beyond that.
+- **`Module_Registry`** (`includes/class-module-registry.php`) is the only piece that knows about modules: registration with id validation, enabled state, sanitisation and context-aware booting. It is a plain class, so it can be instantiated on its own in tests.
+- **`Settings`** and **`CLI_Module_Command`** are two front ends on the same registry: one for the admin, one for the terminal.
+- **`Module`** (`includes/class-module.php`) is the abstract base class every module extends.
+
+```mermaid
+classDiagram
+    class Module {
+        <<abstract>>
+        +CONTEXT_ADMIN
+        +CONTEXT_CLI
+        +CONTEXT_REST
+        +CONTEXT_FRONTEND
+        +get_id() string
+        +get_name() string
+        +get_description() string
+        +get_contexts() string[]
+        +boot() void
+        +is_enabled_by_default() bool
+    }
+    class Module_Registry {
+        +register(Module) bool
+        +all() Module[]
+        +get(id) Module
+        +is_enabled(id) bool
+        +get_enabled_ids() string[]
+        +sanitize_ids(ids) string[]
+        +save_enabled_ids(ids) bool
+        +boot_enabled() void
+    }
+    Module <|-- Lint_Module
+    Module <|-- Alt_Text_Module
+    Module <|-- Site_Status_Module
+    Module_Registry o-- Module : registers and boots
+```
 
 ---
 
@@ -112,7 +193,7 @@ These rules apply to every module and every contribution.
 
 ## Requirements
 
-Planned minimum versions (to be confirmed before the first release):
+Minimum versions declared in the plugin header (to be confirmed before the first release):
 
 | Component | Version |
 | --- | --- |
@@ -120,6 +201,8 @@ Planned minimum versions (to be confirmed before the first release):
 | PHP | 7.4 or later |
 | WP-CLI | 2.x (only for the Lint module and CLI reports) |
 | Theme | Any block theme with a `theme.json` (version 2 or 3) |
+
+Tested up to WordPress 7.2.
 
 ---
 
@@ -145,17 +228,131 @@ No `composer install` or `npm install` is required to run the plugin.
 
 ---
 
-## Configuration
+## Enabling modules
 
-Modules are enabled from **Tools → Morbeus DevTools** (planned) or via WP-CLI:
+Every module is disabled after activation, so installing the plugin changes nothing until you opt in. Only users with the `manage_options` capability can change the list.
 
-```bash
-wp devtools module list
-wp devtools module enable lint
-wp devtools module disable alt-text
+### From the admin
+
+Go to **Tools → Morbeus DevTools** (or click **Settings** under the plugin on the Plugins screen), tick the modules you need and click **Save Changes**.
+
+<p align="center"><img src="docs/images/settings-screen.png" alt="The Tools > Morbeus DevTools screen: a table with a checkbox, name and description for Lint, Alt-text guard and Site status widget, and a Save Changes button." width="760"></p>
+
+Under the hood:
+
+- The screen uses the **Settings API**: `settings_fields()` prints the nonce, the form posts to `options.php`, and WordPress checks the nonce and the capability before saving.
+- Submitted values go through `Module_Registry::sanitize_ids()`, which keeps only ids of registered modules and drops duplicates. A forged value never reaches the database.
+- A hidden empty field makes sure the option is saved even when every box is unchecked.
+- The whole state is **one option**, `morbeus_devtools_modules`, an array of ids such as `["lint","site-status"]`, autoloaded because it is read on every request.
+- Before anything is saved, each module's default applies (all `false`). Ids of modules that are no longer registered, for example because the plugin that added them was deactivated, are ignored silently.
+
+### From WP-CLI
+
+See [WP-CLI usage](#wp-cli-usage).
+
+---
+
+## WP-CLI usage
+
+Run the commands from the WordPress root, or add `--path=<wordpress-root>`.
+
+### Available now: `wp devtools module`
+
+| Command | What it does | Writes to the database |
+| --- | --- | --- |
+| `wp devtools module list` | Lists modules with id, name, status, contexts and description | No |
+| `wp devtools module list --format=json` | Same list as JSON (also `csv`, `yaml`) | No |
+| `wp devtools module enable <id>...` | Enables one or more modules after confirmation | Yes |
+| `wp devtools module disable <id>...` | Disables one or more modules after confirmation | Yes |
+| `--yes` | Skips the confirmation prompt (scripts, CI) | n/a |
+
+```console
+$ wp devtools module list
++-------------+--------------------+----------+-----------+--------------------------------------------------+
+| id          | name               | status   | contexts  | description                                      |
++-------------+--------------------+----------+-----------+--------------------------------------------------+
+| lint        | Lint               | disabled | cli       | WP-CLI command that checks theme.json presets... |
+| alt-text    | Alt-text guard     | disabled | admin,cli | Non-blocking editor notice and pre-publish ch... |
+| site-status | Site status widget | disabled | admin     | Dashboard widget with theme, versions, debug ... |
++-------------+--------------------+----------+-----------+--------------------------------------------------+
+
+$ wp devtools module enable lint site-status
+Will enable: lint, site-status
+Save this change? [y/n] y
+Success: Enabled: lint, site-status
+
+$ wp devtools module disable lint --yes
+Will disable: lint
+Success: Disabled: lint
+
+$ wp devtools module enable site-status
+Success: Nothing to change.
+
+$ wp devtools module enable lnt
+Error: Unknown module(s): lnt
 ```
 
-Checks can be tuned per theme with an optional configuration file placed in the theme root, for example `morbeus-devtools.json`:
+Descriptions are shortened here; the real output prints them in full.
+
+Every command that writes follows the same path: it works out the change, prints it, asks for confirmation, and only then saves.
+
+```mermaid
+sequenceDiagram
+    actor Dev as Developer
+    participant CLI as wp devtools module
+    participant Reg as Module_Registry
+    participant DB as wp_options
+    Dev->>CLI: enable lint site-status
+    CLI->>Reg: unknown ids?
+    alt an id is unknown
+        CLI-->>Dev: Error, exit code 2, nothing saved
+    else all ids are known
+        CLI->>Reg: get_enabled_ids()
+        Reg->>DB: get_option()
+        CLI->>CLI: compute the change
+        alt nothing changes
+            CLI-->>Dev: Success: Nothing to change.
+        else something changes
+            CLI-->>Dev: Will enable: lint, site-status
+            CLI->>Dev: Save this change? [y/n] (skipped with --yes)
+            Dev->>CLI: y
+            CLI->>Reg: save_enabled_ids()
+            Reg->>DB: update_option()
+            CLI-->>Dev: Success: Enabled: lint, site-status
+        end
+    end
+```
+
+Exit codes: `0` success (answering `n` at the prompt also exits with `0` and saves nothing), `1` error, `2` invalid usage such as an unknown module id. The planned `wp devtools lint` uses the same convention, so CI scripts can tell the cases apart.
+
+### Planned: module commands
+
+These commands are registered by their modules and will exist only when the module is enabled.
+
+```bash
+# Lint the active theme with default rules (0.2)
+wp devtools lint
+
+# Lint a specific theme
+wp devtools lint --theme=my-block-theme
+
+# Only run some checks
+wp devtools lint --only=unknown-presets,unused-presets
+
+# Machine-readable output for CI
+wp devtools lint --format=json
+
+# Report images without alt text, read-only (0.3)
+wp devtools alt-text report --post_type=post,page
+```
+
+Planned exit codes for `lint`: `0` no errors, `1` errors found, `2` invalid usage or configuration.
+
+---
+
+## Configuration
+
+*Planned for 0.2.* Checks can be tuned per theme with an optional configuration file placed in the theme root, for example `morbeus-devtools.json`:
 
 ```json
 {
@@ -175,26 +372,78 @@ The file name, location and keys are a draft and may change. When the file is mi
 
 ---
 
-## Planned WP-CLI usage
+## Writing a module
 
-```bash
-# Lint the active theme with default rules
-wp devtools lint
+A module is a class that extends `Morbeus_DevTools\Module` and describes itself. The registry knows only this contract, so it can manage any module without knowing what it does.
 
-# Lint a specific theme
-wp devtools lint --theme=my-block-theme
+| Method | Required | Returns |
+| --- | --- | --- |
+| `get_id()` | Yes | Unique id: lowercase letters, digits and single hyphens (`alt-text`). Invalid or duplicate ids are rejected with `_doing_it_wrong()`. |
+| `get_name()` | Yes | Translated name shown in the admin and the CLI. |
+| `get_description()` | Yes | Short translated description. |
+| `get_contexts()` | Yes | One or more of `CONTEXT_ADMIN`, `CONTEXT_CLI`, `CONTEXT_REST`, `CONTEXT_FRONTEND`. |
+| `boot()` | Yes | Nothing. Registers the module's hooks. |
+| `is_enabled_by_default()` | No | `false` unless overridden. |
 
-# Only run some checks
-wp devtools lint --only=unknown-presets,unused-presets
+Keep `boot()` to hook registration (`add_action`, `add_filter`, `WP_CLI::add_command`). The real work belongs in the callbacks, which run only when needed; a `boot()` that reads files or queries the database slows down every request of its context.
 
-# Machine-readable output for CI
-wp devtools lint --format=json
+```php
+<?php
+namespace My_Plugin;
 
-# Report images without alt text (read-only)
-wp devtools alt-text report --post_type=post,page
+use Morbeus_DevTools\Module;
+
+defined( 'ABSPATH' ) || exit;
+
+class Hello_Module extends Module {
+
+	public function get_id() {
+		return 'hello';
+	}
+
+	public function get_name() {
+		return __( 'Hello', 'my-plugin' );
+	}
+
+	public function get_description() {
+		return __( 'Adds an admin notice.', 'my-plugin' );
+	}
+
+	public function get_contexts() {
+		return array( self::CONTEXT_ADMIN );
+	}
+
+	public function boot() {
+		// Only hooks here: the callback runs later, on admin_notices.
+		add_action( 'admin_notices', array( $this, 'render_notice' ) );
+	}
+
+	public function render_notice() {
+		printf(
+			'<div class="notice notice-info"><p>%s</p></div>',
+			esc_html__( 'Hello from a module.', 'my-plugin' )
+		);
+	}
+}
 ```
 
-Exit codes (planned): `0` no errors, `1` errors found, `2` invalid usage or configuration.
+Register it from another plugin's main file or from the theme's `functions.php`, not from a hook that fires after `plugins_loaded`:
+
+```php
+add_filter( 'morbeus_devtools_modules', function ( $modules ) {
+	$modules[] = new \My_Plugin\Hello_Module();
+	return $modules;
+} );
+```
+
+The module then appears in **Tools → Morbeus DevTools** and in `wp devtools module list`. Values that are not a `Module` are skipped silently.
+
+### Hooks
+
+| Hook | Type | When |
+| --- | --- | --- |
+| `morbeus_devtools_modules` | Filter | While modules are registered, on `plugins_loaded`. Receives and returns an array of `Module` instances. |
+| `morbeus_devtools_module_booted` | Action | Right after a module's `boot()`. Receives the module. |
 
 ---
 
@@ -202,27 +451,49 @@ Exit codes (planned): `0` no errors, `1` errors found, `2` invalid usage or conf
 
 ```
 morbeus-devtools/
-├── morbeus-devtools.php      # Plugin header, bootstrap, module loader
+├── morbeus-devtools.php              # Plugin header and bootstrap
+├── uninstall.php                     # Removes the plugin's option on delete
 ├── includes/
-│   ├── class-module.php      # Base class / interface for modules
-│   ├── lint/                 # WP-CLI: wp devtools lint
-│   ├── alt-text/             # Editor guard
-│   └── site-status/          # Dashboard widget
-├── languages/                # Translation files (.pot)
-├── docs/                     # Project and design notes
-├── readme.txt                # WordPress.org format
-└── README.md                 # This file
+│   ├── class-plugin.php              # Wires translations, modules, settings, CLI
+│   ├── class-module.php              # Abstract base class for modules
+│   ├── class-module-registry.php     # Module registry and context-aware loader
+│   ├── class-settings.php            # Tools > Morbeus DevTools screen
+│   ├── class-cli-module-command.php  # wp devtools module list|enable|disable
+│   ├── lint/                         # WP-CLI: wp devtools lint
+│   ├── alt-text/                     # Editor guard
+│   └── site-status/                  # Dashboard widget
+├── languages/                        # Translation files (.pot)
+├── docs/                             # Project and design notes
+│   └── images/                       # Diagrams and screenshots used in this README
+├── phpcs.xml.dist                    # WordPress Coding Standards ruleset
+├── readme.txt                        # WordPress.org format
+└── README.md                         # This file
 ```
 
-Each module lives in its own folder, extends the shared base class and declares where it runs (admin, editor, CLI), so the loader can skip it entirely in other contexts.
+See [How it works](#how-it-works) for how these classes fit together.
+
+---
+
+## Development
+
+The plugin has no runtime dependencies. To check the code against the WordPress Coding Standards, install WPCS as a development tool outside the plugin and run `phpcs` from the plugin folder; it reads `phpcs.xml.dist`:
+
+```bash
+composer global require --dev wp-coding-standards/wpcs:^3 dealerdirect/phpcodesniffer-composer-installer
+phpcs
+```
+
+Deactivating the plugin keeps its data. Deleting it from the Plugins screen runs `uninstall.php`, which removes the `morbeus_devtools_modules` option; the plugin stores nothing else.
 
 ---
 
 ## Roadmap
 
+<p align="center"><img src="docs/images/roadmap.svg" alt="Roadmap: 0.1 scaffold done; 0.2 lint; 0.3 alt-text guard; 0.4 site status; 1.0 release." width="760"></p>
+
 | Milestone | Scope |
 | --- | --- |
-| **0.1** | Plugin scaffold, module loader, base module class, settings to enable/disable modules. |
+| **0.1** (done) | Plugin scaffold, module loader, base module class, settings to enable/disable modules, `wp devtools module`. |
 | **0.2** | Lint module: unknown presets, hard-coded values, unused presets, JSON output, exit codes. |
 | **0.3** | Alt-text guard: editor notice, pre-publish check, decorative flag, CLI report. |
 | **0.4** | Site status dashboard widget. |
@@ -248,6 +519,12 @@ Please do not commit local paths, credentials, `.env` files or any other secrets
 ## Security
 
 If you find a security issue, please **do not** open a public issue. Report it privately through GitHub's [private vulnerability reporting](../../security/advisories/new) for this repository.
+
+---
+
+## Author
+
+Morbeus DevTools is designed and developed by **MorbeusDesign** ([morbeusdevelopment.com](https://www.morbeusdevelopment.com) · [GitHub](https://github.com/MorbeusDesign)).
 
 ---
 
