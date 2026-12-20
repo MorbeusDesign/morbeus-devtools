@@ -121,9 +121,11 @@ class Admin_Page {
 	 * - render:     callable that prints the tab content;
 	 * - capability: capability name, or a callable that returns whether the
 	 *               current user may open the tab (default manage_options);
-	 * - priority:   sort order, lower first (default 50).
+	 * - priority:   sort order, lower first (default 50);
+	 * - badge:      optional array{count: int, rating: string}: a number of
+	 *               findings shown next to the label, coloured by UI rating.
 	 *
-	 * @return array<string, array{label: string, render: callable, capability: string|callable, priority: int}>
+	 * @return array<string, array{label: string, render: callable, capability: string|callable, priority: int, badge?: array}>
 	 */
 	public function get_tabs() {
 		if ( null !== $this->tabs ) {
@@ -216,7 +218,7 @@ class Admin_Page {
 		wp_enqueue_style(
 			'morbeus-devtools-admin',
 			plugins_url( 'admin/admin.css', __FILE__ ),
-			array(),
+			array( UI::enqueue_common_style() ),
 			MORBEUS_DEVTOOLS_VERSION . '-' . (string) filemtime( __DIR__ . '/admin/admin.css' )
 		);
 
@@ -244,15 +246,25 @@ class Admin_Page {
 		$current = $this->current_tab();
 		?>
 		<div class="wrap morbeus-devtools-admin">
-			<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
+			<div class="morbeus-devtools-header">
+				<div>
+					<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
+					<p class="morbeus-devtools-header__lead"><?php esc_html_e( 'Checks and diagnostics for block theme development. The checks only read your site and theme files.', 'morbeus-devtools' ); ?></p>
+				</div>
+				<p class="morbeus-devtools-header__env">
+					<?php esc_html_e( 'Environment', 'morbeus-devtools' ); ?>
+					<span class="morbeus-devtools-chip is-<?php echo esc_attr( 'production' === wp_get_environment_type() ? 'production' : 'other' ); ?>"><?php echo esc_html( wp_get_environment_type() ); ?></span>
+				</p>
+			</div>
+			<hr class="wp-header-end">
 
-			<nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e( 'DevTools sections', 'morbeus-devtools' ); ?>">
+			<nav class="nav-tab-wrapper morbeus-devtools-tabs" aria-label="<?php esc_attr_e( 'DevTools sections', 'morbeus-devtools' ); ?>">
 				<?php foreach ( $tabs as $id => $tab ) : ?>
 					<a
 						href="<?php echo esc_url( self::url( $id ) ); ?>"
 						class="nav-tab<?php echo $id === $current ? ' nav-tab-active' : ''; ?>"
 						<?php echo $id === $current ? 'aria-current="page"' : ''; ?>
-					><?php echo esc_html( $tab['label'] ); ?></a>
+					><?php echo esc_html( $tab['label'] ); ?><?php $this->render_badge( $tab ); ?></a>
 				<?php endforeach; ?>
 			</nav>
 
@@ -265,6 +277,47 @@ class Admin_Page {
 			</div>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Prints the badge of a tab: the number of findings, with a text for
+	 * screen readers so that the colour is never the only signal.
+	 *
+	 * @param array $tab Tab.
+	 * @return void
+	 */
+	private function render_badge( array $tab ) {
+		if ( empty( $tab['badge'] ) || ! is_array( $tab['badge'] ) || empty( $tab['badge']['count'] ) ) {
+			return;
+		}
+		$count  = (int) $tab['badge']['count'];
+		$rating = isset( $tab['badge']['rating'] ) && in_array( $tab['badge']['rating'], array( UI::GOOD, UI::FAIR, UI::POOR ), true ) ? $tab['badge']['rating'] : UI::FAIR;
+
+		printf(
+			' <span class="morbeus-devtools-badge is-%1$s" aria-hidden="true">%2$s</span><span class="screen-reader-text"> (%3$s)</span>',
+			esc_attr( $rating ),
+			esc_html( number_format_i18n( $count ) ),
+			/* translators: %s: number of findings. */
+			esc_html( sprintf( _n( '%s finding', '%s findings', $count, 'morbeus-devtools' ), number_format_i18n( $count ) ) )
+		);
+	}
+
+	/**
+	 * Badge of a tab from a dashboard summary, or null when there is
+	 * nothing to look at.
+	 *
+	 * @param array|null $summary Summary from Module::get_dashboard_summary().
+	 * @return array{count: int, rating: string}|null
+	 */
+	public static function badge_from_summary( $summary ) {
+		$summary = Dashboard_Widget::normalize( $summary );
+		if ( null === $summary || $summary['count'] < 1 ) {
+			return null;
+		}
+		return array(
+			'count'  => $summary['count'],
+			'rating' => UI::rate( $summary['score'] ),
+		);
 	}
 
 	/**

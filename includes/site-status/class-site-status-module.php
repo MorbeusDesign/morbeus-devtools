@@ -1,6 +1,6 @@
 <?php
 /**
- * Site status widget module.
+ * Site status module.
  *
  * @package Morbeus_DevTools
  */
@@ -13,25 +13,20 @@ use Morbeus_DevTools\Module;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Read-only dashboard widget that summarises the technical state of the
- * site: theme, versions, debug flags and caching hints. The same report is
- * the "Overview" tab of the DevTools page.
+ * Read-only report on the technical state of the site: theme, versions,
+ * debug flags and caching hints. The full report is the "Site status" tab
+ * of the DevTools page; the DevTools dashboard widget shows its score.
  *
- * The widget registers no AJAX, REST or form handler and stores nothing.
- * It is added only for users who may see server details (see can_view()),
- * and the same check runs again when it is printed.
+ * The module registers no AJAX, REST or form handler and stores nothing.
+ * The report is shown only to users who may see server details (see
+ * can_view()).
  */
 class Site_Status_Module extends Module {
 
 	/**
-	 * Dashboard widget id.
-	 */
-	const WIDGET_ID = 'morbeus_devtools_site_status';
-
-	/**
 	 * Id of the tab on the DevTools page.
 	 */
-	const TAB = 'overview';
+	const TAB = 'site-status';
 
 	/**
 	 * {@inheritDoc}
@@ -44,14 +39,14 @@ class Site_Status_Module extends Module {
 	 * {@inheritDoc}
 	 */
 	public function get_name() {
-		return __( 'Site status widget', 'morbeus-devtools' );
+		return __( 'Site status', 'morbeus-devtools' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
 	public function get_description() {
-		return __( 'Dashboard widget with theme, versions, debug flags and caching hints.', 'morbeus-devtools' );
+		return __( 'Theme, versions, debug flags and caching hints, with a score in the dashboard widget.', 'morbeus-devtools' );
 	}
 
 	/**
@@ -65,30 +60,63 @@ class Site_Status_Module extends Module {
 	 * {@inheritDoc}
 	 */
 	public function boot() {
-		add_action( 'wp_dashboard_setup', array( $this, 'register_widget' ) );
-		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_styles' ) );
 		add_filter( 'morbeus_devtools_admin_tabs', array( $this, 'add_tab' ) );
-		add_action( 'morbeus_devtools_admin_enqueue_' . self::TAB, array( $this, 'register_style' ) );
+		add_action( 'morbeus_devtools_admin_enqueue_' . self::TAB, array( $this, 'enqueue_style' ) );
 	}
 
 	/**
-	 * Adds the "Overview" tab to the DevTools page.
+	 * {@inheritDoc}
+	 */
+	public function has_dashboard_summary() {
+		return true;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * The report only reads constants, options and the active theme, so it
+	 * is cheap enough to build on every dashboard load.
+	 */
+	public function get_dashboard_summary() {
+		if ( ! self::can_view() ) {
+			return null;
+		}
+
+		self::load();
+		$report = new Site_Status_Report();
+		$hints  = $report->build_hints( $report->collect_facts() );
+		$score  = Site_Status_Report::score( $hints );
+		$counts = Site_Status_Report::count_levels( $hints );
+
+		return array(
+			'score'  => $score,
+			'count'  => $counts[ Site_Status_Report::LEVEL_WARNING ],
+			/* translators: %d: score from 0 to 100. */
+			'value'  => sprintf( __( 'Score %d/100', 'morbeus-devtools' ), $score ),
+			'detail' => Site_Status_Report::counts_text( $hints ),
+			'url'    => Admin_Page::url( self::TAB ),
+		);
+	}
+
+	/**
+	 * Adds the "Site status" tab to the DevTools page.
 	 *
 	 * @param array $tabs Tabs.
 	 * @return array
 	 */
 	public function add_tab( $tabs ) {
 		$tabs[ self::TAB ] = array(
-			'label'      => __( 'Overview', 'morbeus-devtools' ),
+			'label'      => __( 'Site status', 'morbeus-devtools' ),
 			'render'     => array( $this, 'render_tab' ),
 			'capability' => array( __CLASS__, 'can_view' ),
 			'priority'   => 10,
+			'badge'      => Admin_Page::badge_from_summary( $this->get_dashboard_summary() ),
 		);
 		return $tabs;
 	}
 
 	/**
-	 * Prints the "Overview" tab: the widget report at page width.
+	 * Prints the "Site status" tab.
 	 *
 	 * @return void
 	 */
@@ -97,13 +125,12 @@ class Site_Status_Module extends Module {
 			return;
 		}
 
-		echo '<div class="morbeus-devtools-card morbeus-devtools-card--overview">';
-		$this->render_report( false );
-		echo '</div>';
+		self::load();
+		( new Site_Status_View( new Site_Status_Report() ) )->render();
 	}
 
 	/**
-	 * Whether the current user may see the widget.
+	 * Whether the current user may see the report.
 	 *
 	 * Server details (PHP and database versions, debug flags) are shown only
 	 * to administrators of a single site; on multisite they concern the
@@ -116,87 +143,26 @@ class Site_Status_Module extends Module {
 	}
 
 	/**
-	 * Adds the widget to the site dashboard. Hooked to wp_dashboard_setup.
+	 * Loads the report classes, only where they are used.
 	 *
 	 * @return void
 	 */
-	public function register_widget() {
-		if ( ! self::can_view() ) {
-			return;
-		}
-
-		wp_add_dashboard_widget(
-			self::WIDGET_ID,
-			__( 'DevTools: site status', 'morbeus-devtools' ),
-			array( $this, 'render_widget' )
-		);
-	}
-
-	/**
-	 * Prints the widget. Callback of wp_add_dashboard_widget().
-	 *
-	 * @return void
-	 */
-	public function render_widget() {
-		if ( ! self::can_view() ) {
-			return;
-		}
-
-		$this->render_report( true );
-	}
-
-	/**
-	 * Prints the report.
-	 *
-	 * @param bool $in_dashboard Whether it is printed in the dashboard widget,
-	 *                           which links to the DevTools page.
-	 * @return void
-	 */
-	private function render_report( $in_dashboard ) {
-		// Loaded only here, so other admin screens never load them.
+	private static function load() {
 		require_once __DIR__ . '/class-site-status-report.php';
-		require_once __DIR__ . '/class-site-status-widget.php';
-
-		$page_url = ( $in_dashboard && current_user_can( 'manage_options' ) ) ? Admin_Page::url( self::TAB ) : '';
-
-		( new Site_Status_Widget( new Site_Status_Report(), $page_url ) )->render();
+		require_once __DIR__ . '/class-site-status-view.php';
 	}
 
 	/**
-	 * Loads the widget stylesheet on the dashboard only.
-	 *
-	 * @param string $hook_suffix Current admin page.
-	 * @return void
-	 */
-	public function enqueue_styles( $hook_suffix ) {
-		if ( 'index.php' !== $hook_suffix || ! self::can_view() ) {
-			return;
-		}
-
-		$this->enqueue_stylesheet( array( 'dashboard' ) );
-	}
-
-	/**
-	 * Loads the stylesheet on the "Overview" tab of the DevTools page.
+	 * Loads the stylesheet on the "Site status" tab.
 	 *
 	 * @return void
 	 */
-	public function register_style() {
-		$this->enqueue_stylesheet( array() );
-	}
-
-	/**
-	 * Enqueues the report stylesheet.
-	 *
-	 * @param string[] $deps Style dependencies.
-	 * @return void
-	 */
-	private function enqueue_stylesheet( array $deps ) {
+	public function enqueue_style() {
 		wp_enqueue_style(
 			'morbeus-devtools-site-status',
-			plugins_url( 'widget.css', __FILE__ ),
-			$deps,
-			MORBEUS_DEVTOOLS_VERSION . '-' . (string) filemtime( __DIR__ . '/widget.css' )
+			plugins_url( 'site-status.css', __FILE__ ),
+			array( 'morbeus-devtools-admin' ),
+			MORBEUS_DEVTOOLS_VERSION . '-' . (string) filemtime( __DIR__ . '/site-status.css' )
 		);
 	}
 }

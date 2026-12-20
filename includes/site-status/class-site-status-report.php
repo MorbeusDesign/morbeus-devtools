@@ -45,7 +45,7 @@ class Site_Status_Report {
 	const RATING_POOR = 'poor';
 
 	/**
-	 * Collects the facts shown by the widget.
+	 * Collects the facts shown in the report.
 	 *
 	 * @return array<string, array<string, mixed>> Facts grouped by section.
 	 */
@@ -297,7 +297,7 @@ class Site_Status_Report {
 	 *
 	 * Each warning takes 25 points and each note 5, so one warning is enough
 	 * to leave the "good" range while a few notes are not. The score is a
-	 * reading aid for the widget, not a measurement: the hints stay the
+	 * reading aid, not a measurement: the hints stay the
 	 * source of truth.
 	 *
 	 * @param array<int, array{level: string}> $hints Hints from build_hints().
@@ -322,5 +322,41 @@ class Site_Status_Report {
 			return self::RATING_GOOD;
 		}
 		return $score >= 50 ? self::RATING_FAIR : self::RATING_POOR;
+	}
+
+	/**
+	 * Number of hints of each level.
+	 *
+	 * @param array<int, array{level: string}> $hints Hints.
+	 * @return array<string, int> Level => count, every level present.
+	 */
+	public static function count_levels( array $hints ) {
+		$counts = array_fill_keys( array_keys( self::PENALTY ), 0 );
+		foreach ( $hints as $hint ) {
+			if ( isset( $counts[ $hint['level'] ] ) ) {
+				++$counts[ $hint['level'] ];
+			}
+		}
+		return $counts;
+	}
+
+	/**
+	 * "1 warning, 2 notes", only the levels that occur, or "No problems found".
+	 *
+	 * @param array<int, array{level: string}> $hints Hints.
+	 * @return string
+	 */
+	public static function counts_text( array $hints ) {
+		$counts = self::count_levels( $hints );
+		$parts  = array();
+		if ( $counts[ self::LEVEL_WARNING ] ) {
+			/* translators: %d: number of warnings. */
+			$parts[] = sprintf( _n( '%d warning', '%d warnings', $counts[ self::LEVEL_WARNING ], 'morbeus-devtools' ), $counts[ self::LEVEL_WARNING ] );
+		}
+		if ( $counts[ self::LEVEL_INFO ] ) {
+			/* translators: %d: number of notes. */
+			$parts[] = sprintf( _n( '%d note', '%d notes', $counts[ self::LEVEL_INFO ], 'morbeus-devtools' ), $counts[ self::LEVEL_INFO ] );
+		}
+		return $parts ? implode( ', ', $parts ) : __( 'No problems found', 'morbeus-devtools' );
 	}
 }

@@ -99,7 +99,7 @@
 	 * @return {HTMLElement} Button group.
 	 */
 	function filters( res ) {
-		const group = el( 'div', 'morbeus-devtools-filters' );
+		const group = el( 'div', 'morbeus-devtools-segmented' );
 		group.setAttribute( 'role', 'group' );
 		group.setAttribute(
 			'aria-label',
@@ -110,7 +110,7 @@
 			[
 				'all',
 				sprintf(
-					/* translators: %d: number of findings. */ __(
+					/* translators: %d: number of items in the list. */ __(
 						'All (%d)',
 						'morbeus-devtools'
 					),
@@ -140,7 +140,7 @@
 		];
 
 		options.forEach( function ( option ) {
-			const item = el( 'button', 'button', option[ 1 ] );
+			const item = el( 'button', '', option[ 1 ] );
 			item.type = 'button';
 			item.setAttribute(
 				'aria-pressed',
@@ -150,7 +150,7 @@
 				filter = option[ 0 ];
 				render();
 				const pressed = output.querySelector(
-					'.morbeus-devtools-filters [aria-pressed="true"]'
+					'.morbeus-devtools-segmented [aria-pressed="true"]'
 				);
 				if ( pressed ) {
 					pressed.focus();
@@ -163,25 +163,36 @@
 	}
 
 	/**
+	 * File path without the active theme's folder, which every finding of
+	 * that theme starts with. Files of a parent theme keep their folder.
+	 *
+	 * @param {string} file Path relative to the themes directory.
+	 * @return {string} Shorter path.
+	 */
+	function shortPath( file ) {
+		const prefix = result && result.theme ? result.theme + '/' : '';
+		return prefix && 0 === file.indexOf( prefix )
+			? file.slice( prefix.length )
+			: file;
+	}
+
+	/**
 	 * Table of findings for the current filter.
 	 *
 	 * @param {Object[]} findings Findings.
 	 * @return {HTMLElement} Table.
 	 */
 	function table( findings ) {
-		const node = el(
-			'table',
-			'widefat striped morbeus-devtools-lint__table'
-		);
+		const node = el( 'table', 'morbeus-devtools-table' );
 		const head = el( 'thead' );
 		const row = el( 'tr' );
 		[
-			__( 'Level', 'morbeus-devtools' ),
-			__( 'Rule', 'morbeus-devtools' ),
-			__( 'File', 'morbeus-devtools' ),
-			__( 'Message', 'morbeus-devtools' ),
-		].forEach( function ( label ) {
-			const th = el( 'th', '', label );
+			[ __( 'Level', 'morbeus-devtools' ), 'is-nowrap' ],
+			[ __( 'Rule', 'morbeus-devtools' ), 'is-nowrap' ],
+			[ __( 'File', 'morbeus-devtools' ), 'is-nowrap' ],
+			[ __( 'Message', 'morbeus-devtools' ), 'is-wide' ],
+		].forEach( function ( column ) {
+			const th = el( 'th', column[ 1 ], column[ 0 ] );
 			th.scope = 'col';
 			row.appendChild( th );
 		} );
@@ -192,33 +203,34 @@
 		findings.forEach( function ( finding ) {
 			const tr = el( 'tr' );
 
-			const level = el( 'td' );
+			const level = el( 'td', 'is-nowrap' );
 			const light = el(
 				'span',
-				'morbeus-devtools-light is-' +
+				'morbeus-devtools-status is-' +
 					( 'error' === finding.level ? 'critical' : 'warning' ),
 				levelLabel( finding.level )
 			);
 			level.appendChild( light );
 			tr.appendChild( level );
 
-			const rule = el( 'td' );
+			const rule = el( 'td', 'is-nowrap' );
 			rule.appendChild( el( 'code', '', finding.rule ) );
 			tr.appendChild( rule );
 
-			const file = el( 'td' );
-			file.appendChild(
-				el(
-					'code',
-					'',
-					finding.line > 0
-						? finding.file + ':' + finding.line
-						: finding.file
-				)
+			const file = el( 'td', 'is-nowrap' );
+			const path = shortPath( finding.file );
+			const code = el(
+				'code',
+				'',
+				finding.line > 0 ? path + ':' + finding.line : path
 			);
+			if ( path !== finding.file ) {
+				code.title = finding.file;
+			}
+			file.appendChild( code );
 			tr.appendChild( file );
 
-			tr.appendChild( el( 'td', '', finding.message ) );
+			tr.appendChild( el( 'td', 'is-wide', finding.message ) );
 			body.appendChild( tr );
 		} );
 		node.appendChild( body );
@@ -236,11 +248,10 @@
 
 		if ( ! result ) {
 			output.appendChild(
-				el(
-					'p',
-					'morbeus-devtools-empty',
+				emptyState(
+					__( 'No analysis yet', 'morbeus-devtools' ),
 					__(
-						'The theme has not been analysed yet.',
+						'Click “Analyse theme” to see which presets are unknown, unused or replaced by hard-coded values.',
 						'morbeus-devtools'
 					)
 				)
@@ -248,6 +259,7 @@
 			return;
 		}
 
+		const head = el( 'div', 'morbeus-devtools-results-head' );
 		const summary = el( 'dl', 'morbeus-devtools-summary' );
 		summary.appendChild(
 			tile(
@@ -276,9 +288,9 @@
 				'info'
 			)
 		);
-		output.appendChild( summary );
+		head.appendChild( summary );
 
-		output.appendChild(
+		head.appendChild(
 			el(
 				'p',
 				'morbeus-devtools-meta',
@@ -290,6 +302,7 @@
 				)
 			)
 		);
+		output.appendChild( head );
 
 		( result.skipped || [] ).forEach( function ( file ) {
 			output.appendChild(
@@ -319,15 +332,28 @@
 			return;
 		}
 
-		output.appendChild( filters( result ) );
+		const card = el( 'section', 'morbeus-devtools-card is-flush' );
+		const bar = el( 'div', 'morbeus-devtools-card__bar' );
+		bar.appendChild(
+			el(
+				'h2',
+				'morbeus-devtools-card__title',
+				__( 'Findings', 'morbeus-devtools' )
+			)
+		);
+		bar.appendChild( filters( result ) );
+		card.appendChild( bar );
+		output.appendChild( card );
 
 		const shown = result.findings.filter( function ( finding ) {
 			return 'all' === filter || finding.level === filter;
 		} );
 		if ( shown.length ) {
-			output.appendChild( table( shown ) );
+			const scroller = el( 'div', 'morbeus-devtools-table-scroll' );
+			scroller.appendChild( table( shown ) );
+			card.appendChild( scroller );
 		} else {
-			output.appendChild(
+			card.appendChild(
 				el(
 					'p',
 					'morbeus-devtools-empty',
@@ -357,7 +383,33 @@
 		}
 	}
 
-	button.addEventListener( 'click', function () {
+	/**
+	 * Empty state shown before the first analysis.
+	 *
+	 * @param {string} title Title.
+	 * @param {string} text  Explanation.
+	 * @return {HTMLElement} Empty state.
+	 */
+	function emptyState( title, text ) {
+		const box = el(
+			'div',
+			'morbeus-devtools-card morbeus-devtools-empty-card'
+		);
+		const icon = el( 'span', 'dashicons dashicons-search' );
+		icon.setAttribute( 'aria-hidden', 'true' );
+		box.appendChild( icon );
+		box.appendChild( el( 'h2', '', title ) );
+		box.appendChild( el( 'p', '', text ) );
+		return box;
+	}
+
+	/**
+	 * Runs the analysis through the REST API.
+	 */
+	function run() {
+		if ( button.disabled ) {
+			return;
+		}
 		button.disabled = true;
 		root.setAttribute( 'aria-busy', 'true' );
 		status.textContent = __( 'Analysing the theme…', 'morbeus-devtools' );
@@ -381,8 +433,14 @@
 			.finally( function () {
 				button.disabled = false;
 				root.removeAttribute( 'aria-busy' );
+				// The empty state's button is gone once results are drawn.
+				if ( ! root.contains( root.ownerDocument.activeElement ) ) {
+					button.focus();
+				}
 			} );
-	} );
+	}
+
+	button.addEventListener( 'click', run );
 
 	render();
 } )( window.wp, window.morbeusDevtoolsLint );

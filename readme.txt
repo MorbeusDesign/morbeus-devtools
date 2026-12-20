@@ -20,10 +20,12 @@ Modules:
 
 * **Lint** (available) – read-only design system linter: WP-CLI command `wp devtools lint`, an *Analyse theme* button in the DevTools page and a Site Health test. It finds unknown presets, hard-coded values that match a preset, unused presets, `theme.json` schema issues and incomplete style variations. Table, JSON, CSV and summary output; exit codes 0 (no errors), 1 (errors) and 2 (invalid usage) for CI.
 * **Alt-text guard** (available) – non-blocking block editor notice, pre-publish check and sidebar panel for Image, Cover and Media & Text blocks without alternative text, with a way to mark images as decorative (core's "Mark as decorative" on WordPress 7.1+). Read-only WP-CLI report `wp devtools alt-text report`. It warns, it never blocks publishing.
-* **Site status widget** (available) – read-only dashboard widget with the active theme, WordPress, PHP and database versions, debug flags, environment type and development mode, permalinks and caching, plus hints for settings that are risky in production. Visible to administrators only (super admins on multisite); it never shows absolute paths or credentials. The same report is the Overview tab of the DevTools page.
+* **Site status** (available) – read-only report with the active theme, WordPress, PHP and database versions, debug flags, environment type and development mode, permalinks and caching, plus hints for settings that are risky in production, in the Site status tab of the DevTools page. Visible to administrators only (super admins on multisite); it never shows absolute paths or credentials.
 * **Pre-launch check** (available) – one-click check before going live or after a migration, with a green, yellow or red light per check: search engine visibility, robots.txt and sitemap, the 8 keys and salts (never shown), file and folder permissions, debug.log, file editors, PHP version, OPcache, memory_limit, max_execution_time and upload size, templates changed in the Site Editor. Adds Site Health tests for the file editors and template overrides. Read-only; no paths shown.
 
-This is an early development release: the module framework, the four modules and the tabbed DevTools page (**Tools → Morbeus DevTools**) are in place; the 1.0 release is next.
+The **Morbeus DevTools** dashboard widget is a traffic light: one score (the weakest area), one row per area (Site status, Lint, Pre-launch check) with a status label and a link to its tab. It only reads cached results, so the dashboard never runs a scan or an HTTP request. The details and the actions are on the DevTools page.
+
+This is an early development release: the module framework, the four modules, the dashboard widget and the tabbed DevTools page (**Tools → Morbeus DevTools**) are in place; the 1.0 release is next.
 
 Every module is disabled by default. Enable the ones you need from **Tools → Morbeus DevTools → Modules** or with WP-CLI:
 
@@ -51,17 +53,21 @@ No. It shows a notice and a pre-publish checklist item; publishing always works.
 
 No. Modules load only in the contexts they need (admin, editor, REST or WP-CLI).
 
-= Who can see the Site status widget? =
+= Who can see the dashboard widget and the Site status tab? =
 
 Users with the `manage_options` capability on a single site; on multisite, super admins only, because PHP, database and debug details concern the whole network.
 
 = Does it change my files or database? =
 
-Only the list of enabled modules is stored, in a single option, plus the last lint result in a transient that expires after a day. Commands that change anything show what will change and ask for confirmation first.
+Only the list of enabled modules is stored, in a single option, plus the last lint result (a day) and the last pre-launch check result (a week) in transients. Commands that change anything show what will change and ask for confirmation first.
 
 == Changelog ==
 
 = Unreleased =
+* Dashboard widget "Morbeus DevTools" replaces the site status widget: a gauge with the score of the weakest area, the area to start with, and one row per area (Site status, Lint, Pre-launch check) linking to its tab. It reads cached results only; disabled modules show an "Off" row with a link to the Modules tab, and with all three disabled there is no widget.
+* DevTools page redesign: header with the environment type, finding badges on the tabs, toolbar cards with the main action, summary tiles, empty states, aligned card grids; the Modules tab shows one card per module. The Overview tab is now the Site status tab (old links still land on it).
+* Lint tab: rule ids and file:line no longer wrap mid-word; file paths are shown relative to the active theme.
+* Pre-launch check: the last result is kept for a week and shown when the tab opens; "To fix" filter; one shared grid for all rows. A loopback request that times out (robots.txt, sitemap) is an "Info" row outside production instead of a warning.
 * DevTools page: Tools → Morbeus DevTools is now organised in tabs (Overview, Lint, Pre-launch check, Modules); each module adds its own tab. The dashboard widget links to it.
 * Lint: "Analyse theme" button in the Lint tab (REST route `morbeus-devtools/v1/lint`, manage_options and REST nonce), last result cached for a day; Site Health test "Theme design system".
 * Pre-launch check module: search engines (blog_public, robots.txt, sitemap through loopback requests), keys and salts, wp-config.php and folder permissions, debug.log, file editors, wp-content location, PHP version against its end of life, OPcache, memory_limit, max_execution_time and upload size; Site Health tests for the file editors and templates changed in the Site Editor. Translated into German and Italian.

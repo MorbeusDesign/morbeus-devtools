@@ -22,9 +22,11 @@ if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
 }
 
 use Morbeus_DevTools\Admin_Page;
+use Morbeus_DevTools\Dashboard_Widget;
 use Morbeus_DevTools\Module_Registry;
 use Morbeus_DevTools\Plugin;
 use Morbeus_DevTools\Settings;
+use Morbeus_DevTools\UI;
 use Morbeus_DevTools\Modules\Lint\Lint_Admin;
 use Morbeus_DevTools\Modules\Lint\Lint_Module;
 use Morbeus_DevTools\Modules\Lint\Lint_Runner;
@@ -57,8 +59,9 @@ $morbeus_devtools_check = function ( $condition, $label ) use ( &$morbeus_devtoo
 	}
 };
 
-$morbeus_devtools_saved_transient = get_transient( Lint_Runner::TRANSIENT );
-$morbeus_devtools_original_user   = get_current_user_id();
+$morbeus_devtools_saved_transient  = get_transient( Lint_Runner::TRANSIENT );
+$morbeus_devtools_saved_pre_launch = get_transient( Pre_Launch_Module::TRANSIENT );
+$morbeus_devtools_original_user    = get_current_user_id();
 
 // In-memory users: no row is written to the database.
 $morbeus_devtools_admin = get_users(
@@ -89,13 +92,15 @@ add_filter( 'morbeus_devtools_admin_tabs', array( $morbeus_devtools_status, 'add
 
 wp_set_current_user( $morbeus_devtools_admin->ID );
 $morbeus_devtools_tabs = array_keys( $morbeus_devtools_page_admin->get_tabs() );
-$morbeus_devtools_check( array( 'overview', 'lint', 'pre-launch', 'modules' ) === $morbeus_devtools_tabs, 'administrator sees the four tabs in order (got ' . implode( ',', $morbeus_devtools_tabs ) . ')' );
-$morbeus_devtools_check( 'overview' === $morbeus_devtools_page_admin->current_tab(), 'default tab is Overview' );
+$morbeus_devtools_check( array( 'site-status', 'lint', 'pre-launch', 'modules' ) === $morbeus_devtools_tabs, 'administrator sees the four tabs in order (got ' . implode( ',', $morbeus_devtools_tabs ) . ')' );
+$morbeus_devtools_check( 'site-status' === $morbeus_devtools_page_admin->current_tab(), 'default tab is Site status' );
 
 $_GET['tab'] = 'pre-launch';
 $morbeus_devtools_check( 'pre-launch' === $morbeus_devtools_page_admin->current_tab(), 'requested tab is shown' );
 $_GET['tab'] = '../../etc';
-$morbeus_devtools_check( 'overview' === $morbeus_devtools_page_admin->current_tab(), 'unknown tab falls back to the first one' );
+$morbeus_devtools_check( 'site-status' === $morbeus_devtools_page_admin->current_tab(), 'unknown tab falls back to the first one' );
+$_GET['tab'] = 'overview';
+$morbeus_devtools_check( 'site-status' === $morbeus_devtools_page_admin->current_tab(), 'old Overview links land on Site status' );
 unset( $_GET['tab'] );
 
 wp_set_current_user( $morbeus_devtools_editor->ID );
@@ -240,18 +245,158 @@ $morbeus_devtools_result   = $morbeus_devtools_response->get_data();
 $morbeus_devtools_check( 200 === $morbeus_devtools_response->get_status() && Lint_Admin::HEALTH_TEST === $morbeus_devtools_result['test'], 'lint Site Health route answers' );
 
 /*
- * Dashboard widget links to the page.
+ * Pure helpers of the dashboard widget, the lint and the pre-launch scores.
  */
-require_once dirname( __DIR__, 2 ) . '/includes/site-status/class-site-status-report.php';
-require_once dirname( __DIR__, 2 ) . '/includes/site-status/class-site-status-widget.php';
+$morbeus_devtools_rows = array(
+	array(
+		'name'    => 'A',
+		'enabled' => true,
+		'score'   => 100,
+	),
+	array(
+		'name'    => 'B',
+		'enabled' => true,
+		'score'   => 60,
+	),
+	array(
+		'name'    => 'C',
+		'enabled' => true,
+		'score'   => 40,
+	),
+	array(
+		'name'    => 'D',
+		'enabled' => true,
+		'score'   => null,
+	),
+	array(
+		'name'    => 'E',
+		'enabled' => false,
+		'score'   => null,
+	),
+);
+$morbeus_devtools_check( 40 === Dashboard_Widget::overall_score( $morbeus_devtools_rows ), 'overall score is the weakest area' );
+$morbeus_devtools_check( 'C' === Dashboard_Widget::top_priority( $morbeus_devtools_rows )['name'], 'top priority is the lowest score' );
+$morbeus_devtools_check( null === Dashboard_Widget::overall_score( array_slice( $morbeus_devtools_rows, 3 ) ), 'no score without results' );
+$morbeus_devtools_check( null === Dashboard_Widget::top_priority( array_slice( $morbeus_devtools_rows, 0, 1 ) ), 'no priority when everything is good' );
+$morbeus_devtools_check( null === Dashboard_Widget::normalize( 'x' ), 'a summary that is not an array is dropped' );
+$morbeus_devtools_norm = Dashboard_Widget::normalize(
+	array(
+		'score' => 140,
+		'count' => -3,
+		'value' => array( 'x' ),
+	)
+);
+$morbeus_devtools_check( 100 === $morbeus_devtools_norm['score'] && 0 === $morbeus_devtools_norm['count'] && '' === $morbeus_devtools_norm['value'], 'summary values are clamped and typed' );
+$morbeus_devtools_check( UI::FAIR === UI::rate( 79 ) && UI::GOOD === UI::rate( 80 ) && UI::POOR === UI::rate( 49 ) && UI::NONE === UI::rate( null ), 'rating thresholds' );
+
+$morbeus_devtools_check( 100 === Lint_Runner::score( 0, 0 ) && 90 === Lint_Runner::score( 0, 2 ) && 0 === Lint_Runner::score( 5, 0 ), 'lint score: 25 per error, 5 per warning' );
+$morbeus_devtools_check( '0 errors, 2 warnings' === Lint_Runner::counts_text( 0, 2 ) && '1 error, 1 warning' === Lint_Runner::counts_text( 1, 1 ), 'lint counts text' );
+
+$morbeus_devtools_check(
+	100 === Pre_Launch_Module::score(
+		array(
+			'good' => 10,
+			'info' => 3,
+		)
+	),
+	'pre-launch: notes do not count'
+);
+$morbeus_devtools_check(
+	79 === Pre_Launch_Module::score(
+		array(
+			'good'    => 20,
+			'warning' => 1,
+		)
+	),
+	'pre-launch: anything to check stays below good'
+);
+$morbeus_devtools_check(
+	49 === Pre_Launch_Module::score(
+		array(
+			'good'     => 20,
+			'critical' => 1,
+		)
+	),
+	'pre-launch: anything critical is poor'
+);
+$morbeus_devtools_check(
+	50 === Pre_Launch_Module::score(
+		array(
+			'good'    => 5,
+			'warning' => 5,
+		)
+	),
+	'pre-launch: share of passed checks'
+);
+
+/*
+ * Dashboard widget: registration, rows, links, disabled modules.
+ */
+wp_set_current_user( $morbeus_devtools_admin->ID );
+delete_transient( Lint_Runner::TRANSIENT );
+delete_transient( Pre_Launch_Module::TRANSIENT );
+
+$morbeus_devtools_widget = new Dashboard_Widget( Plugin::instance()->modules() );
+$morbeus_devtools_check( $morbeus_devtools_widget->should_show(), 'widget is shown to an administrator' );
+$morbeus_devtools_names = wp_list_pluck( $morbeus_devtools_widget->rows(), 'name' );
+$morbeus_devtools_check( array( 'Site status', 'Lint', 'Pre-launch check' ) === $morbeus_devtools_names, 'one row per area, site status first (got ' . implode( ',', $morbeus_devtools_names ) . ')' );
+
 ob_start();
-$morbeus_devtools_status->render_widget();
-$morbeus_devtools_html = ob_get_clean();
-$morbeus_devtools_check( false !== strpos( $morbeus_devtools_html, esc_url( Admin_Page::url( 'overview' ) ) ), 'widget links to the Overview tab' );
+$morbeus_devtools_widget->render();
+$morbeus_devtools_html = (string) ob_get_clean();
+$morbeus_devtools_check( false !== strpos( $morbeus_devtools_html, esc_url( Admin_Page::url( 'site-status' ) ) ), 'widget row links to the Site status tab' );
+$morbeus_devtools_check( false !== strpos( $morbeus_devtools_html, esc_url( Admin_Page::url( 'lint' ) ) ) && false !== strpos( $morbeus_devtools_html, 'Not analysed yet' ), 'lint row without a result says so' );
+$morbeus_devtools_check( false !== strpos( $morbeus_devtools_html, 'Not run yet' ), 'pre-launch row without a result says so' );
+$morbeus_devtools_check( false === get_transient( Lint_Runner::TRANSIENT ) && false === get_transient( Pre_Launch_Module::TRANSIENT ), 'rendering the widget runs nothing' );
+$morbeus_devtools_check( false === strpos( $morbeus_devtools_html, ABSPATH ), 'widget has no absolute path' );
+
+// Cached results feed the rows.
+set_transient(
+	Pre_Launch_Module::TRANSIENT,
+	array(
+		'environment' => 'local',
+		'timestamp'   => time() - HOUR_IN_SECONDS,
+		'counts'      => array(
+			'good'     => 8,
+			'warning'  => 1,
+			'critical' => 1,
+			'info'     => 2,
+		),
+		'groups'      => array(),
+	),
+	Pre_Launch_Module::MAX_AGE
+);
+$morbeus_devtools_summary = $morbeus_devtools_prelaunch->get_dashboard_summary();
+$morbeus_devtools_check( 49 === $morbeus_devtools_summary['score'] && 2 === $morbeus_devtools_summary['count'], 'pre-launch summary from the cached result' );
+$morbeus_devtools_check( 0 === strpos( $morbeus_devtools_summary['value'], '8/10 OK' ), 'pre-launch summary reads 8/10 OK (got ' . $morbeus_devtools_summary['value'] . ')' );
+$morbeus_devtools_badge = Admin_Page::badge_from_summary( $morbeus_devtools_summary );
+$morbeus_devtools_check( 2 === $morbeus_devtools_badge['count'] && UI::POOR === $morbeus_devtools_badge['rating'], 'pre-launch tab badge' );
 ob_start();
-$morbeus_devtools_status->render_tab();
-$morbeus_devtools_html = ob_get_clean();
-$morbeus_devtools_check( false !== strpos( $morbeus_devtools_html, 'morbeus-devtools-site-status' ) && false === strpos( $morbeus_devtools_html, 'Open DevTools' ), 'Overview tab shows the report without a link to itself' );
+$morbeus_devtools_widget->render();
+$morbeus_devtools_html = (string) ob_get_clean();
+$morbeus_devtools_check( false !== strpos( $morbeus_devtools_html, 'Start with <strong>Pre-launch check</strong>' ), 'verdict points to the weakest area' );
+
+// A disabled module shows an "enable" row; with every source disabled there is no widget.
+$morbeus_devtools_only = function () {
+	return array( 'site-status' );
+};
+add_filter( 'pre_option_' . Module_Registry::OPTION, $morbeus_devtools_only );
+ob_start();
+$morbeus_devtools_widget->render();
+$morbeus_devtools_html = (string) ob_get_clean();
+$morbeus_devtools_check( 2 === substr_count( $morbeus_devtools_html, 'Enable it in the Modules tab' ) && false !== strpos( $morbeus_devtools_html, esc_url( Admin_Page::url( 'modules' ) ) ), 'disabled modules link to the Modules tab' );
+remove_filter( 'pre_option_' . Module_Registry::OPTION, $morbeus_devtools_only );
+add_filter( 'pre_option_' . Module_Registry::OPTION, '__return_empty_array' );
+$morbeus_devtools_check( ! $morbeus_devtools_widget->should_show(), 'no widget when every summary module is disabled' );
+remove_filter( 'pre_option_' . Module_Registry::OPTION, '__return_empty_array' );
+
+wp_set_current_user( $morbeus_devtools_editor->ID );
+$GLOBALS['current_user'] = $morbeus_devtools_editor; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- In-memory user for the test.
+$morbeus_devtools_check( ! $morbeus_devtools_widget->should_show(), 'no widget for an editor' );
+ob_start();
+$morbeus_devtools_widget->render();
+$morbeus_devtools_check( '' === ob_get_clean(), 'widget prints nothing for an editor' );
+wp_set_current_user( $morbeus_devtools_admin->ID );
 
 /*
  * Clean up.
@@ -260,6 +405,11 @@ if ( false === $morbeus_devtools_saved_transient ) {
 	delete_transient( Lint_Runner::TRANSIENT );
 } else {
 	set_transient( Lint_Runner::TRANSIENT, $morbeus_devtools_saved_transient, Lint_Runner::MAX_AGE );
+}
+if ( false === $morbeus_devtools_saved_pre_launch ) {
+	delete_transient( Pre_Launch_Module::TRANSIENT );
+} else {
+	set_transient( Pre_Launch_Module::TRANSIENT, $morbeus_devtools_saved_pre_launch, Pre_Launch_Module::MAX_AGE );
 }
 wp_set_current_user( $morbeus_devtools_original_user );
 

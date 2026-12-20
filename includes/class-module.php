@@ -98,4 +98,36 @@ abstract class Module {
 	public function is_enabled_by_default() {
 		return false;
 	}
+
+	/**
+	 * Whether the module has a row in the DevTools dashboard widget.
+	 *
+	 * The widget asks every registered module, enabled or not, so that a
+	 * disabled module can still show an "enable" hint. Return a constant:
+	 * do no work here.
+	 *
+	 * @return bool
+	 */
+	public function has_dashboard_summary() {
+		return false;
+	}
+
+	/**
+	 * Short status for the DevTools dashboard widget and the tab badge.
+	 *
+	 * Called only on enabled modules, on every dashboard load, so it must be
+	 * cheap: read cached results, never run a scan or an HTTP request.
+	 *
+	 * Return null for no row, or an array with:
+	 * - score:  int from 0 to 100, or null when there is no result yet;
+	 * - count:  number of findings to look at (shown as a tab badge);
+	 * - value:  short translated headline, such as "8/10 OK";
+	 * - detail: short translated detail, such as "2 hours ago", or "";
+	 * - url:    admin URL of the module's tab.
+	 *
+	 * @return array{score: int|null, count: int, value: string, detail: string, url: string}|null
+	 */
+	public function get_dashboard_summary() {
+		return null;
+	}
 }

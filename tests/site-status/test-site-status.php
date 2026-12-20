@@ -1,13 +1,13 @@
 <?php
 /**
- * Tests for the Site status widget.
+ * Tests for the Site status report, its tab and its dashboard summary.
  *
  * Run from a WordPress install with the plugin active:
  *
  *     wp eval-file wp-content/plugins/morbeus-devtools/tests/site-status/test-site-status.php
  *
  * Read-only: it builds hints from hand-made facts, collects the real facts
- * of the site and renders the widget into a buffer. It changes neither the
+ * of the site and renders the tab into a buffer. It changes neither the
  * database nor any file; the current user is switched in memory only.
  * Exits with code 1 when an assertion fails.
  *
@@ -22,12 +22,11 @@ if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
 
 require_once dirname( __DIR__, 2 ) . '/includes/site-status/class-site-status-module.php';
 require_once dirname( __DIR__, 2 ) . '/includes/site-status/class-site-status-report.php';
-require_once dirname( __DIR__, 2 ) . '/includes/site-status/class-site-status-widget.php';
-require_once ABSPATH . 'wp-admin/includes/dashboard.php';
+require_once dirname( __DIR__, 2 ) . '/includes/site-status/class-site-status-view.php';
 
 use Morbeus_DevTools\Modules\Site_Status\Site_Status_Module;
 use Morbeus_DevTools\Modules\Site_Status\Site_Status_Report;
-use Morbeus_DevTools\Modules\Site_Status\Site_Status_Widget;
+use Morbeus_DevTools\Modules\Site_Status\Site_Status_View;
 
 // Messages are compared in English.
 switch_to_locale( 'en_US' );
@@ -324,7 +323,7 @@ $morbeus_devtools_check( 0 === $morbeus_devtools_leaks['credentials'], 'no fact 
 $morbeus_devtools_module = new Site_Status_Module();
 $morbeus_devtools_render = function () use ( $morbeus_devtools_module ) {
 	ob_start();
-	$morbeus_devtools_module->render_widget();
+	$morbeus_devtools_module->render_tab();
 	return (string) ob_get_clean();
 };
 
@@ -332,11 +331,7 @@ $morbeus_devtools_render = function () use ( $morbeus_devtools_module ) {
 wp_set_current_user( 0 );
 $morbeus_devtools_check( ! Site_Status_Module::can_view(), 'logged-out user cannot view' );
 $morbeus_devtools_check( '' === $morbeus_devtools_render(), 'logged-out user: render prints nothing' );
-
-$GLOBALS['wp_meta_boxes'] = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Reset in memory for the test.
-set_current_screen( 'dashboard' );
-$morbeus_devtools_module->register_widget();
-$morbeus_devtools_check( empty( $GLOBALS['wp_meta_boxes']['dashboard'] ), 'logged-out user: widget not registered' );
+$morbeus_devtools_check( null === $morbeus_devtools_module->get_dashboard_summary(), 'logged-out user: no dashboard summary' );
 
 $morbeus_devtools_admins = get_users(
 	array(
@@ -350,19 +345,36 @@ if ( ! is_multisite() && $morbeus_devtools_admins ) {
 	wp_set_current_user( (int) $morbeus_devtools_admins[0] );
 	$morbeus_devtools_check( Site_Status_Module::can_view(), 'administrator can view' );
 
-	$morbeus_devtools_module->register_widget();
-	$morbeus_devtools_check( ! empty( $GLOBALS['wp_meta_boxes']['dashboard']['normal']['core'][ Site_Status_Module::WIDGET_ID ] ), 'administrator: widget registered' );
-
 	$morbeus_devtools_html = $morbeus_devtools_render();
-	$morbeus_devtools_check( false !== strpos( $morbeus_devtools_html, 'morbeus-devtools-site-status' ), 'administrator: widget rendered' );
-	$morbeus_devtools_check( 2 === substr_count( $morbeus_devtools_html, '<h3>' ), 'debugging and caching groups' );
+	$morbeus_devtools_check( false !== strpos( $morbeus_devtools_html, 'morbeus-devtools-site-status' ), 'administrator: tab rendered' );
+	$morbeus_devtools_check( 5 === substr_count( $morbeus_devtools_html, '<section class="morbeus-devtools-card' ), 'five cards: score, hints, versions, debugging, caching' );
 	$morbeus_devtools_check( 1 === substr_count( $morbeus_devtools_html, '<svg' ) && false !== strpos( $morbeus_devtools_html, 'aria-hidden="true" focusable="false"' ), 'one decorative gauge' );
 	$morbeus_devtools_check( 1 === preg_match( '#<span class="screen-reader-text">Score: </span>\d+<#', $morbeus_devtools_html ), 'score is printed as text' );
-	$morbeus_devtools_check( false === strpos( $morbeus_devtools_html, ABSPATH ), 'rendered widget has no absolute path' );
+	$morbeus_devtools_check( false === strpos( $morbeus_devtools_html, ABSPATH ), 'rendered tab has no absolute path' );
 	$morbeus_devtools_check( false !== strpos( $morbeus_devtools_html, esc_html( wp_get_theme()->get( 'Name' ) ) ), 'theme name is shown' );
+
+	$morbeus_devtools_summary = $morbeus_devtools_module->get_dashboard_summary();
+	$morbeus_devtools_report  = new Site_Status_Report();
+	$morbeus_devtools_hints   = $morbeus_devtools_report->build_hints( $morbeus_devtools_report->collect_facts() );
+	$morbeus_devtools_check( is_array( $morbeus_devtools_summary ) && Site_Status_Report::score( $morbeus_devtools_hints ) === $morbeus_devtools_summary['score'], 'summary score is the report score' );
+	$morbeus_devtools_check( Site_Status_Report::count_levels( $morbeus_devtools_hints )['warning'] === $morbeus_devtools_summary['count'], 'summary count is the number of warnings' );
+	$morbeus_devtools_check( false !== strpos( $morbeus_devtools_summary['url'], 'tab=site-status' ), 'summary links to the Site status tab' );
 } else {
 	WP_CLI::warning( 'Multisite or no administrator: administrator checks skipped.' );
 }
+
+// counts_text(): only the levels that occur.
+$morbeus_devtools_check( 'No problems found' === Site_Status_Report::counts_text( array() ), 'counts text without hints' );
+$morbeus_devtools_check(
+	'1 warning, 2 notes' === Site_Status_Report::counts_text(
+		array(
+			array( 'level' => Site_Status_Report::LEVEL_WARNING ),
+			array( 'level' => Site_Status_Report::LEVEL_INFO ),
+			array( 'level' => Site_Status_Report::LEVEL_INFO ),
+		)
+	),
+	'counts text with a warning and two notes'
+);
 
 // Hint text and links are escaped.
 $morbeus_devtools_fake = new class() extends Site_Status_Report {
@@ -384,7 +396,7 @@ $morbeus_devtools_fake = new class() extends Site_Status_Report {
 	}
 };
 ob_start();
-( new Site_Status_Widget( $morbeus_devtools_fake ) )->render();
+( new Site_Status_View( $morbeus_devtools_fake ) )->render();
 $morbeus_devtools_html = (string) ob_get_clean();
 $morbeus_devtools_check( false === strpos( $morbeus_devtools_html, '<script>' ) && false !== strpos( $morbeus_devtools_html, '&lt;script&gt;' ), 'hint message is escaped' );
 $morbeus_devtools_check( false === strpos( $morbeus_devtools_html, 'javascript:' ), 'hint link is escaped' );

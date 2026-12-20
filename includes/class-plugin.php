@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Wires the plugin together: translations, module registration, the
- * DevTools admin page and WP-CLI commands.
+ * DevTools admin page, the dashboard widget and WP-CLI commands.
  */
 final class Plugin {
 
@@ -84,6 +84,7 @@ final class Plugin {
 			$settings = new Settings( $this->modules );
 			$settings->register();
 			( new Admin_Page( $settings ) )->register();
+			( new Dashboard_Widget( $this->modules ) )->register();
 		}
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
@@ -107,10 +108,10 @@ final class Plugin {
 	 */
 	private function register_modules() {
 		$core = array(
-			new Modules\Lint\Lint_Module(),
-			new Modules\Alt_Text\Alt_Text_Module(),
 			new Modules\Site_Status\Site_Status_Module(),
+			new Modules\Lint\Lint_Module(),
 			new Modules\Pre_Launch\Pre_Launch_Module(),
+			new Modules\Alt_Text\Alt_Text_Module(),
 		);
 
 		/**

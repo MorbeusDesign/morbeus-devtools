@@ -1,22 +1,159 @@
-/* Morbeus DevTools: admin page (tabs, summary tiles, status lights). Plain CSS, no build step. */
+/* Morbeus DevTools: DevTools page (header, tabs, cards, tables, checks, modules). Plain CSS, no build step. */
 
 .morbeus-devtools-admin {
-	--mddt-good: #008a20;
-	--mddt-warning: #996800;
-	--mddt-warning-dot: #dba617;
-	--mddt-critical: #d63638;
-	--mddt-info: #50575e;
-	--mddt-line: #dcdcde;
-	--mddt-surface: #fff;
+	max-width: 1280px;
+}
+
+/* Header. */
+.morbeus-devtools-header {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 24px;
+	align-items: flex-end;
+	justify-content: space-between;
+	margin: 12px 0 16px;
+}
+
+.morbeus-devtools-admin .morbeus-devtools-header h1 {
+	padding: 0;
+	margin: 0 0 4px;
+}
+
+.morbeus-devtools-header__lead {
+	margin: 0;
+	color: var(--mddt-muted);
+}
+
+.morbeus-devtools-header__env {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	margin: 0;
+	color: var(--mddt-muted);
+}
+
+/* Tabs and their badges. */
+.morbeus-devtools-tabs .nav-tab {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.morbeus-devtools-badge {
+	display: inline-block;
+	min-width: 18px;
+	padding: 0 6px;
+	box-sizing: border-box;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 18px;
+	text-align: center;
+	color: #fff;
+	background: var(--mddt-fair);
+	border-radius: 9px;
+}
+
+.morbeus-devtools-badge.is-poor {
+	background: var(--mddt-poor);
+}
+
+.morbeus-devtools-badge.is-good {
+	color: var(--mddt-text);
+	background: var(--mddt-line);
 }
 
 .morbeus-devtools-admin__tab {
-	margin-top: 16px;
-	max-width: 1200px;
+	margin-top: 20px;
+	container-type: inline-size;
 }
 
-.morbeus-devtools-panel__intro p {
-	max-width: 70ch;
+/* Cards. */
+.morbeus-devtools-card {
+	box-sizing: border-box;
+	min-width: 0;
+	margin: 0;
+	padding: 20px;
+	background: var(--mddt-surface);
+	border: 1px solid var(--mddt-line);
+	border-radius: var(--mddt-radius);
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.morbeus-devtools-card.is-flush {
+	padding: 0;
+	overflow: hidden;
+}
+
+.morbeus-devtools-admin .morbeus-devtools-card__title {
+	margin: 0 0 12px;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.4;
+	color: var(--mddt-text);
+}
+
+.morbeus-devtools-card.is-flush > .morbeus-devtools-card__title,
+.morbeus-devtools-card__bar {
+	margin: 0;
+	padding: 14px 20px;
+	border-bottom: 1px solid var(--mddt-line-soft);
+}
+
+.morbeus-devtools-card__bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.morbeus-devtools-card__bar .morbeus-devtools-card__title {
+	margin: 0;
+}
+
+/* Toolbar: what the tab does on the left, the main action on the right. */
+.morbeus-devtools-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px 32px;
+	align-items: center;
+	justify-content: space-between;
+	padding: 20px 24px;
+	margin-bottom: 20px;
+	background: var(--mddt-surface);
+	border: 1px solid var(--mddt-line);
+	border-radius: var(--mddt-radius);
+}
+
+.morbeus-devtools-toolbar__text {
+	flex: 1 1 420px;
+	min-width: 0;
+}
+
+.morbeus-devtools-admin .morbeus-devtools-toolbar__text h2 {
+	margin: 0 0 6px;
+	font-size: 16px;
+}
+
+.morbeus-devtools-toolbar__text p {
+	max-width: 75ch;
+	margin: 0 0 4px;
+	color: var(--mddt-muted);
+}
+
+.morbeus-devtools-toolbar__actions {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	align-items: flex-end;
+	flex: 0 1 auto;
+}
+
+.morbeus-devtools-toolbar__actions .morbeus-devtools-panel__status {
+	max-width: 320px;
+	margin: 0;
+	text-align: end;
+	color: var(--mddt-muted);
 }
 
 .morbeus-devtools-panel__status:empty {
@@ -31,7 +168,7 @@
 	margin-right: 6px;
 	vertical-align: -1px;
 	border: 2px solid var(--mddt-line);
-	border-top-color: #2271b1;
+	border-top-color: var(--mddt-accent);
 	border-radius: 50%;
 	animation: morbeus-devtools-spin 0.8s linear infinite;
 }
@@ -48,160 +185,209 @@
 	}
 }
 
-.morbeus-devtools-meta,
-.morbeus-devtools-empty {
-	color: var(--mddt-info);
+.morbeus-devtools-meta {
+	margin: 16px 0 0;
+	color: var(--mddt-muted);
 }
 
-/* Cards. */
-.morbeus-devtools-card {
-	box-sizing: border-box;
-	padding: 16px;
-	background: var(--mddt-surface);
-	border: 1px solid var(--mddt-line);
-	border-radius: 4px;
+/* Empty state. */
+.morbeus-devtools-empty-card {
+	padding: 40px 24px;
+	text-align: center;
 }
 
-.morbeus-devtools-card--overview {
-	max-width: 720px;
+.morbeus-devtools-empty-card .dashicons {
+	width: 40px;
+	height: 40px;
+	font-size: 40px;
+	color: #a7aaad;
 }
 
-.morbeus-devtools-card__title {
-	margin: 0 0 8px;
-	font-size: 14px;
+.morbeus-devtools-admin .morbeus-devtools-empty-card h2 {
+	margin: 12px 0 6px;
+	font-size: 16px;
 }
 
-/* Summary tiles. */
-.morbeus-devtools-summary {
+.morbeus-devtools-empty-card p {
+	max-width: 52ch;
+	margin: 0 auto 16px;
+	color: var(--mddt-muted);
+}
+
+/* Result head: summary tiles and the time of the result. */
+.morbeus-devtools-results-head {
 	display: flex;
 	flex-wrap: wrap;
+	gap: 8px 24px;
+	align-items: flex-end;
+	justify-content: space-between;
+	margin-bottom: 20px;
+}
+
+.morbeus-devtools-results-head .morbeus-devtools-meta {
+	margin: 0;
+}
+
+.morbeus-devtools-results-bar {
+	display: flex;
+	justify-content: flex-end;
+	margin-bottom: 12px;
+}
+
+.morbeus-devtools-summary {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, 148px);
 	gap: 12px;
-	margin: 16px 0;
+	flex: 1 1 auto;
+	margin: 0;
 }
 
 .morbeus-devtools-tile {
 	display: flex;
 	flex-direction: column-reverse;
-	min-width: 110px;
-	padding: 10px 14px;
+	justify-content: flex-end;
+	gap: 2px;
+	padding: 12px 16px;
 	background: var(--mddt-surface);
 	border: 1px solid var(--mddt-line);
-	border-top: 4px solid var(--mddt-info);
-	border-radius: 4px;
+	border-radius: var(--mddt-radius);
+	box-shadow: inset 0 3px 0 var(--mddt-tone-dot);
 }
 
 .morbeus-devtools-tile__value {
 	margin: 0;
 	font-size: 26px;
 	font-weight: 600;
-	line-height: 1.1;
+	line-height: 1.15;
+	color: var(--mddt-text);
 	font-variant-numeric: tabular-nums;
 }
 
-.morbeus-devtools-tile__label {
-	color: var(--mddt-info);
-}
-
-.morbeus-devtools-tile.is-good {
-	border-top-color: var(--mddt-good);
-}
-
-.morbeus-devtools-tile.is-warning {
-	border-top-color: var(--mddt-warning-dot);
-}
-
-.morbeus-devtools-tile.is-critical {
-	border-top-color: var(--mddt-critical);
-}
-
 .morbeus-devtools-tile.is-critical .morbeus-devtools-tile__value {
-	color: var(--mddt-critical);
+	color: var(--mddt-poor);
+}
+
+.morbeus-devtools-tile__label {
+	color: var(--mddt-muted);
+	white-space: nowrap;
 }
 
 .morbeus-devtools-tile.is-none {
-	border-top-color: var(--mddt-line);
+	--mddt-tone-dot: var(--mddt-line);
 }
 
-/* Status lights: a coloured dot and a text label, never colour alone. */
-.morbeus-devtools-light {
+/* Segmented control: one button group, the pressed one is filled. */
+.morbeus-devtools-segmented {
 	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	font-weight: 600;
+	padding: 3px;
+	background: var(--mddt-subtle);
+	border: 1px solid var(--mddt-line);
+	border-radius: 8px;
+}
+
+.morbeus-devtools-segmented button {
+	padding: 4px 12px;
+	font: inherit;
+	line-height: 20px;
 	white-space: nowrap;
-	color: var(--mddt-info);
+	color: var(--mddt-muted);
+	background: transparent;
+	border: 0;
+	border-radius: 6px;
+	cursor: pointer;
 }
 
-.morbeus-devtools-light::before {
-	content: "";
-	flex: none;
-	width: 10px;
-	height: 10px;
-	border-radius: 50%;
-	background: currentColor;
+.morbeus-devtools-segmented button:hover {
+	color: var(--mddt-text);
 }
 
-.morbeus-devtools-light.is-good {
-	color: var(--mddt-good);
+.morbeus-devtools-segmented button[aria-pressed="true"] {
+	font-weight: 600;
+	color: var(--mddt-text);
+	background: var(--mddt-surface);
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 
-.morbeus-devtools-light.is-warning {
-	color: var(--mddt-warning);
-}
-
-.morbeus-devtools-light.is-warning::before {
-	background: var(--mddt-warning-dot);
-}
-
-.morbeus-devtools-light.is-critical {
-	color: var(--mddt-critical);
+.morbeus-devtools-segmented button:focus-visible {
+	outline: 2px solid var(--mddt-accent);
+	outline-offset: 1px;
 }
 
 /* Notices inside a tab. */
 .morbeus-devtools-notice {
-	max-width: 80ch;
-	padding: 8px 12px;
-	background: var(--mddt-surface);
-	border-left: 4px solid var(--mddt-info);
+	margin: 16px 20px;
+	padding: 10px 14px;
+	background: var(--mddt-tone-bg);
+	border-left: 4px solid var(--mddt-tone-dot);
+	border-radius: 0 4px 4px 0;
 }
 
-.morbeus-devtools-notice.is-good {
-	border-left-color: var(--mddt-good);
+.morbeus-devtools-results-head ~ .morbeus-devtools-notice,
+.morbeus-devtools-checks > .morbeus-devtools-notice {
+	margin: 0 0 16px;
 }
 
-.morbeus-devtools-notice.is-warning {
-	border-left-color: var(--mddt-warning-dot);
+/* Tables: codes stay on one line, the message column takes the rest and wraps. */
+.morbeus-devtools-table-scroll {
+	overflow-x: auto;
 }
 
-/* Lint. */
-.morbeus-devtools-filters {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px;
-	margin: 12px 0;
+.morbeus-devtools-table {
+	width: 100%;
+	border-collapse: collapse;
 }
 
-.morbeus-devtools-filters .button[aria-pressed="true"] {
-	background: #f0f6fc;
-	border-color: #2271b1;
-	color: #0a4b78;
-	box-shadow: inset 0 0 0 1px #2271b1;
-}
-
-.morbeus-devtools-lint__table td {
+.morbeus-devtools-table th,
+.morbeus-devtools-table td {
+	padding: 12px 20px;
+	text-align: start;
 	vertical-align: top;
+	border-bottom: 1px solid var(--mddt-line-soft);
 }
 
-.morbeus-devtools-lint__table td:nth-child(3) code {
-	word-break: break-all;
+.morbeus-devtools-table th {
+	padding-top: 10px;
+	padding-bottom: 10px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--mddt-muted);
+	background: var(--mddt-subtle);
 }
 
-/* Pre-launch check. */
+.morbeus-devtools-table tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+.morbeus-devtools-table tbody tr:hover td {
+	background: #fafafa;
+}
+
+.morbeus-devtools-table .is-nowrap {
+	width: 1%;
+	white-space: nowrap;
+}
+
+.morbeus-devtools-table td.is-nowrap code {
+	white-space: nowrap;
+	word-break: normal;
+	overflow-wrap: normal;
+}
+
+.morbeus-devtools-table .is-wide {
+	min-width: 280px;
+}
+
+.morbeus-devtools-table code {
+	padding: 2px 6px;
+	font-size: 12px;
+	background: var(--mddt-subtle);
+	border-radius: 4px;
+}
+
+/* Pre-launch check: one card per group, rows on one shared grid. */
 .morbeus-devtools-checks {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
 	gap: 16px;
-	align-items: start;
 }
 
 .morbeus-devtools-checks__list {
@@ -210,23 +396,108 @@
 
 .morbeus-devtools-check {
 	display: grid;
-	grid-template-columns: 82px minmax(0, 1fr);
-	gap: 10px;
+	grid-template-columns: 104px minmax(160px, 240px) minmax(0, 1fr);
+	gap: 4px 20px;
+	align-items: baseline;
 	margin: 0;
-	padding: 8px 0;
-	border-top: 1px solid #f0f0f1;
+	padding: 12px 20px;
+	border-top: 1px solid var(--mddt-line-soft);
 }
 
 .morbeus-devtools-check:first-child {
 	border-top: 0;
 }
 
-.morbeus-devtools-check .morbeus-devtools-light {
-	align-self: start;
-	padding-top: 1px;
+.morbeus-devtools-check .morbeus-devtools-status {
+	justify-self: start;
+}
+
+.morbeus-devtools-check__label {
+	color: var(--mddt-text);
 }
 
 .morbeus-devtools-check__message {
-	margin: 2px 0 0;
+	margin: 0;
 	color: #3c434a;
+}
+
+@container (max-width: 720px) {
+	.morbeus-devtools-check {
+		grid-template-columns: 104px minmax(0, 1fr);
+	}
+
+	.morbeus-devtools-check__message {
+		grid-column: 2;
+	}
+}
+
+/* Modules tab: one card per module, the checkbox and name on the first line. */
+.morbeus-devtools-modules__intro {
+	margin: 0 0 16px;
+	color: var(--mddt-muted);
+}
+
+.morbeus-devtools-modules fieldset {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.morbeus-devtools-modules__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+	gap: 16px;
+	margin: 0;
+}
+
+.morbeus-devtools-module {
+	position: relative;
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	gap: 6px 12px;
+	align-content: start;
+	align-items: center;
+	margin: 0;
+	padding: 16px 20px;
+	background: var(--mddt-surface);
+	border: 1px solid var(--mddt-line);
+	border-radius: var(--mddt-radius);
+}
+
+.morbeus-devtools-module.is-on {
+	border-color: #8c8f94;
+}
+
+.morbeus-devtools-module:focus-within {
+	border-color: var(--mddt-accent);
+	box-shadow: 0 0 0 1px var(--mddt-accent);
+}
+
+.morbeus-devtools-module input[type="checkbox"] {
+	margin: 0;
+}
+
+.morbeus-devtools-module__name {
+	font-weight: 600;
+	color: var(--mddt-text);
+	hyphens: manual;
+}
+
+/* The whole card toggles the checkbox. */
+.morbeus-devtools-module__name::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+.morbeus-devtools-module__description {
+	grid-column: 2 / -1;
+	margin: 0;
+	color: var(--mddt-muted);
+}
+
+/* Never break words in the middle on this page. */
+.morbeus-devtools-admin {
+	hyphens: manual;
+	overflow-wrap: normal;
 }
