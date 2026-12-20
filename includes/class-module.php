@@ -16,11 +16,23 @@ defined( 'ABSPATH' ) || exit;
  * contexts they run in, and register their hooks in boot(). The registry
  * calls boot() only when the module is enabled and the current request
  * matches one of its contexts, so a module never loads where it is not used.
+ *
+ * Booting is not authorisation. Every callback that reads private data or
+ * changes anything (AJAX, admin-post, form, REST route) must:
+ * - check current_user_can() with the narrowest suitable capability;
+ * - verify a nonce (check_ajax_referer(), check_admin_referer(), or the REST
+ *   cookie nonce) or, for REST, use a permission_callback;
+ * - sanitise input and escape output.
  */
 abstract class Module {
 
 	/**
 	 * Runs in wp-admin requests (this includes the block editor screens).
+	 *
+	 * Security: is_admin() is also true for admin-ajax.php and admin-post.php,
+	 * which anyone can call without logging in. "Admin context" does not mean
+	 * "logged-in administrator": every handler must check a capability and a
+	 * nonce itself.
 	 */
 	const CONTEXT_ADMIN = 'admin';
 

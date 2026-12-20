@@ -134,11 +134,13 @@ The plugin is a **container**: it finds modules, remembers which ones are enable
 | Context | Matches when | `boot()` runs |
 | --- | --- | --- |
 | `cli` | `WP_CLI` is defined and true | Immediately, on `plugins_loaded` |
-| `admin` | `is_admin()`: dashboard, block editor, `admin-ajax.php` | Immediately, on `plugins_loaded` |
+| `admin` | `is_admin()`: dashboard, block editor, `admin-ajax.php`, `admin-post.php` | Immediately, on `plugins_loaded` |
 | `frontend` | Not CLI, not admin, not cron | Immediately, on `plugins_loaded` |
 | `rest` | A REST API request | Deferred to `rest_api_init` |
 
 On `plugins_loaded` WordPress does not know yet whether the request is a REST request (`REST_REQUEST` is defined later, while the request is parsed). Instead of guessing, the registry hooks the module's `boot()` to `rest_api_init`, which fires only when the REST API is actually served. Cron requests boot no module. A REST request is not an admin request, so a `frontend` module also boots on REST requests.
+
+> **Security:** a context says where a module *loads*, not who may use it. `admin-ajax.php` and `admin-post.php` are admin requests even when an anonymous visitor calls them, so an `admin` module also boots for logged-out users. See [Security rules for modules](#security-rules-for-modules).
 
 ### Architecture
 
@@ -327,7 +329,7 @@ sequenceDiagram
     end
 ```
 
-Exit codes: `0` success (answering `n` at the prompt also exits with `0` and saves nothing), `1` error, `2` invalid usage such as an unknown module id. The planned `wp devtools lint` uses the same convention, so CI scripts can tell the cases apart.
+Exit codes: `0` success, `1` error or aborted (answering `n` at the prompt, or closing the input, saves nothing and exits with `1`), `2` invalid usage such as an unknown module id. The planned `wp devtools lint` uses the same convention, so CI scripts can tell the cases apart.
 
 ### Planned: module commands
 
@@ -442,6 +444,17 @@ add_filter( 'morbeus_devtools_modules', function ( $modules ) {
 
 The module then appears in **Tools → Morbeus DevTools** and in `wp devtools module list`. Values that are not a `Module` are skipped silently.
 
+### Security rules for modules
+
+Booting a module is not authorisation. Every callback that reads private data or changes anything (AJAX action, `admin-post` handler, form, REST route) must:
+
+1. **Check a capability** with `current_user_can()`, using the narrowest one that fits (`edit_posts` for an editor feature, `manage_options` for site settings).
+2. **Verify a nonce**: `check_ajax_referer()` for AJAX, `check_admin_referer()` for forms and `admin-post`, and a `permission_callback` (never `__return_true` for private data) for REST routes.
+3. **Sanitise input and escape output**: `sanitize_*()` / `absint()` on the way in, `esc_html()` / `esc_attr()` / `esc_url()` on the way out.
+4. **Stay read-only by default**: anything that writes files or the database shows a dry run first and asks for confirmation, like `wp devtools module`.
+
+Do not register `wp_ajax_nopriv_*` or `admin_post_nopriv_*` handlers unless the feature is meant for logged-out visitors.
+
 ### Hooks
 
 | Hook | Type | When |
@@ -487,7 +500,7 @@ composer global require --dev wp-coding-standards/wpcs:^3 dealerdirect/phpcodesn
 phpcs
 ```
 
-Deactivating the plugin keeps its data. Deleting it from the Plugins screen runs `uninstall.php`, which removes the `morbeus_devtools_modules` option; the plugin stores nothing else.
+Deactivating the plugin keeps its data. Deleting it from the Plugins screen runs `uninstall.php`, which removes the `morbeus_devtools_modules` option (on a multisite network, from every site); the plugin stores nothing else.
 
 ---
 

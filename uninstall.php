@@ -7,4 +7,21 @@
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
-delete_option( 'morbeus_devtools_modules' );
+if ( ! is_multisite() ) {
+	delete_option( 'morbeus_devtools_modules' );
+	return;
+}
+
+// On a network the option is stored per site, so remove it from every site.
+$morbeus_devtools_site_ids = get_sites(
+	array(
+		'fields' => 'ids',
+		'number' => 0,
+	)
+);
+
+foreach ( $morbeus_devtools_site_ids as $morbeus_devtools_site_id ) {
+	switch_to_blog( $morbeus_devtools_site_id );
+	delete_option( 'morbeus_devtools_modules' );
+	restore_current_blog();
+}

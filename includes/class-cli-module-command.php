@@ -155,9 +155,39 @@ class CLI_Module_Command {
 		}
 
 		\WP_CLI::log( sprintf( '%s: %s', $enable ? 'Will enable' : 'Will disable', implode( ', ', $changed ) ) );
-		\WP_CLI::confirm( 'Save this change?', $assoc_args );
+		if ( ! $this->confirm( 'Save this change', $assoc_args ) ) {
+			// Exit code 1: nothing was saved, so scripts must not read it as success.
+			\WP_CLI::warning( 'Aborted: nothing was saved.' );
+			\WP_CLI::halt( 1 );
+		}
 
 		$this->modules->save_enabled_ids( $next );
 		\WP_CLI::success( sprintf( '%s: %s', $enable ? 'Enabled' : 'Disabled', implode( ', ', $changed ) ) );
+	}
+
+	/**
+	 * Asks a yes/no question, unless --yes was passed.
+	 *
+	 * Unlike WP_CLI::confirm(), which exits with code 0 on "no", this returns
+	 * false so the caller can exit with an error code.
+	 *
+	 * @param string $question   Question, without the trailing question mark.
+	 * @param array  $assoc_args Associative arguments.
+	 * @return bool True if the user answered yes.
+	 */
+	private function confirm( $question, array $assoc_args ) {
+		if ( \WP_CLI\Utils\get_flag_value( $assoc_args, 'yes', false ) ) {
+			return true;
+		}
+
+		try {
+			// An empty answer defaults to "n".
+			$answer = strtolower( trim( \cli\prompt( $question . '? [y/n]', 'n', ' ' ) ) );
+		} catch ( \Exception $e ) {
+			// End of input (Ctrl+D or a closed pipe) counts as "no".
+			$answer = 'n';
+		}
+
+		return in_array( $answer, array( 'y', 'yes' ), true );
 	}
 }
