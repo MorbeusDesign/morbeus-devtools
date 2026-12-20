@@ -1,0 +1,136 @@
+/* Morbeus DevTools: dashboard widget. Plain CSS, no build step. */
+
+.morbeus-devtools-dash p {
+	margin: 0;
+}
+
+/* Head: gauge and verdict. */
+.morbeus-devtools-dash__head {
+	display: flex;
+	gap: 16px;
+	align-items: center;
+	padding-bottom: 12px;
+}
+
+.morbeus-devtools-dash__verdict {
+	display: grid;
+	gap: 2px;
+	min-width: 0;
+}
+
+#dashboard-widgets .morbeus-devtools-dash__rating {
+	font-size: 17px;
+	font-weight: 600;
+	line-height: 1.3;
+	color: var(--mddt-tone);
+}
+
+.morbeus-devtools-dash__head.is-none .morbeus-devtools-dash__rating {
+	color: var(--mddt-text);
+}
+
+.morbeus-devtools-dash__focus {
+	color: var(--mddt-muted);
+}
+
+/* Rows: one per area, the whole row is the link. */
+.morbeus-devtools-dash__rows {
+	margin: 0;
+	border-top: 1px solid var(--mddt-line-soft);
+}
+
+.morbeus-devtools-dash__rows li {
+	margin: 0;
+	border-bottom: 1px solid var(--mddt-line-soft);
+}
+
+.morbeus-devtools-dash__row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto 20px;
+	grid-template-areas:
+		"name status icon"
+		"detail detail icon";
+	gap: 2px 10px;
+	align-items: center;
+	padding: 9px 4px 9px 12px;
+	color: var(--mddt-text);
+	text-decoration: none;
+	box-shadow: inset 3px 0 0 var(--mddt-tone-dot);
+	transition: background-color 0.1s ease-in-out;
+}
+
+a.morbeus-devtools-dash__row:hover {
+	color: var(--mddt-text);
+	background: var(--mddt-subtle);
+}
+
+a.morbeus-devtools-dash__row:focus {
+	color: var(--mddt-text);
+	box-shadow: inset 3px 0 0 var(--mddt-tone-dot), 0 0 0 2px var(--mddt-accent);
+	outline: 2px solid transparent;
+}
+
+.morbeus-devtools-dash__name {
+	grid-area: name;
+	font-weight: 600;
+}
+
+.morbeus-devtools-dash__row .morbeus-devtools-status {
+	grid-area: status;
+	justify-self: end;
+}
+
+.morbeus-devtools-dash__detail {
+	grid-area: detail;
+	font-size: 12px;
+	color: var(--mddt-muted);
+}
+
+.morbeus-devtools-dash__row .dashicons {
+	grid-area: icon;
+	color: #8c8f94;
+}
+
+a.morbeus-devtools-dash__row:hover .dashicons {
+	color: var(--mddt-accent);
+}
+
+/* Foot: environment and link to the page. */
+.morbeus-devtools-dash__foot {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 16px;
+	align-items: center;
+	justify-content: space-between;
+	padding-top: 12px;
+}
+
+.morbeus-devtools-dash__env {
+	font-size: 12px;
+	color: var(--mddt-muted);
+}
+
+.morbeus-devtools-dash__env .morbeus-devtools-chip {
+	margin-right: 4px;
+}
+
+.morbeus-devtools-dash__open {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.morbeus-devtools-dash__open .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.morbeus-devtools-dash__row {
+		transition: none;
+	}
+}

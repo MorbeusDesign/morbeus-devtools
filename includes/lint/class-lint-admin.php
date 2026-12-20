@@ -146,6 +146,7 @@ class Lint_Admin {
 			'render'     => array( $this, 'render_tab' ),
 			'capability' => array( __CLASS__, 'can_use' ),
 			'priority'   => 20,
+			'badge'      => Admin_Page::badge_from_summary( ( new Lint_Module() )->get_dashboard_summary() ),
 		);
 		return $tabs;
 	}
@@ -193,21 +194,24 @@ class Lint_Admin {
 		$theme = wp_get_theme();
 		?>
 		<div id="morbeus-devtools-lint" class="morbeus-devtools-panel">
-			<div class="morbeus-devtools-panel__intro">
-				<p>
-					<?php
-					printf(
-						/* translators: %s: theme name. */
-						esc_html__( 'Checks the theme.json presets of %s against its templates, template parts, patterns and CSS, with the same rules and morbeus-devtools.json settings as wp devtools lint. Theme files are only read.', 'morbeus-devtools' ),
-						'<strong>' . esc_html( $theme->get( 'Name' ) ) . '</strong>'
-					);
-					?>
-				</p>
-				<p>
-					<button type="button" class="button button-primary morbeus-devtools-lint__run"><?php esc_html_e( 'Analyse theme', 'morbeus-devtools' ); ?></button>
-				</p>
+			<div class="morbeus-devtools-toolbar">
+				<div class="morbeus-devtools-toolbar__text">
+					<h2><?php esc_html_e( 'Design system lint', 'morbeus-devtools' ); ?></h2>
+					<p>
+						<?php
+						printf(
+							/* translators: %s: theme name. */
+							esc_html__( 'Checks the theme.json presets of %s against its templates, template parts, patterns and CSS, with the same rules and morbeus-devtools.json settings as wp devtools lint. Theme files are only read.', 'morbeus-devtools' ),
+							'<strong>' . esc_html( $theme->get( 'Name' ) ) . '</strong>'
+						);
+						?>
+					</p>
+				</div>
+				<div class="morbeus-devtools-toolbar__actions">
+					<button type="button" class="button button-primary button-large morbeus-devtools-lint__run"><?php esc_html_e( 'Analyse theme', 'morbeus-devtools' ); ?></button>
+					<p class="morbeus-devtools-panel__status" role="status" aria-live="polite"></p>
+				</div>
 			</div>
-			<p class="morbeus-devtools-panel__status" role="status" aria-live="polite"></p>
 			<div class="morbeus-devtools-lint__results"></div>
 			<noscript><p><?php esc_html_e( 'This tab needs JavaScript. You can run the same analysis with wp devtools lint.', 'morbeus-devtools' ); ?></p></noscript>
 		</div>

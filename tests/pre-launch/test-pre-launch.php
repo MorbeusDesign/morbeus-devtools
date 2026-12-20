@@ -92,6 +92,9 @@ $morbeus_devtools_timeout = Checks::evaluate_robots( new WP_Error( 'http_request
 $morbeus_devtools_is( $morbeus_devtools_timeout, Checks::WARNING, 'loopback timeout is a warning' );
 $morbeus_devtools_check( false !== strpos( $morbeus_devtools_timeout['message'], '5 seconds' ), 'loopback timeout message names the timeout' );
 $morbeus_devtools_check( false === strpos( $morbeus_devtools_timeout['message'], 'secret-host' ), 'loopback error text is not shown' );
+$morbeus_devtools_is( Checks::evaluate_robots( new WP_Error( 'http_request_failed', 'cURL error 28: Operation timed out' ), false ), Checks::INFO, 'loopback timeout outside production is only a note' );
+$morbeus_devtools_is( Checks::evaluate_sitemap( new WP_Error( 'http_request_failed', 'cURL error 28: Operation timed out' ), true, '/wp-sitemap.xml', false ), Checks::INFO, 'sitemap loopback timeout outside production is only a note' );
+$morbeus_devtools_is( Checks::evaluate_sitemap( new WP_Error( 'http_request_failed', 'cURL error 28: Operation timed out' ), true, '/wp-sitemap.xml', true ), Checks::WARNING, 'sitemap loopback timeout in production is a warning' );
 
 $morbeus_devtools_failed = Checks::evaluate_robots( new WP_Error( 'http_request_failed', 'Could not resolve host: secret-host.example' ), true );
 $morbeus_devtools_check( false !== strpos( $morbeus_devtools_failed['message'], 'loopback' ) && false === strpos( $morbeus_devtools_failed['message'], 'secret-host' ), 'loopback failure message is generic' );

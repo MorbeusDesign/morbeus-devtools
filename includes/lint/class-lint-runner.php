@@ -173,4 +173,34 @@ class Lint_Runner {
 		$result['age'] = sprintf( __( '%s ago', 'morbeus-devtools' ), human_time_diff( (int) $result['time'], time() ) );
 		return $result;
 	}
+
+	/**
+	 * Score from 0 to 100 for the dashboard widget: 25 points per error and
+	 * 5 per warning, the same scale as the site status (warning, note).
+	 *
+	 * @param int $errors   Number of errors.
+	 * @param int $warnings Number of warnings.
+	 * @return int
+	 */
+	public static function score( $errors, $warnings ) {
+		return max( 0, 100 - 25 * (int) $errors - 5 * (int) $warnings );
+	}
+
+	/**
+	 * "0 errors, 2 warnings".
+	 *
+	 * @param int $errors   Number of errors.
+	 * @param int $warnings Number of warnings.
+	 * @return string
+	 */
+	public static function counts_text( $errors, $warnings ) {
+		return sprintf(
+			/* translators: 1: number of errors as text, for example 3 errors; 2: number of warnings as text. */
+			__( '%1$s, %2$s', 'morbeus-devtools' ),
+			/* translators: %d: number of errors. */
+			sprintf( _n( '%d error', '%d errors', (int) $errors, 'morbeus-devtools' ), (int) $errors ),
+			/* translators: %d: number of warnings. */
+			sprintf( _n( '%d warning', '%d warnings', (int) $warnings, 'morbeus-devtools' ), (int) $warnings )
+		);
+	}
 }

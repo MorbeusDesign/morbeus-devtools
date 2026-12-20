@@ -7,6 +7,7 @@
 
 namespace Morbeus_DevTools\Modules\Lint;
 
+use Morbeus_DevTools\Admin_Page;
 use Morbeus_DevTools\Module;
 
 defined( 'ABSPATH' ) || exit;
@@ -71,6 +72,48 @@ class Lint_Module extends Module {
 		} else {
 			add_action( 'rest_api_init', array( $admin, 'register_routes' ) );
 		}
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function has_dashboard_summary() {
+		return true;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * Reads the last cached analysis; it never lints.
+	 */
+	public function get_dashboard_summary() {
+		if ( ! Admin_Page::can_view_diagnostics() ) {
+			return null;
+		}
+
+		require_once __DIR__ . '/class-lint-runner.php';
+		require_once __DIR__ . '/class-lint-admin.php';
+		$url    = Admin_Page::url( Lint_Admin::TAB );
+		$cached = Lint_Runner::get_cached();
+
+		if ( null === $cached ) {
+			return array(
+				'score'  => null,
+				'count'  => 0,
+				'value'  => __( 'Not analysed yet', 'morbeus-devtools' ),
+				'detail' => '',
+				'url'    => $url,
+			);
+		}
+
+		$cached = Lint_Runner::present( $cached );
+		return array(
+			'score'  => Lint_Runner::score( $cached['errors'], $cached['warnings'] ),
+			'count'  => $cached['errors'] + $cached['warnings'],
+			'value'  => Lint_Runner::counts_text( $cached['errors'], $cached['warnings'] ),
+			'detail' => $cached['age'],
+			'url'    => $url,
+		);
 	}
 
 	/**

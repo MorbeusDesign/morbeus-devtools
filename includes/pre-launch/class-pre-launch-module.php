@@ -19,7 +19,10 @@ defined( 'ABSPATH' ) || exit;
  *
  * - The "Pre-launch check" tab of the DevTools page calls
  *   POST morbeus-devtools/v1/pre-launch, which needs manage_options (super
- *   admin on multisite) and the REST cookie nonce. Nothing is stored.
+ *   admin on multisite) and the REST cookie nonce. The last result is kept
+ *   in a transient for a week, so that the tab and the dashboard widget can
+ *   show it without running the checks again. It holds the same labels and
+ *   messages the tab shows, never a path or a key value.
  * - Two checks that core lacks are also added to Site Health: theme and
  *   plugin file editors left on in production, and templates changed in
  *   the Site Editor.
@@ -40,6 +43,16 @@ class Pre_Launch_Module extends Module {
 	 * REST namespace.
 	 */
 	const REST_NAMESPACE = 'morbeus-devtools/v1';
+
+	/**
+	 * Transient that holds the last result, for the tab and the widget.
+	 */
+	const TRANSIENT = 'morbeus_devtools_pre_launch';
+
+	/**
+	 * How long the last result is kept. Its age is always shown.
+	 */
+	const MAX_AGE = WEEK_IN_SECONDS;
 
 	/**
 	 * {@inheritDoc}
@@ -134,13 +147,121 @@ class Pre_Launch_Module extends Module {
 			);
 		}
 
-		return rest_ensure_response(
-			array(
-				'environment' => wp_get_environment_type(),
-				'time'        => wp_date( get_option( 'time_format' ) ),
-				'counts'      => Pre_Launch_Checks::count( $out ),
-				'groups'      => $out,
-			)
+		$result = array(
+			'environment' => wp_get_environment_type(),
+			'timestamp'   => time(),
+			'counts'      => Pre_Launch_Checks::count( $out ),
+			'groups'      => $out,
+		);
+		set_transient( self::TRANSIENT, $result, self::MAX_AGE );
+
+		return rest_ensure_response( self::present( $result ) );
+	}
+
+	/**
+	 * Last result, or null.
+	 *
+	 * @return array|null
+	 */
+	public static function get_cached() {
+		$cached = get_transient( self::TRANSIENT );
+		if ( ! is_array( $cached ) || ! isset( $cached['timestamp'], $cached['counts'], $cached['groups'] ) || ! is_array( $cached['counts'] ) || ! is_array( $cached['groups'] ) ) {
+			return null;
+		}
+		return $cached;
+	}
+
+	/**
+	 * Adds the time and age of a result, for the page.
+	 *
+	 * @param array $result Result.
+	 * @return array
+	 */
+	public static function present( array $result ) {
+		$result['time'] = wp_date( get_option( 'time_format' ), (int) $result['timestamp'] );
+		/* translators: %s: time span, for example "5 mins". */
+		$result['age'] = sprintf( __( '%s ago', 'morbeus-devtools' ), human_time_diff( (int) $result['timestamp'], time() ) );
+		return $result;
+	}
+
+	/**
+	 * Score from 0 to 100: the share of passed checks, notes left out.
+	 * Anything to check keeps it below "good", anything critical below
+	 * "needs attention".
+	 *
+	 * @param array<string, int> $counts Counts by status.
+	 * @return int
+	 */
+	public static function score( array $counts ) {
+		$good     = isset( $counts['good'] ) ? (int) $counts['good'] : 0;
+		$warning  = isset( $counts['warning'] ) ? (int) $counts['warning'] : 0;
+		$critical = isset( $counts['critical'] ) ? (int) $counts['critical'] : 0;
+		$total    = $good + $warning + $critical;
+
+		$score = $total ? (int) round( 100 * $good / $total ) : 100;
+		if ( $critical ) {
+			return min( $score, 49 );
+		}
+		return $warning ? min( $score, 79 ) : $score;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function has_dashboard_summary() {
+		return true;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * Reads the last cached result; it never runs the checks.
+	 */
+	public function get_dashboard_summary() {
+		if ( ! Admin_Page::can_view_diagnostics() ) {
+			return null;
+		}
+
+		$url    = Admin_Page::url( self::TAB );
+		$cached = self::get_cached();
+		if ( null === $cached ) {
+			return array(
+				'score'  => null,
+				'count'  => 0,
+				'value'  => __( 'Not run yet', 'morbeus-devtools' ),
+				'detail' => '',
+				'url'    => $url,
+			);
+		}
+
+		$cached   = self::present( $cached );
+		$counts   = array_map( 'intval', $cached['counts'] ) + array(
+			'good'     => 0,
+			'warning'  => 0,
+			'critical' => 0,
+		);
+		$total    = $counts['good'] + $counts['warning'] + $counts['critical'];
+		$problems = array();
+		if ( $counts['critical'] ) {
+			/* translators: %d: number of critical checks. */
+			$problems[] = sprintf( _n( '%d critical', '%d critical', $counts['critical'], 'morbeus-devtools' ), $counts['critical'] );
+		}
+		if ( $counts['warning'] ) {
+			/* translators: %d: number of checks to look at. */
+			$problems[] = sprintf( _n( '%d to check', '%d to check', $counts['warning'], 'morbeus-devtools' ), $counts['warning'] );
+		}
+		/* translators: 1: number of passed checks, 2: number of checks. */
+		$value = sprintf( __( '%1$d/%2$d OK', 'morbeus-devtools' ), $counts['good'], $total );
+		if ( $problems ) {
+			$value .= ' · ' . implode( ', ', $problems );
+		}
+
+		return array(
+			'score'  => self::score( $counts ),
+			'count'  => $counts['warning'] + $counts['critical'],
+			'value'  => $value,
+			'detail' => $cached['age'],
+			'url'    => $url,
 		);
 	}
 
@@ -178,6 +299,7 @@ class Pre_Launch_Module extends Module {
 			'render'     => array( $this, 'render_tab' ),
 			'capability' => array( Admin_Page::class, 'can_view_diagnostics' ),
 			'priority'   => 30,
+			'badge'      => Admin_Page::badge_from_summary( $this->get_dashboard_summary() ),
 		);
 		return $tabs;
 	}
@@ -200,6 +322,13 @@ class Pre_Launch_Module extends Module {
 			true
 		);
 		wp_set_script_translations( self::HANDLE, 'morbeus-devtools', MORBEUS_DEVTOOLS_DIR . 'languages' );
+
+		$cached = self::get_cached();
+		$data   = array(
+			'cached' => $cached ? self::present( $cached ) : null,
+		);
+		// JSON_HEX_TAG keeps "</script>" in a message from closing the tag.
+		wp_add_inline_script( self::HANDLE, 'window.morbeusDevtoolsPreLaunch = ' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
 	}
 
 	/**
@@ -213,20 +342,25 @@ class Pre_Launch_Module extends Module {
 		}
 		?>
 		<div id="morbeus-devtools-pre-launch" class="morbeus-devtools-panel">
-			<div class="morbeus-devtools-panel__intro">
-				<p><?php esc_html_e( 'Run it before going live and after every migration. It only reads settings and files, and requests robots.txt and the sitemap from the site itself, as a search engine would.', 'morbeus-devtools' ); ?></p>
-				<p>
-					<?php
-					printf(
-						/* translators: %s: environment type, for example "production". */
-						esc_html__( 'Environment type: %s. Some checks are stricter in production.', 'morbeus-devtools' ),
-						'<code>' . esc_html( wp_get_environment_type() ) . '</code>'
-					);
-					?>
-				</p>
-				<p><button type="button" class="button button-primary morbeus-devtools-pre-launch__run"><?php esc_html_e( 'Run checks', 'morbeus-devtools' ); ?></button></p>
+			<div class="morbeus-devtools-toolbar">
+				<div class="morbeus-devtools-toolbar__text">
+					<h2><?php esc_html_e( 'Pre-launch check', 'morbeus-devtools' ); ?></h2>
+					<p><?php esc_html_e( 'Run it before going live and after every migration. It only reads settings and files, and requests robots.txt and the sitemap from the site itself, as a search engine would.', 'morbeus-devtools' ); ?></p>
+					<p>
+						<?php
+						printf(
+							/* translators: %s: environment type, for example "production". */
+							esc_html__( 'Environment type: %s. Some checks are stricter in production.', 'morbeus-devtools' ),
+							'<code>' . esc_html( wp_get_environment_type() ) . '</code>'
+						);
+						?>
+					</p>
+				</div>
+				<div class="morbeus-devtools-toolbar__actions">
+					<button type="button" class="button button-primary button-large morbeus-devtools-pre-launch__run"><?php esc_html_e( 'Run checks', 'morbeus-devtools' ); ?></button>
+					<p class="morbeus-devtools-panel__status" role="status" aria-live="polite"></p>
+				</div>
 			</div>
-			<p class="morbeus-devtools-panel__status" role="status" aria-live="polite"></p>
 			<div class="morbeus-devtools-pre-launch__results"></div>
 			<p class="morbeus-devtools-meta">
 				<?php esc_html_e( 'HTTPS, available updates, WP_DEBUG and cron are already tested by Site Health, so they are not repeated here.', 'morbeus-devtools' ); ?>

@@ -102,7 +102,7 @@ class Settings {
 		?>
 		<div class="morbeus-devtools-modules">
 			<?php settings_errors(); ?>
-			<p><?php esc_html_e( 'Enable only the modules you need. A disabled module loads no code beyond its registration.', 'morbeus-devtools' ); ?></p>
+			<p class="morbeus-devtools-modules__intro"><?php esc_html_e( 'Enable only the modules you need. A disabled module loads no code beyond its registration.', 'morbeus-devtools' ); ?></p>
 
 			<form action="options.php" method="post">
 				<?php settings_fields( self::GROUP ); ?>
@@ -111,33 +111,29 @@ class Settings {
 
 				<fieldset>
 					<legend class="screen-reader-text"><?php esc_html_e( 'Modules', 'morbeus-devtools' ); ?></legend>
-					<table class="widefat striped">
-						<thead>
-							<tr>
-								<th scope="col" class="check-column"><span class="screen-reader-text"><?php esc_html_e( 'Enabled', 'morbeus-devtools' ); ?></span></th>
-								<th scope="col"><?php esc_html_e( 'Module', 'morbeus-devtools' ); ?></th>
-								<th scope="col"><?php esc_html_e( 'Description', 'morbeus-devtools' ); ?></th>
-							</tr>
-						</thead>
-						<tbody>
-							<?php foreach ( $this->modules->all() as $id => $module ) : ?>
-								<?php $field_id = 'morbeus-devtools-module-' . $id; ?>
-								<tr>
-									<th scope="row" class="check-column">
-										<input
-											type="checkbox"
-											id="<?php echo esc_attr( $field_id ); ?>"
-											name="<?php echo esc_attr( Module_Registry::OPTION ); ?>[]"
-											value="<?php echo esc_attr( $id ); ?>"
-											<?php checked( in_array( $id, $enabled, true ) ); ?>
-										/>
-									</th>
-									<td><label for="<?php echo esc_attr( $field_id ); ?>"><strong><?php echo esc_html( $module->get_name() ); ?></strong></label></td>
-									<td><?php echo esc_html( $module->get_description() ); ?></td>
-								</tr>
-							<?php endforeach; ?>
-						</tbody>
-					</table>
+					<ul class="morbeus-devtools-modules__grid">
+						<?php foreach ( $this->modules->all() as $id => $module ) : ?>
+							<?php
+							$field_id = 'morbeus-devtools-module-' . $id;
+							$is_on    = in_array( $id, $enabled, true );
+							?>
+							<li class="morbeus-devtools-module<?php echo $is_on ? ' is-on' : ''; ?>">
+								<input
+									type="checkbox"
+									id="<?php echo esc_attr( $field_id ); ?>"
+									name="<?php echo esc_attr( Module_Registry::OPTION ); ?>[]"
+									value="<?php echo esc_attr( $id ); ?>"
+									aria-describedby="<?php echo esc_attr( $field_id . '-description' ); ?>"
+									<?php checked( $is_on ); ?>
+								/>
+								<label for="<?php echo esc_attr( $field_id ); ?>" class="morbeus-devtools-module__name"><?php echo esc_html( $module->get_name() ); ?></label>
+								<span class="morbeus-devtools-pill <?php echo $is_on ? 'is-on' : 'is-off'; ?>">
+									<?php echo $is_on ? esc_html_x( 'On', 'module state', 'morbeus-devtools' ) : esc_html_x( 'Off', 'module state', 'morbeus-devtools' ); ?>
+								</span>
+								<p id="<?php echo esc_attr( $field_id . '-description' ); ?>" class="morbeus-devtools-module__description"><?php echo esc_html( $module->get_description() ); ?></p>
+							</li>
+						<?php endforeach; ?>
+					</ul>
 				</fieldset>
 
 				<?php submit_button(); ?>

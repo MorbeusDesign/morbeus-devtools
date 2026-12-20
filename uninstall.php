@@ -10,6 +10,7 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 if ( ! is_multisite() ) {
 	delete_option( 'morbeus_devtools_modules' );
 	delete_transient( 'morbeus_devtools_lint' );
+	delete_transient( 'morbeus_devtools_pre_launch' );
 	return;
 }
 
@@ -25,5 +26,6 @@ foreach ( $morbeus_devtools_site_ids as $morbeus_devtools_site_id ) {
 	switch_to_blog( $morbeus_devtools_site_id );
 	delete_option( 'morbeus_devtools_modules' );
 	delete_transient( 'morbeus_devtools_lint' );
+	delete_transient( 'morbeus_devtools_pre_launch' );
 	restore_current_blog();
 }

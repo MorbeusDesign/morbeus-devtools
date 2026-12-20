@@ -1,0 +1,192 @@
+/* Morbeus DevTools: Site status tab. Plain CSS, no build step. */
+
+/* Grid: score and hints on the first row, facts on the second. */
+.morbeus-devtools-status-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 16px;
+}
+
+@container (min-width: 700px) {
+	.morbeus-devtools-status-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@container (min-width: 1040px) {
+	.morbeus-devtools-status-grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.morbeus-devtools-todo {
+		grid-column: span 2;
+	}
+}
+
+/* Score card. */
+.morbeus-devtools-score {
+	display: flex;
+	gap: 20px;
+	align-items: center;
+}
+
+.morbeus-devtools-score__text {
+	display: grid;
+	gap: 4px;
+	min-width: 0;
+}
+
+.morbeus-devtools-score__text p {
+	margin: 0;
+}
+
+.morbeus-devtools-admin .morbeus-devtools-score__rating {
+	margin: 0;
+	font-size: 18px;
+	color: var(--mddt-tone);
+}
+
+.morbeus-devtools-score__facts {
+	margin: 6px 0 0;
+	font-size: 12px;
+	color: var(--mddt-muted);
+}
+
+.morbeus-devtools-score__facts div {
+	display: flex;
+	gap: 6px;
+	align-items: baseline;
+}
+
+.morbeus-devtools-score__facts dd {
+	margin: 0;
+	color: var(--mddt-text);
+}
+
+/* Hints. */
+.morbeus-devtools-hints {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+}
+
+.morbeus-devtools-hints li {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	margin: 0;
+	padding: 8px 12px;
+	line-height: 1.5;
+	background: var(--mddt-tone-bg);
+	border-radius: 6px;
+}
+
+.morbeus-devtools-hints .dashicons {
+	flex: none;
+	margin-top: 1px;
+	color: var(--mddt-tone-dot);
+}
+
+.morbeus-devtools-empty-state {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	margin: 0;
+	color: var(--mddt-muted);
+}
+
+.morbeus-devtools-empty-state .dashicons {
+	color: var(--mddt-good-dot);
+}
+
+/* Version tiles. */
+.morbeus-devtools-version-tiles {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 8px;
+	margin: 0 0 12px;
+}
+
+.morbeus-devtools-version-tiles div {
+	min-width: 0;
+	padding: 8px 12px;
+	background: var(--mddt-subtle);
+	border-radius: 6px;
+}
+
+.morbeus-devtools-version-tiles dt {
+	font-size: 12px;
+	color: var(--mddt-muted);
+	white-space: nowrap;
+}
+
+.morbeus-devtools-version-tiles dd {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--mddt-text);
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+/* Label and value rows: labels left, values right, one baseline. */
+.morbeus-devtools-rows {
+	margin: 0;
+}
+
+.morbeus-devtools-rows > div {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 28px;
+	padding: 5px 0;
+	border-bottom: 1px solid var(--mddt-line-soft);
+}
+
+.morbeus-devtools-rows > div:last-child {
+	border-bottom: 0;
+}
+
+.morbeus-devtools-rows dt {
+	min-width: 0;
+	color: var(--mddt-text);
+}
+
+.morbeus-devtools-rows dd {
+	margin: 0;
+	text-align: end;
+	color: var(--mddt-muted);
+}
+
+.morbeus-devtools-rows code {
+	padding: 2px 6px;
+	font-size: 12px;
+	white-space: nowrap;
+	background: var(--mddt-subtle);
+	border-radius: 4px;
+}
+
+/* A row named by a hint: coloured bar and text. */
+.morbeus-devtools-rows > div.is-warning,
+.morbeus-devtools-rows > div.is-info,
+.morbeus-devtools-score__facts div.is-warning,
+.morbeus-devtools-score__facts div.is-info {
+	margin-inline-start: -10px;
+	padding-inline-start: 10px;
+	box-shadow: inset 3px 0 0 var(--mddt-tone-dot);
+}
+
+.morbeus-devtools-rows > div.is-warning dd,
+.morbeus-devtools-rows > div.is-info dd,
+.morbeus-devtools-score__facts div.is-warning dd,
+.morbeus-devtools-score__facts div.is-info dd {
+	font-weight: 600;
+	color: var(--mddt-tone);
+}
+
+.morbeus-devtools-rows > div.is-warning .morbeus-devtools-pill.is-on,
+.morbeus-devtools-rows > div.is-info .morbeus-devtools-pill.is-on {
+	background: var(--mddt-tone);
+	border-color: var(--mddt-tone);
+}

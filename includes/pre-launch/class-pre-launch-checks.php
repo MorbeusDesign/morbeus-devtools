@@ -218,7 +218,7 @@ class Pre_Launch_Checks {
 		$label = 'robots.txt';
 
 		if ( is_wp_error( $response ) ) {
-			return self::check( 'robots-txt', self::WARNING, $label, self::loopback_failure( '/robots.txt', $response ) );
+			return self::check( 'robots-txt', self::loopback_status( $production ), $label, self::loopback_failure( '/robots.txt', $response ) );
 		}
 		if ( 200 !== $response['code'] ) {
 			/* translators: 1: URL path, 2: HTTP status code. */
@@ -296,7 +296,7 @@ class Pre_Launch_Checks {
 		// example while search engines are discouraged), so ask the server.
 		$enabled = function_exists( 'wp_sitemaps_get_server' ) && wp_sitemaps_get_server()->sitemaps_enabled();
 		$url     = ( $enabled && function_exists( 'get_sitemap_url' ) ) ? get_sitemap_url( 'index' ) : false;
-		return self::evaluate_sitemap( false === $url ? null : $this->fetch( $url ), (bool) get_option( 'blog_public' ), false === $url ? '' : self::path_of( $url ) );
+		return self::evaluate_sitemap( false === $url ? null : $this->fetch( $url ), (bool) get_option( 'blog_public' ), false === $url ? '' : self::path_of( $url ), 'production' === wp_get_environment_type() );
 	}
 
 	/**
@@ -304,10 +304,11 @@ class Pre_Launch_Checks {
 	 *
 	 * @param array|\WP_Error|null $response  Response from fetch(), or null when core sitemaps are off.
 	 * @param bool                 $is_public Value of blog_public.
-	 * @param string               $path      Path of the sitemap index, for messages.
+	 * @param string               $path       Path of the sitemap index, for messages.
+	 * @param bool                 $production Whether the environment type is production.
 	 * @return array Check.
 	 */
-	public static function evaluate_sitemap( $response, $is_public, $path ) {
+	public static function evaluate_sitemap( $response, $is_public, $path, $production = true ) {
 		$label = __( 'XML sitemap', 'morbeus-devtools' );
 
 		if ( null === $response ) {
@@ -317,7 +318,7 @@ class Pre_Launch_Checks {
 			return self::check( 'sitemap', self::INFO, $label, $message );
 		}
 		if ( is_wp_error( $response ) ) {
-			return self::check( 'sitemap', self::WARNING, $label, self::loopback_failure( $path, $response ) );
+			return self::check( 'sitemap', self::loopback_status( $production ), $label, self::loopback_failure( $path, $response ) );
 		}
 		if ( 200 !== $response['code'] ) {
 			/* translators: 1: URL path, 2: HTTP status code. */
@@ -325,6 +326,22 @@ class Pre_Launch_Checks {
 		}
 		/* translators: %s: URL path of the sitemap. */
 		return self::check( 'sitemap', self::GOOD, $label, sprintf( __( '%s answers 200.', 'morbeus-devtools' ), $path ) );
+	}
+
+	/**
+	 * Status of a check whose loopback request failed.
+	 *
+	 * A request that times out or cannot reach the site says nothing about
+	 * the file itself: local servers often answer their own requests slowly
+	 * (cold caches, a single PHP worker, debuggers). Outside production it is
+	 * therefore only a note; in production it stays a warning, since search
+	 * engines may hit the same problem.
+	 *
+	 * @param bool $production Whether the environment type is production.
+	 * @return string Status.
+	 */
+	private static function loopback_status( $production ) {
+		return $production ? self::WARNING : self::INFO;
 	}
 
 	/**
@@ -337,7 +354,7 @@ class Pre_Launch_Checks {
 	private static function loopback_failure( $path, \WP_Error $error ) {
 		if ( 'http_request_timeout' === $error->get_error_code() || false !== stripos( $error->get_error_message(), 'timed out' ) ) {
 			/* translators: 1: URL path, 2: number of seconds. */
-			return sprintf( __( 'Could not check %1$s: the site did not answer its own request within %2$d seconds.', 'morbeus-devtools' ), $path, self::LOOPBACK_TIMEOUT );
+			return sprintf( __( 'Could not check %1$s: the site did not answer its own request within %2$d seconds. Open it in the browser to check it by hand.', 'morbeus-devtools' ), $path, self::LOOPBACK_TIMEOUT );
 		}
 		/* translators: %s: URL path. */
 		return sprintf( __( 'Could not check %s: the site cannot send requests to itself (loopback request failed). Site Health has a test with details.', 'morbeus-devtools' ), $path );
