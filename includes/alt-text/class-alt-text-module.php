@@ -69,6 +69,34 @@ class Alt_Text_Module extends Module {
 		}
 
 		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_editor_assets' ) );
+
+		// gettext_default runs only for core's own strings, not for every
+		// text domain, which keeps the cost of the label fix low.
+		add_filter( 'gettext_default', array( $this, 'shorten_german_alt_label' ), 10, 2 );
+	}
+
+	/**
+	 * Shows core's "Alt Text" label as "Alt-Text" in German.
+	 *
+	 * The media modal's attachment sidebar is narrow, so core uses the short
+	 * "Alt Text" there; German translates it as "Alternativtext", which
+	 * breaks in the middle of the word. "Alt-Text" is a common German term
+	 * and fits. Only this exact core string changes ("Alternative Text" on
+	 * the wider screens stays "Alternativtext", as in English), and only in
+	 * German locales (de_DE, de_DE_formal, de_AT, de_CH, de_CH_informal).
+	 * The module boots only in wp-admin, so the front end keeps core's text.
+	 *
+	 * @param string $translation Translated text.
+	 * @param string $text        Original text.
+	 * @return string
+	 */
+	public function shorten_german_alt_label( $translation, $text ) {
+		// Compare the cheap string first: the locale is read only on a match.
+		if ( 'Alt Text' !== $text || 0 !== strpos( determine_locale(), 'de_' ) ) {
+			return $translation;
+		}
+
+		return 'Alt-Text';
 	}
 
 	/**
