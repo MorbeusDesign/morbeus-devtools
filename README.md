@@ -230,7 +230,7 @@ Other modules can add rows with the `morbeus_devtools_pre_launch_checks` filter 
 
 ## The DevTools page
 
-**Tools → Morbeus DevTools** is where the details and the actions are. A header with the environment type sits above the tabs; each module adds its own tab when it is enabled. Configuration is kept apart from the daily work: a **⚙ Settings** link at the right end of the tab bar opens the [Settings view](#settings). A tab with something to look at shows a badge with the number of findings, coloured by the most serious one, the same way on every tab: **amber** for warnings, **red** when any finding is an error or critical. A text for screen readers says the same.
+**Tools → Morbeus DevTools** is where the details and the actions are. A header with the environment type sits above the tabs; each module adds its own tab when it is enabled. Configuration is kept apart from the daily work: a **⚙ Settings** button at the right end of the tab bar opens the [Settings view](#settings). A tab with something to look at shows a badge with the number of findings, coloured by the most serious one, the same way on every tab: **amber** for warnings, **red** when any finding is an error or critical. A text for screen readers says the same.
 
 | Tab | Module | What it does |
 | --- | --- | --- |
@@ -242,17 +242,19 @@ The tab of a disabled module disappears; with every module disabled, the page op
 
 ### Settings
 
-The **⚙ Settings** link (also **Settings** under the plugin on the Plugins screen) opens one view with everything that is set once rather than used every day. Only users with `manage_options` open it.
+The **⚙ Settings** button at the right end of the tab bar (also **Settings** under the plugin on the Plugins screen) opens one view with everything that is set once rather than used every day. Only users with `manage_options` open it.
 
-<p align="center"><img src="docs/images/settings-screen.png" alt="The Settings view of Tools > Morbeus DevTools: tabs Site status, Lint and Pre-launch check, and a Settings link at the right end of the tab bar. Below, a Modules card with one card per module, then four cards: Lint (presets allowed to stay unused), Pre-launch check (minimum memory_limit), Score (points per serious and minor finding) and When the plugin is deleted; a Save Changes button; and a Saved results card with a Clear button per result." width="760"></p>
+<p align="center"><img src="docs/images/settings-screen.png" alt="The Settings view of Tools > Morbeus DevTools: tabs Site status, Lint and Pre-launch check, and an outlined Settings button at the right end of the tab bar. Below, a Modules card with one card per module; a Lint card listing the presets the last analysis found unused as checkboxes, above a text field with an example; Pre-launch check (minimum PHP memory with examples); Score (points per serious and minor finding with a worked example); When the plugin is deleted; Save Changes; Saved results with a Clear button each; and Start over with three choices and a Review the reset button." width="760"></p>
 
 | Section | Setting | Default |
 | --- | --- | --- |
 | Modules | Enable or disable each module, one card each. | all off |
-| Lint | **Presets allowed to stay unused**, one per line: a slug (`warning`, any type) or `type\|slug` (`color\|warning`). The `unused-presets` rule no longer reports them. If the theme's `morbeus-devtools.json` sets [`lint.allowUnused`](#configuration), the file wins for that theme (even an empty list), and the view says so. | none |
-| Pre-launch check | **Minimum `memory_limit`**: a lower PHP limit is a warning. Bytes, or a number with `K`, `M` or `G`. The `morbeus_devtools_pre_launch_thresholds` filter still has the last word. | `256M` |
-| Score | **Points per serious finding** (site status warnings, lint errors) and **per minor finding** (site status notes, lint warnings), from 0 to 100. Scores start at 100; 80 or more is good, 50 or more needs attention. | `25`, `5` |
+| Lint | **Presets you keep**: presets that may stay unused, so `unused-presets` no longer reports them. The presets the last analysis found unused are listed as checkboxes, ready to tick; others go in the text field, one per line: a slug (`warning`, any type) or `type\|slug` (`color\|warning`). If the theme's `morbeus-devtools.json` sets [`lint.allowUnused`](#configuration), the file wins for that theme (even an empty list), and the view says so. | none |
+| Pre-launch check | **Minimum PHP memory** (`memory_limit`): a lower limit is a warning. Bytes, or a number with `K`, `M` or `G`; for example `128M` for a small site, `512M` for shops and page builders. The `morbeus_devtools_pre_launch_thresholds` filter still has the last word. | `256M` |
+| Score | Points a **serious finding** (site status warning, lint error) and a **minor finding** (site status note, lint warning) take off, from 0 to 100. Scores start at 100; 80 or more is good, 50 or more needs attention. A worked example under the fields uses the saved values. | `25`, `5` |
 | When the plugin is deleted | **Delete all plugin data** or **Keep the settings** (for a reinstall). Saved results are always deleted. | delete |
+
+**Start over** puts the plugin back to a clean state, for example before testing again: restore the default settings, clear all saved results and, if you tick it, turn off every module. **Review the reset…** first shows a table of every change (what, now, after the reset) and nothing happens until **Reset now** is pressed; theme files are never touched.
 
 Below the form, **Saved results** lists the last lint analysis and pre-launch check with their age (and the theme, for lint), each with a **Clear** button: useful after a theme switch or a migration, since the widget and the tabs show the last result until the check runs again.
 
@@ -260,6 +262,8 @@ Under the hood:
 
 - The settings are **one option**, `morbeus_devtools_settings`, saved through the Settings API together with `morbeus_devtools_modules` (nonce and capability checked by `options.php`). `Options::sanitize()` starts from the stored values: an invalid value is refused with an error message and the previous one is kept, unknown keys are dropped, and the list of presets keeps only valid slugs. Values are always read through `Options::get()`, which falls back to the default.
 - **Clear** posts its own small form to `admin-post.php` (`morbeus_devtools_clear_result`) with a nonce, and checks `manage_options` plus the Site Health rule on multisite. Modules list their cached results with the `morbeus_devtools_saved_results` filter, so a disabled module's result is not listed.
+- **Start over** posts to `admin-post.php` (`morbeus_devtools_reset`) twice, each time with a nonce and `manage_options`: the first post only redirects to the confirmation table, the second one applies it. Clearing saved results there also follows the Site Health rule on multisite.
+- The lint stores the presets it found unused (`type|slug`, never a path) with its cached result, so the Settings view can list them.
 - Old links to the former Modules tab (`?tab=modules`) open the Settings view.
 
 The Lint and Pre-launch check tabs share one layout: a toolbar card that says what the tab does with the main button on the right, summary tiles, then the results in cards. Before the first run an empty state explains what the button does. In the Lint table, rule ids and `file:line` never wrap; the file is shown relative to the active theme (the full path relative to the themes folder is in its tooltip) and the message column takes the remaining width. Pre-launch checks are listed in one card per group on a shared grid (status, check, message), so every row lines up.
@@ -821,11 +825,11 @@ wp eval-file wp-content/plugins/morbeus-devtools/tests/admin/test-admin-page.php
 # Success: All 77 assertions passed.
 ```
 
-The settings tests check validation (presets, memory sizes, points), the effect of each setting on the linter, the pre-launch threshold and both scores, the saved results and their Clear action, the Settings view and `uninstall.php` with both choices. They need the Lint and Pre-launch check modules enabled, change the settings while they run and put back the values found before:
+The settings tests check validation (presets, memory sizes, points), the effect of each setting on the linter, the pre-launch threshold and both scores, the saved results and their Clear action, the presets offered from the last analysis, Start over with its confirmation step, the Settings view and `uninstall.php` with both choices. They need the Lint and Pre-launch check modules enabled, change the settings while they run and put back the values found before:
 
 ```bash
 wp eval-file wp-content/plugins/morbeus-devtools/tests/settings/test-settings.php
-# Success: All 84 assertions passed.
+# Success: All 106 assertions passed.
 ```
 
 The two tab scripts follow the WordPress JavaScript coding standards (`@wordpress/eslint-plugin`), like the editor script.
