@@ -18,13 +18,14 @@ The plugin is generic: it works with any block theme and reads its configuration
 
 Modules:
 
-* **Lint** (available) – read-only WP-CLI command `wp devtools lint` that finds unknown presets, hard-coded values that match a preset, unused presets, `theme.json` schema issues and incomplete style variations. Table, JSON, CSV and summary output; exit codes 0 (no errors), 1 (errors) and 2 (invalid usage) for CI.
+* **Lint** (available) – read-only design system linter: WP-CLI command `wp devtools lint`, an *Analyse theme* button in the DevTools page and a Site Health test. It finds unknown presets, hard-coded values that match a preset, unused presets, `theme.json` schema issues and incomplete style variations. Table, JSON, CSV and summary output; exit codes 0 (no errors), 1 (errors) and 2 (invalid usage) for CI.
 * **Alt-text guard** (available) – non-blocking block editor notice, pre-publish check and sidebar panel for Image, Cover and Media & Text blocks without alternative text, with a way to mark images as decorative (core's "Mark as decorative" on WordPress 7.1+). Read-only WP-CLI report `wp devtools alt-text report`. It warns, it never blocks publishing.
-* **Site status widget** (available) – read-only dashboard widget with the active theme, WordPress, PHP and database versions, debug flags, environment type and development mode, permalinks and caching, plus hints for settings that are risky in production. Visible to administrators only (super admins on multisite); it never shows absolute paths or credentials.
+* **Site status widget** (available) – read-only dashboard widget with the active theme, WordPress, PHP and database versions, debug flags, environment type and development mode, permalinks and caching, plus hints for settings that are risky in production. Visible to administrators only (super admins on multisite); it never shows absolute paths or credentials. The same report is the Overview tab of the DevTools page.
+* **Pre-launch check** (available) – one-click check before going live or after a migration, with a green, yellow or red light per check: search engine visibility, robots.txt and sitemap, the 8 keys and salts (never shown), file and folder permissions, debug.log, file editors, PHP version, OPcache, memory_limit, max_execution_time and upload size, templates changed in the Site Editor. Adds Site Health tests for the file editors and template overrides. Read-only; no paths shown.
 
-This is an early development release: the module framework and all three modules are in place; the 1.0 release is next.
+This is an early development release: the module framework, the four modules and the tabbed DevTools page (**Tools → Morbeus DevTools**) are in place; the 1.0 release is next.
 
-Every module is disabled by default. Enable the ones you need from **Tools → Morbeus DevTools** or with WP-CLI:
+Every module is disabled by default. Enable the ones you need from **Tools → Morbeus DevTools → Modules** or with WP-CLI:
 
 `wp devtools module list`
 `wp devtools module enable lint`
@@ -56,11 +57,14 @@ Users with the `manage_options` capability on a single site; on multisite, super
 
 = Does it change my files or database? =
 
-Only the list of enabled modules is stored, in a single option. Commands that change anything show what will change and ask for confirmation first.
+Only the list of enabled modules is stored, in a single option, plus the last lint result in a transient that expires after a day. Commands that change anything show what will change and ask for confirmation first.
 
 == Changelog ==
 
 = Unreleased =
+* DevTools page: Tools → Morbeus DevTools is now organised in tabs (Overview, Lint, Pre-launch check, Modules); each module adds its own tab. The dashboard widget links to it.
+* Lint: "Analyse theme" button in the Lint tab (REST route `morbeus-devtools/v1/lint`, manage_options and REST nonce), last result cached for a day; Site Health test "Theme design system".
+* Pre-launch check module: search engines (blog_public, robots.txt, sitemap through loopback requests), keys and salts, wp-config.php and folder permissions, debug.log, file editors, wp-content location, PHP version against its end of life, OPcache, memory_limit, max_execution_time and upload size; Site Health tests for the file editors and templates changed in the Site Editor. Translated into German and Italian.
 * Alt-text guard: in German, the media modal's "Alt Text" label is shown as "Alt-Text" in wp-admin, so it no longer breaks in the middle of the word.
 * Site status widget: dashboard widget with theme, versions, debug flags, environment type, development mode, permalinks and caching, and hints for risky settings; translated into German and Italian.
 * Site status widget: compact layout that fits a dashboard column without scrolling: score gauge (inline SVG) with a rating, version tiles, debugging and caching flags as on/off pills in two columns, rows marked when a hint concerns them; styles moved to `includes/site-status/widget.css`.

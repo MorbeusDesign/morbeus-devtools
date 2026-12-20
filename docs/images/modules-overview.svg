@@ -1,45 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-label="Modules: what each one does, where it runs and when it ships"><title>Modules: what each one does, where it runs and when it ships</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c959f"/></marker></defs><rect x="0.5" y="0.5" width="759" height="329" rx="12" fill="#ffffff" stroke="#d0d7de"/>
-<text x="24" y="38" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#1f2328" text-anchor="start">Three modules, each off until you enable it</text>
-<text x="24" y="58" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">The framework ships in 0.1; the module features land in 0.2 to 0.4</text>
-<rect x="24" y="80" width="224" height="224" rx="10" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" width="760" height="520" role="img" aria-label="Modules: what each one does, where it runs and when it ships"><title>Modules: what each one does, where it runs and when it ships</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c959f"/></marker></defs><rect x="0.5" y="0.5" width="759" height="519" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="38" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#1f2328" text-anchor="start">Four modules, each off until you enable it</text>
+<text x="24" y="58" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">The framework ships in 0.1; the module features land in 0.2 to 0.5</text>
+<rect x="24" y="80" width="346" height="206" rx="10" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
 <text x="40" y="108" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Lint</text>
-<text x="40" y="128" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">lint</text>
-<rect x="176" y="140" width="56" height="22" rx="11" fill="#f6f8fa" stroke="#d0d7de"/>
-<text x="204" y="155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#59636e" text-anchor="middle">v0.2</text>
+<text x="40" y="128" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">lint</text>
+<rect x="266" y="140" width="88" height="22" rx="11" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="310.0" y="155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#59636e" text-anchor="middle">v0.2 · 0.5</text>
 <rect x="40" y="140" width="35.6" height="22" rx="11" fill="#ddf4ff" stroke="#0969da"/>
-<text x="57.8" y="155" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#0969da" text-anchor="middle">cli</text>
-<text x="40" y="190" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="start">Checks theme.json presets against</text>
-<text x="40" y="208" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="start">templates, parts and patterns:</text>
-<text x="40" y="226" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="start">hard-coded values, unknown and</text>
-<text x="40" y="244" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="start">unused presets, schema version.</text>
-<line x1="40" y1="266" x2="232" y2="266" stroke="#d0d7de"/>
-<text x="40" y="288" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="start">wp devtools lint</text>
-<rect x="268" y="80" width="224" height="224" rx="10" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
-<text x="284" y="108" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Alt-text guard</text>
-<text x="284" y="128" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">alt-text</text>
-<rect x="420" y="140" width="56" height="22" rx="11" fill="#f6f8fa" stroke="#d0d7de"/>
-<text x="448" y="155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#59636e" text-anchor="middle">v0.3</text>
-<rect x="284" y="140" width="50.0" height="22" rx="11" fill="#ddf4ff" stroke="#0969da"/>
-<text x="309.0" y="155" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#0969da" text-anchor="middle">admin</text>
-<rect x="342.0" y="140" width="35.6" height="22" rx="11" fill="#ddf4ff" stroke="#0969da"/>
-<text x="359.8" y="155" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#0969da" text-anchor="middle">cli</text>
-<text x="284" y="190" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="start">Warns in the block editor about</text>
-<text x="284" y="208" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="start">images without alt text and lets</text>
-<text x="284" y="226" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="start">authors mark them decorative.</text>
-<text x="284" y="244" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="start">It warns, it never blocks.</text>
-<line x1="284" y1="266" x2="476" y2="266" stroke="#d0d7de"/>
-<text x="284" y="288" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="start">wp devtools alt-text report</text>
-<rect x="512" y="80" width="224" height="224" rx="10" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
-<text x="528" y="108" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Site status widget</text>
-<text x="528" y="128" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">site-status</text>
-<rect x="664" y="140" width="56" height="22" rx="11" fill="#f6f8fa" stroke="#d0d7de"/>
-<text x="692" y="155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#59636e" text-anchor="middle">v0.4</text>
-<rect x="528" y="140" width="50.0" height="22" rx="11" fill="#ddf4ff" stroke="#0969da"/>
-<text x="553.0" y="155" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#0969da" text-anchor="middle">admin</text>
-<text x="528" y="190" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="start">Dashboard widget with theme,</text>
-<text x="528" y="208" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="start">versions, debug flags,</text>
-<text x="528" y="226" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="start">environment type and caching</text>
-<text x="528" y="244" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="start">hints. Read-only.</text>
-<line x1="528" y1="266" x2="720" y2="266" stroke="#d0d7de"/>
-<text x="528" y="288" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="start">Dashboard &gt; Site status</text>
+<text x="57.8" y="155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0969da" text-anchor="middle">cli</text>
+<rect x="83.6" y="140" width="50.0" height="22" rx="11" fill="#ddf4ff" stroke="#0969da"/>
+<text x="108.6" y="155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0969da" text-anchor="middle">admin</text>
+<rect x="141.6" y="140" width="42.8" height="22" rx="11" fill="#ddf4ff" stroke="#0969da"/>
+<text x="163.0" y="155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0969da" text-anchor="middle">rest</text>
+<text x="40" y="188" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="start">Checks theme.json presets against templates,</text>
+<text x="40" y="206" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="start">parts and patterns. Analyse button in the</text>
+<text x="40" y="224" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="start">Lint tab, Site Health test.</text>
+<line x1="40" y1="248" x2="354" y2="248" stroke="#d0d7de"/>
+<text x="40" y="270" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="start">wp devtools lint · DevTools &gt; Lint</text>
+<rect x="390" y="80" width="346" height="206" rx="10" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+<text x="406" y="108" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Alt-text guard</text>
+<text x="406" y="128" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">alt-text</text>
+<rect x="674" y="140" width="46" height="22" rx="11" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="697.0" y="155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#59636e" text-anchor="middle">v0.3</text>
+<rect x="406" y="140" width="50.0" height="22" rx="11" fill="#ddf4ff" stroke="#0969da"/>
+<text x="431.0" y="155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0969da" text-anchor="middle">admin</text>
+<rect x="464.0" y="140" width="35.6" height="22" rx="11" fill="#ddf4ff" stroke="#0969da"/>
+<text x="481.8" y="155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0969da" text-anchor="middle">cli</text>
+<text x="406" y="188" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="start">Warns in the block editor about images</text>
+<text x="406" y="206" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="start">without alt text and lets authors mark</text>
+<text x="406" y="224" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="start">them decorative. It never blocks.</text>
+<line x1="406" y1="248" x2="720" y2="248" stroke="#d0d7de"/>
+<text x="406" y="270" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="start">wp devtools alt-text report</text>
+<rect x="24" y="304" width="346" height="206" rx="10" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+<text x="40" y="332" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Site status widget</text>
+<text x="40" y="352" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">site-status</text>
+<rect x="266" y="364" width="88" height="22" rx="11" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="310.0" y="379" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#59636e" text-anchor="middle">v0.4 · 0.5</text>
+<rect x="40" y="364" width="50.0" height="22" rx="11" fill="#ddf4ff" stroke="#0969da"/>
+<text x="65.0" y="379" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0969da" text-anchor="middle">admin</text>
+<text x="40" y="412" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="start">Theme, versions, debug flags, environment</text>
+<text x="40" y="430" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="start">and caching hints with a score gauge.</text>
+<text x="40" y="448" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="start">Read-only.</text>
+<line x1="40" y1="472" x2="354" y2="472" stroke="#d0d7de"/>
+<text x="40" y="494" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="start">Dashboard · DevTools &gt; Overview</text>
+<rect x="390" y="304" width="346" height="206" rx="10" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+<text x="406" y="332" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Pre-launch check</text>
+<text x="406" y="352" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">pre-launch</text>
+<rect x="674" y="364" width="46" height="22" rx="11" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="697.0" y="379" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#59636e" text-anchor="middle">v0.5</text>
+<rect x="406" y="364" width="50.0" height="22" rx="11" fill="#ddf4ff" stroke="#0969da"/>
+<text x="431.0" y="379" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0969da" text-anchor="middle">admin</text>
+<rect x="464.0" y="364" width="42.8" height="22" rx="11" fill="#ddf4ff" stroke="#0969da"/>
+<text x="485.4" y="379" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0969da" text-anchor="middle">rest</text>
+<text x="406" y="412" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="start">One click before going live: search engines,</text>
+<text x="406" y="430" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="start">keys and salts, permissions, PHP limits,</text>
+<text x="406" y="448" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="start">templates changed in the Site Editor.</text>
+<line x1="406" y1="472" x2="720" y2="472" stroke="#d0d7de"/>
+<text x="406" y="494" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="start">DevTools &gt; Pre-launch check</text>
 </svg>

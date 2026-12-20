@@ -21,6 +21,8 @@ The plugin is **generic**: it is not tied to any specific theme. Every check rea
   - [Lint (WP-CLI)](#1-lint-wp-cli)
   - [Alt-text guard](#2-alt-text-guard)
   - [Site status widget](#3-site-status-widget)
+  - [Pre-launch check](#4-pre-launch-check)
+- [The DevTools page](#the-devtools-page)
 - [How it works](#how-it-works)
 - [Design principles](#design-principles)
 - [Requirements](#requirements)
@@ -58,19 +60,24 @@ Morbeus DevTools aims to catch these problems early, from the command line or fr
 
 Each module can be enabled or disabled independently, and every module is **off by default**. A disabled module loads no code beyond its registration.
 
-<p align="center"><img src="docs/images/modules-overview.svg" alt="Overview of the three modules: Lint runs in WP-CLI and ships in 0.2; Alt-text guard runs in the admin and WP-CLI and ships in 0.3; Site status widget runs in the admin and ships in 0.4." width="760"></p>
+<p align="center"><img src="docs/images/modules-overview.svg" alt="Overview of the four modules: Lint runs in WP-CLI, the admin and REST and ships in 0.2, with its admin tab in 0.5; Alt-text guard runs in the admin and WP-CLI and ships in 0.3; Site status widget runs in the admin and ships in 0.4, with the Overview tab in 0.5; Pre-launch check runs in the admin and REST and ships in 0.5." width="760"></p>
 
 | Module | Id | Runs in | Milestone | State |
 | --- | --- | --- | --- | --- |
-| Lint | `lint` | `cli` | 0.2 | Implemented |
+| Lint | `lint` | `cli`, `admin`, `rest` | 0.2 (admin tab 0.5) | Implemented |
 | Alt-text guard | `alt-text` | `admin`, `cli` | 0.3 | Implemented |
-| Site status widget | `site-status` | `admin` | 0.4 | Implemented |
+| Site status widget | `site-status` | `admin` | 0.4 (Overview tab 0.5) | Implemented |
+| Pre-launch check | `pre-launch` | `admin`, `rest` | 0.5 | Implemented |
 
 ### 1. Lint (WP-CLI)
 
-**Status:** implemented (0.2).
+**Status:** implemented (0.2); admin tab and Site Health test since 0.5.
 
-A read-only design system linter for block themes, exposed as a WP-CLI command (`wp devtools lint`). It reads the theme's files as text (pattern files are never executed), compares them with the presets defined in `theme.json`, and never changes files or the database. It runs only in the `cli` context: web requests never load it.
+A read-only design system linter for block themes, exposed as a WP-CLI command (`wp devtools lint`), as the **Lint** tab of the [DevTools page](#the-devtools-page) and as a Site Health test. It reads the theme's files as text (pattern files are never executed), compares them with the presets defined in `theme.json`, and never changes theme files. The linter classes are loaded only when an analysis runs: other admin screens and the front end never load them.
+
+**In wp-admin.** The **Lint** tab has an **Analyse theme** button that runs the same engine, rules and `morbeus-devtools.json` settings as `wp devtools lint` on the active theme, through `POST /wp-json/morbeus-devtools/v1/lint`. The result (counts, and up to 1,000 findings with file paths relative to the themes folder) is kept for a day in the `morbeus_devtools_lint` transient, so the tab shows the last analysis without linting again on every visit; a result of another theme is ignored after a theme switch. Findings can be filtered by level. Site Health gets an asynchronous test, *Theme design system*, that reuses a result less than a day old or lints once, and reports lint errors as *recommended*. The Pre-launch check shows the last result as one row.
+
+<p align="center"><img src="docs/images/lint-tab.png" alt="The Lint tab of the DevTools page: an Analyse theme button, three tiles with 0 errors, 2 warnings and 96 files checked, filter buttons All, Errors and Warnings, and a table of two unused-presets warnings in ipsum/theme.json." width="760"></p>
 
 | Rule | What it finds | Default level |
 | --- | --- | --- |
@@ -147,7 +154,9 @@ The widget is laid out to fit a dashboard column without scrolling:
 - **Score gauge.** A half-circle gauge with a score from 0 to 100 and a rating: *Good* (80 and up), *Needs attention* (50 to 79) or *Critical* (below 50). Every warning takes 25 points and every note 5, so one warning is enough to leave *Good* while a few notes are not. The score only summarises the hints below it; it is not a benchmark. The gauge is an inline SVG hidden from screen readers, which read the score and the rating as text.
 - **Version tiles** for WordPress, PHP and the database, and the active theme on one line.
 - **Flags in two columns** (one column when the widget is narrow, through a container query): on/off pills for the debug constants and caches. A row that a hint is about gets a coloured bar, amber for a warning and blue for a note, and a "see the warning below" text for screen readers.
-- **Hints**, then the Site Health link.
+- **Hints**, then the links to the DevTools page (administrators only) and to Site Health.
+
+The same report is the **Overview** tab of the [DevTools page](#the-devtools-page), at page width.
 
 The styles are a plain stylesheet, `includes/site-status/widget.css`, loaded on the dashboard only: no JavaScript, no chart library, no build step.
 
@@ -182,6 +191,59 @@ What the widget does **not** do:
 - It never prints absolute paths, database host, name or user, or the value of a custom `WP_DEBUG_LOG` path (shown as *custom file*).
 
 Who sees it: on a single site, users with the `manage_options` capability. On multisite, the PHP, database and debug details concern the whole network, so only super admins see the widget, as with Site Health. The capability is checked when the widget is registered and again when it is printed; the module registers no AJAX, REST or form handler. Like any dashboard widget, it can be hidden from **Screen Options** or moved.
+
+### 4. Pre-launch check
+
+**Status:** implemented (0.5).
+
+A one-click check to run before going live and after every migration: the **Pre-launch check** tab of the [DevTools page](#the-devtools-page). Each check gets a light: green (*OK*), yellow (*Check*), red (*Critical*) or grey (*Info*), always with its text label, never colour alone. Some checks are stricter when the environment type is `production`.
+
+<p align="center"><img src="docs/images/pre-launch-check.png" alt="The Pre-launch check tab on a production site: tiles with 1 critical, 5 to check, 9 passed and 1 note, then cards for Search engines, Security keys and salts, Files and permissions, PHP and server, and Theme, each row with a coloured light and an explanation." width="760"></p>
+
+| Group | Check | Lights |
+| --- | --- | --- |
+| Search engines | *Discourage search engines* (`blog_public`) | red when discouraged in production; yellow when indexable outside production. |
+| | `/robots.txt` (requested from the site itself) | yellow if it does not answer 200; red if it blocks every crawler (`User-agent: *` + `Disallow: /`, without `Allow: /`) in production. A `Disallow: /` for one named bot is fine. |
+| | Sitemap index (core's `wp-sitemap.xml`) | yellow if it does not answer 200; grey when core sitemaps are off (discouraged site, or an SEO plugin that provides its own). |
+| Security keys and salts | The 8 `AUTH_*`, `SECURE_AUTH_*`, `LOGGED_IN_*`, `NONCE_*` keys and salts | red if one is missing or still *put your unique phrase here*; yellow if shorter than 64 characters or used twice. Values are never shown, only constant names. When and how they were generated cannot be known, so "freshness" is not checked. |
+| Files and permissions | `wp-config.php` | red if world-writable; yellow if writable by the web server in production (grey elsewhere). Says when it sits one folder above WordPress. |
+| | WordPress, `wp-content`, plugins, themes and uploads folders | yellow if world-writable (777). Not checked on Windows. |
+| | `wp-content/debug.log` | yellow if present in production (grey elsewhere). |
+| | `wp-content` location | standard or custom (`WP_CONTENT_DIR`), without showing any path. |
+| | File editors | yellow if `DISALLOW_FILE_EDIT` (or `DISALLOW_FILE_MODS`) is off in production. |
+| PHP and server | PHP version | red after the end of security support in production, yellow within 90 days of it (dates from php.net). |
+| | OPcache | yellow if off in production. |
+| | `memory_limit`, `max_execution_time`, largest upload (`upload_max_filesize` and `post_max_size`) | yellow below 256M, 30 s and 16 MB. The thresholds can be changed with the `morbeus_devtools_pre_launch_thresholds` filter. |
+| Theme | Templates and template parts changed in the Site Editor | yellow when database copies override the theme files (edits to those files no longer show), with their slugs. |
+| | Theme lint | the last Lint result, when the Lint module is on. |
+
+HTTPS, available updates, `WP_DEBUG` display, cron and the persistent object cache are already Site Health tests, so they are not repeated. The other way round, two checks that core lacks are added to **Tools → Site Health**: *Theme and plugin file editors* (recommended in production) and *Templates changed in the Site Editor*.
+
+How it stays safe:
+
+- **Read-only.** It reads options, constants and file permissions and stores nothing. Fixes are links (Reading settings, Site Editor, the WordPress.org key generator), never automatic changes.
+- **Loopback requests.** robots.txt and the sitemap are requested from the site itself with `wp_remote_get()`, without cookies, as a crawler sees them, with a 5-second timeout and a 256 KB limit. A timeout or a failed request becomes a yellow row with a generic message: the error text is not shown, because it can name hosts or paths. Site Health has a loopback test with details.
+- **No paths, no secrets.** Messages never contain `ABSPATH`, `WP_CONTENT_DIR` or any other absolute path, nor key or salt values.
+- **Access.** `POST /wp-json/morbeus-devtools/v1/pre-launch` needs `manage_options` (super admin on multisite) and the REST cookie nonce, which `wp.apiFetch` sends.
+
+Other modules can add rows with the `morbeus_devtools_pre_launch_checks` filter (the Lint module does).
+
+---
+
+## The DevTools page
+
+**Tools → Morbeus DevTools** is organised in tabs. Each module adds its own tab when it is enabled; the **Modules** tab is always there.
+
+| Tab | Module | What it does |
+| --- | --- | --- |
+| Overview | Site status widget | The site status report at page width. The dashboard widget links here. |
+| Lint | Lint | Analyse the active theme and browse the findings. |
+| Pre-launch check | Pre-launch check | Run the go-live checks. |
+| Modules | (always) | Enable or disable modules. |
+
+Tabs are plain links (`?tab=lint`), so switching tab is an ordinary page load that changes nothing. Only administrators open the page; the Overview, Lint and Pre-launch check tabs follow the same rule as Site Health on multisite (super admins only). Each tab loads its own small script, written in plain JavaScript with core's `wp.apiFetch` and `wp.i18n`: no build step, no chart library. Results are inserted as text, never as HTML, so text that comes from theme files cannot inject markup.
+
+A module adds a tab with the `morbeus_devtools_admin_tabs` filter and loads its assets on the `morbeus_devtools_admin_enqueue_{tab}` action, which fires only on the DevTools page when that tab is shown.
 
 ---
 
@@ -309,9 +371,9 @@ Every module is disabled after activation, so installing the plugin changes noth
 
 ### From the admin
 
-Go to **Tools → Morbeus DevTools** (or click **Settings** under the plugin on the Plugins screen), tick the modules you need and click **Save Changes**.
+Go to **Tools → Morbeus DevTools → Modules** (or click **Settings** under the plugin on the Plugins screen), tick the modules you need and click **Save Changes**.
 
-<p align="center"><img src="docs/images/settings-screen.png" alt="The Tools > Morbeus DevTools screen: a table with a checkbox, name and description for Lint, Alt-text guard and Site status widget, and a Save Changes button." width="760"></p>
+<p align="center"><img src="docs/images/settings-screen.png" alt="The Modules tab of Tools > Morbeus DevTools: tabs Overview, Lint, Pre-launch check and Modules, then a table with a checkbox, name and description for Lint, Alt-text guard, Site status widget and Pre-launch check, and a Save Changes button." width="760"></p>
 
 Under the hood:
 
@@ -598,6 +660,10 @@ Do not register `wp_ajax_nopriv_*` or `admin_post_nopriv_*` handlers unless the 
 | --- | --- | --- |
 | `morbeus_devtools_modules` | Filter | While modules are registered, on `plugins_loaded`. Receives and returns an array of `Module` instances. |
 | `morbeus_devtools_module_booted` | Action | Right after a module's `boot()`. Receives the module. |
+| `morbeus_devtools_admin_tabs` | Filter | When the DevTools page builds its tabs. Receives and returns tabs keyed by id (`label`, `render` callable, `capability` name or callable, `priority`). |
+| `morbeus_devtools_admin_enqueue_{tab}` | Action | On the DevTools page, for the tab being shown: load its scripts and styles here. |
+| `morbeus_devtools_pre_launch_checks` | Filter | When the Pre-launch check runs. Receives the groups (each with `label` and `checks`) and whether the site is in production. |
+| `morbeus_devtools_pre_launch_thresholds` | Filter | Thresholds of the PHP checks: `memory_limit` (`256M`), `max_execution_time` (`30`), `upload_max_size` (`16M`). |
 
 ---
 
@@ -606,21 +672,26 @@ Do not register `wp_ajax_nopriv_*` or `admin_post_nopriv_*` handlers unless the 
 ```
 morbeus-devtools/
 ├── morbeus-devtools.php              # Plugin header and bootstrap
-├── uninstall.php                     # Removes the plugin's option on delete
+├── uninstall.php                     # Removes the plugin's option and lint transient on delete
 ├── includes/
 │   ├── class-plugin.php              # Wires translations, modules, settings, CLI
 │   ├── class-module.php              # Abstract base class for modules
 │   ├── class-module-registry.php     # Module registry and context-aware loader
-│   ├── class-settings.php            # Tools > Morbeus DevTools screen
+│   ├── class-admin-page.php          # Tools > Morbeus DevTools: tabbed page
+│   ├── class-settings.php            # Modules tab (Settings API)
+│   ├── admin/admin.css               # Styles of the DevTools page
 │   ├── class-cli-module-command.php  # wp devtools module list|enable|disable
-│   ├── lint/                         # WP-CLI: wp devtools lint (config, catalog, scanner, linter, command)
+│   ├── lint/                         # wp devtools lint, Lint tab (runner, REST, admin.js) and Site Health test
 │   ├── alt-text/                     # Editor guard (editor.js) and wp devtools alt-text report
-│   └── site-status/                  # Dashboard widget (report, markup and widget.css)
+│   ├── site-status/                  # Dashboard widget and Overview tab (report, markup and widget.css)
+│   └── pre-launch/                   # Pre-launch check tab (checks, REST, admin.js) and Site Health tests
 ├── languages/                        # .pot template; .po, .mo, .l10n.php and .json for de_DE and it_IT
 ├── tests/
 │   ├── lint/test-lint.php            # Lint tests, run with wp eval-file
 │   ├── alt-text/test-alt-text.php    # Alt-text scanner tests, run with wp eval-file
 │   ├── site-status/test-site-status.php # Site status widget tests, run with wp eval-file
+│   ├── pre-launch/test-pre-launch.php # Pre-launch check tests, run with wp eval-file
+│   └── admin/test-admin-page.php     # DevTools page, REST permissions and Site Health tests
 │   └── fixtures/
 │       ├── lint-fixture/             # Small theme with deliberate mistakes
 │       └── alt-text/content.html     # Post content with every alt-text case
@@ -644,7 +715,7 @@ The plugin is written in English and ships with **German (`de_DE`)** and **Itali
 | `morbeus-devtools.pot` | Template for new translations. |
 | `morbeus-devtools-{locale}.po` | Source of each translation, edited by hand or with Poedit. |
 | `morbeus-devtools-{locale}.mo` and `.l10n.php` | PHP strings: admin screens and WP-CLI. WordPress 6.5+ reads the faster `.l10n.php` first. |
-| `morbeus-devtools-{locale}-{md5}.json` | Strings of `includes/alt-text/editor.js`, loaded with `wp_set_script_translations()`. The hash is the MD5 of the script path relative to the plugin folder. |
+| `morbeus-devtools-{locale}-{md5}.json` | Strings of the scripts `includes/alt-text/editor.js`, `includes/lint/admin.js` and `includes/pre-launch/admin.js`, one file each, loaded with `wp_set_script_translations()`. The hash is the MD5 of the script path relative to the plugin folder. |
 
 Translations from translate.wordpress.org or from `wp-content/languages/plugins/` take precedence over the bundled files. The WP-CLI confirmation keys stay `[y/n]` in every language, as in WP-CLI itself, and machine-readable output (`--format=json|csv`, rule ids, the `enabled`/`disabled` status) is never translated, so scripts behave the same in any locale.
 
@@ -692,18 +763,34 @@ The Site status tests check every hint on hand-made facts, read the real facts o
 
 ```bash
 wp eval-file wp-content/plugins/morbeus-devtools/tests/site-status/test-site-status.php
-# Success: All 57 assertions passed.
+# Success: All 74 assertions passed.
 ```
+
+The Pre-launch check tests try every check on hand-made input (robots.txt parsing, keys and salts, permissions, PHP end of life, thresholds), then run the real checks once and verify that no absolute path or key value reaches the output. They make two loopback requests and change nothing:
+
+```bash
+wp eval-file wp-content/plugins/morbeus-devtools/tests/pre-launch/test-pre-launch.php
+# Success: All 117 assertions passed.
+```
+
+The DevTools page tests need the Lint, Site status and Pre-launch check modules enabled. They check the tabs each role sees, that anonymous users get 401 and editors 403 on every REST route, the lint cache (theme switch, age, truncation, order) and the Site Health tests. They run the linter, which writes the `morbeus_devtools_lint` transient like the Lint tab does, and put back the transient found before:
+
+```bash
+wp eval-file wp-content/plugins/morbeus-devtools/tests/admin/test-admin-page.php
+# Success: All 39 assertions passed.
+```
+
+The two tab scripts follow the WordPress JavaScript coding standards (`@wordpress/eslint-plugin`), like the editor script.
 
 To try the lint command itself on the fixture, copy `tests/fixtures/lint-fixture` into `wp-content/themes/` of a development site and run `wp devtools lint --theme=lint-fixture`: it reports 5 errors and 9 warnings and exits with code `1`. The `tests/` folder is left out of release archives (`.gitattributes`).
 
-Deactivating the plugin keeps its data. Deleting it from the Plugins screen runs `uninstall.php`, which removes the `morbeus_devtools_modules` option (on a multisite network, from every site); the plugin stores nothing else.
+Deactivating the plugin keeps its data. Deleting it from the Plugins screen runs `uninstall.php`, which removes the `morbeus_devtools_modules` option and the `morbeus_devtools_lint` transient with the last lint result (on a multisite network, from every site); the plugin stores nothing else.
 
 ---
 
 ## Roadmap
 
-<p align="center"><img src="docs/images/roadmap.svg" alt="Roadmap: 0.1 scaffold, 0.2 lint, 0.3 alt-text guard and 0.4 site status are done; the 1.0 release is next." width="760"></p>
+<p align="center"><img src="docs/images/roadmap.svg" alt="Roadmap: 0.1 scaffold, 0.2 lint, 0.3 alt-text guard, 0.4 site status and 0.5 DevTools page are done; the 1.0 release is next." width="760"></p>
 
 | Milestone | Scope |
 | --- | --- |
@@ -711,6 +798,7 @@ Deactivating the plugin keeps its data. Deleting it from the Plugins screen runs
 | **0.2** (done) | Lint module: schema, unknown presets, hard-coded values, unused presets, style variations; table, JSON, CSV and summary output; exit codes; `morbeus-devtools.json`. |
 | **0.3** (done) | Alt-text guard: editor notice, pre-publish check, sidebar panel, decorative flag (core's `isDecorative` on WordPress 7.1+), `wp devtools alt-text report`. |
 | **0.4** (done) | Site status dashboard widget: theme, versions, debug flags, environment and development mode, permalinks and caching hints. |
+| **0.5** (done) | DevTools page with tabs: Overview (site status), Lint with an *Analyse theme* button over REST, Pre-launch check (search engines, keys and salts, permissions, PHP limits, templates changed in the Site Editor); Site Health tests for lint errors, file editors and template overrides. |
 | **1.0** | Stabilised configuration format, translations, `readme.txt`, first public release. |
 
 See [`docs/project-setup.md`](docs/project-setup.md) for the detailed plan.

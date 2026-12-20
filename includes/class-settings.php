@@ -1,6 +1,6 @@
 <?php
 /**
- * Settings screen: Tools > Morbeus DevTools.
+ * Module settings: the "Modules" tab of Tools > Morbeus DevTools.
  *
  * @package Morbeus_DevTools
  */
@@ -15,9 +15,9 @@ defined( 'ABSPATH' ) || exit;
 class Settings {
 
 	/**
-	 * Admin page slug.
+	 * Admin page slug (kept for backwards compatibility, see Admin_Page::PAGE).
 	 */
-	const PAGE = 'morbeus-devtools';
+	const PAGE = Admin_Page::PAGE;
 
 	/**
 	 * Settings API group.
@@ -46,24 +46,8 @@ class Settings {
 	 * @return void
 	 */
 	public function register() {
-		add_action( 'admin_menu', array( $this, 'add_page' ) );
 		add_action( 'admin_init', array( $this, 'register_setting' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( MORBEUS_DEVTOOLS_FILE ), array( $this, 'action_links' ) );
-	}
-
-	/**
-	 * Adds the page under the Tools menu.
-	 *
-	 * @return void
-	 */
-	public function add_page() {
-		add_management_page(
-			__( 'Morbeus DevTools', 'morbeus-devtools' ),
-			__( 'Morbeus DevTools', 'morbeus-devtools' ),
-			'manage_options',
-			self::PAGE,
-			array( $this, 'render_page' )
-		);
 	}
 
 	/**
@@ -94,7 +78,7 @@ class Settings {
 	 * @return string[]
 	 */
 	public function action_links( $links ) {
-		$url = admin_url( 'tools.php?page=' . self::PAGE );
+		$url = Admin_Page::url( Admin_Page::TAB_MODULES );
 
 		array_unshift(
 			$links,
@@ -105,19 +89,18 @@ class Settings {
 	}
 
 	/**
-	 * Renders the settings page.
+	 * Renders the "Modules" tab of the DevTools page.
 	 *
 	 * @return void
 	 */
-	public function render_page() {
+	public function render_tab() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 
 		$enabled = $this->modules->get_enabled_ids();
 		?>
-		<div class="wrap">
-			<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
+		<div class="morbeus-devtools-modules">
 			<?php settings_errors(); ?>
 			<p><?php esc_html_e( 'Enable only the modules you need. A disabled module loads no code beyond its registration.', 'morbeus-devtools' ); ?></p>
 
