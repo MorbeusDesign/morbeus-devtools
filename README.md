@@ -140,16 +140,26 @@ Data left behind: the decorative flag is a block attribute saved in the post con
 
 A read-only dashboard widget, **DevTools: site status**, that summarises the technical state of the site at a glance and points out settings that are risky in production or easy to forget during development.
 
-<p align="center"><img src="docs/images/site-status-widget.png" alt="The DevTools: site status widget on the dashboard of a local development site: a note that the debug log is written to wp-content/debug.log, then four sections. Theme: Ipsum 1.0, block theme, theme.json version 3. Versions: WordPress 7.2, PHP 8.3.6, SQLite 3.45.1. Debugging: WP_DEBUG on, WP_DEBUG_LOG on, WP_DEBUG_DISPLAY on, SCRIPT_DEBUG off, environment type local, development mode theme. Permalinks and caching: /%postname%/, no persistent object cache, no page cache drop-in, OPcache on. A link to Site Health closes the widget." width="420"></p>
+<p align="center"><img src="docs/images/site-status-widget.png" alt="The DevTools: site status widget on the dashboard of a local development site. At the top, a half-circle gauge shows a score of 95 out of 100, rated Good, with 1 note; environment type local, development mode theme. Below, three tiles: WordPress 7.2, PHP 8.3.6, SQLite 3.45.1. Theme: Ipsum 1.0, block theme, theme.json version 3. Two columns of flags: Debugging with WP_DEBUG on, WP_DEBUG_LOG on and marked blue, WP_DEBUG_DISPLAY on, SCRIPT_DEBUG off; Permalinks and caching with /%postname%/, no persistent object cache, no page cache drop-in, OPcache on. A blue note says the debug log is written to wp-content/debug.log. A link to Site Health closes the widget." width="420"></p>
+
+The widget is laid out to fit a dashboard column without scrolling:
+
+- **Score gauge.** A half-circle gauge with a score from 0 to 100 and a rating: *Good* (80 and up), *Needs attention* (50 to 79) or *Critical* (below 50). Every warning takes 25 points and every note 5, so one warning is enough to leave *Good* while a few notes are not. The score only summarises the hints below it; it is not a benchmark. The gauge is an inline SVG hidden from screen readers, which read the score and the rating as text.
+- **Version tiles** for WordPress, PHP and the database, and the active theme on one line.
+- **Flags in two columns** (one column when the widget is narrow, through a container query): on/off pills for the debug constants and caches. A row that a hint is about gets a coloured bar, amber for a warning and blue for a note, and a "see the warning below" text for screen readers.
+- **Hints**, then the Site Health link.
+
+The styles are a plain stylesheet, `includes/site-status/widget.css`, loaded on the dashboard only: no JavaScript, no chart library, no build step.
 
 | Section | What it shows |
 | --- | --- |
-| Theme | Active theme and version, parent theme for child themes, block or classic theme, `version` of the theme's `theme.json` (the child's file wins, as in core). |
+| Summary | Score, rating, number of warnings and notes, environment type (`wp_get_environment_type()`) and development mode (`WP_DEVELOPMENT_MODE`). |
 | Versions | WordPress, PHP and database (MySQL, MariaDB, or SQLite with the SQLite Database Integration plugin). |
-| Debugging | `WP_DEBUG`, `WP_DEBUG_LOG`, `WP_DEBUG_DISPLAY`, `SCRIPT_DEBUG`, environment type (`wp_get_environment_type()`) and development mode (`WP_DEVELOPMENT_MODE`). |
+| Theme | Active theme and version, parent theme for child themes, block or classic theme, `version` of the theme's `theme.json` (the child's file wins, as in core). |
+| Debugging | `WP_DEBUG`, `WP_DEBUG_LOG`, `WP_DEBUG_DISPLAY`, `SCRIPT_DEBUG`. |
 | Permalinks and caching | Permalink structure, persistent object cache, page cache drop-in (`WP_CACHE` and `advanced-cache.php`) and PHP OPcache. |
 
-Hints at the top of the widget explain what deserves attention. Warnings come first, then notes; when nothing is wrong the widget says *No problems found*.
+Hints below the flags explain what deserves attention. Warnings come first, then notes; when nothing is wrong the summary says *No problems found*.
 
 | Hint | Level | When |
 | --- | --- | --- |
@@ -605,7 +615,7 @@ morbeus-devtools/
 │   ├── class-cli-module-command.php  # wp devtools module list|enable|disable
 │   ├── lint/                         # WP-CLI: wp devtools lint (config, catalog, scanner, linter, command)
 │   ├── alt-text/                     # Editor guard (editor.js) and wp devtools alt-text report
-│   └── site-status/                  # Dashboard widget (report and markup)
+│   └── site-status/                  # Dashboard widget (report, markup and widget.css)
 ├── languages/                        # .pot template; .po, .mo, .l10n.php and .json for de_DE and it_IT
 ├── tests/
 │   ├── lint/test-lint.php            # Lint tests, run with wp eval-file
