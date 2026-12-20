@@ -20,9 +20,9 @@ Modules:
 
 * **Lint** (available) – read-only WP-CLI command `wp devtools lint` that finds unknown presets, hard-coded values that match a preset, unused presets, `theme.json` schema issues and incomplete style variations. Table, JSON, CSV and summary output; exit codes 0 (no errors), 1 (errors) and 2 (invalid usage) for CI.
 * **Alt-text guard** (available) – non-blocking block editor notice, pre-publish check and sidebar panel for Image, Cover and Media & Text blocks without alternative text, with a way to mark images as decorative (core's "Mark as decorative" on WordPress 7.1+). Read-only WP-CLI report `wp devtools alt-text report`. It warns, it never blocks publishing.
-* **Site status widget** (planned) – read-only dashboard widget with theme, versions, debug flags and caching hints.
+* **Site status widget** (available) – read-only dashboard widget with the active theme, WordPress, PHP and database versions, debug flags, environment type and development mode, permalinks and caching, plus hints for settings that are risky in production. Visible to administrators only (super admins on multisite); it never shows absolute paths or credentials.
 
-This is an early development release: the module framework, the Lint module and the Alt-text guard are in place; the Site status widget is not implemented yet.
+This is an early development release: the module framework and all three modules are in place; the 1.0 release is next.
 
 Every module is disabled by default. Enable the ones you need from **Tools → Morbeus DevTools** or with WP-CLI:
 
@@ -50,6 +50,10 @@ No. It shows a notice and a pre-publish checklist item; publishing always works.
 
 No. Modules load only in the contexts they need (admin, editor, REST or WP-CLI).
 
+= Who can see the Site status widget? =
+
+Users with the `manage_options` capability on a single site; on multisite, super admins only, because PHP, database and debug details concern the whole network.
+
 = Does it change my files or database? =
 
 Only the list of enabled modules is stored, in a single option. Commands that change anything show what will change and ask for confirmation first.
@@ -58,6 +62,7 @@ Only the list of enabled modules is stored, in a single option. Commands that ch
 
 = Unreleased =
 * Alt-text guard: in German, the media modal's "Alt Text" label is shown as "Alt-Text" in wp-admin, so it no longer breaks in the middle of the word.
+* Site status widget: dashboard widget with theme, versions, debug flags, environment type, development mode, permalinks and caching, and hints for risky settings; translated into German and Italian.
 * Translations: German (de_DE) and Italian (it_IT) for the admin screens, the block editor and WP-CLI output; `languages/morbeus-devtools.pot` for new languages.
 * `wp devtools module` messages are now translatable.
 * Alt-text guard: featured images whose attachment has no alt text are reported in the editor, the pre-publish panel and `wp devtools alt-text report` (block "featured-image").

@@ -1,0 +1,327 @@
+<?php
+/**
+ * Tests for the Site status widget.
+ *
+ * Run from a WordPress install with the plugin active:
+ *
+ *     wp eval-file wp-content/plugins/morbeus-devtools/tests/site-status/test-site-status.php
+ *
+ * Read-only: it builds hints from hand-made facts, collects the real facts
+ * of the site and renders the widget into a buffer. It changes neither the
+ * database nor any file; the current user is switched in memory only.
+ * Exits with code 1 when an assertion fails.
+ *
+ * @package Morbeus_DevTools
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
+	exit( 1 );
+}
+
+require_once dirname( __DIR__, 2 ) . '/includes/site-status/class-site-status-module.php';
+require_once dirname( __DIR__, 2 ) . '/includes/site-status/class-site-status-report.php';
+require_once dirname( __DIR__, 2 ) . '/includes/site-status/class-site-status-widget.php';
+require_once ABSPATH . 'wp-admin/includes/dashboard.php';
+
+use Morbeus_DevTools\Modules\Site_Status\Site_Status_Module;
+use Morbeus_DevTools\Modules\Site_Status\Site_Status_Report;
+use Morbeus_DevTools\Modules\Site_Status\Site_Status_Widget;
+
+// Messages are compared in English.
+switch_to_locale( 'en_US' );
+
+$morbeus_devtools_state = array(
+	'passed'   => 0,
+	'failures' => array(),
+);
+
+// Assertion helper, as a closure so that this script declares no global functions.
+$morbeus_devtools_check = function ( $condition, $label ) use ( &$morbeus_devtools_state ) {
+	if ( $condition ) {
+		++$morbeus_devtools_state['passed'];
+	} else {
+		$morbeus_devtools_state['failures'][] = $label;
+	}
+};
+
+$morbeus_devtools_report = new Site_Status_Report();
+
+// Facts of a healthy production site; each case below changes a few.
+$morbeus_devtools_base = array(
+	'theme'    => array(
+		'name'               => 'Fixture',
+		'version'            => '1.0',
+		'is_block_theme'     => true,
+		'parent_name'        => '',
+		'parent_version'     => '',
+		'theme_json_version' => '3',
+	),
+	'versions' => array(
+		'wordpress' => '7.2',
+		'php'       => '8.3.0',
+		'database'  => array(
+			'type'    => 'MySQL',
+			'version' => '8.0.36',
+		),
+	),
+	'debug'    => array(
+		'wp_debug'         => false,
+		'wp_debug_log'     => 'off',
+		'wp_debug_display' => true,
+		'script_debug'     => false,
+		'environment'      => 'production',
+		'development_mode' => '',
+	),
+	'caching'  => array(
+		'permalink_structure' => '/%postname%/',
+		'object_cache'        => true,
+		'wp_cache'            => true,
+		'advanced_cache'      => true,
+		'opcache'             => true,
+	),
+);
+
+// Returns the hint ids for the base facts with some values replaced.
+$morbeus_devtools_ids = function ( array $changes ) use ( $morbeus_devtools_report, $morbeus_devtools_base ) {
+	$facts = array_replace_recursive( $morbeus_devtools_base, $changes );
+	return wp_list_pluck( $morbeus_devtools_report->build_hints( $facts ), 'id' );
+};
+
+// ---------------------------------------------------------------------------
+// Hints.
+// ---------------------------------------------------------------------------
+$morbeus_devtools_check( array() === $morbeus_devtools_ids( array() ), 'healthy production site: no hints' );
+
+$morbeus_devtools_got = $morbeus_devtools_ids(
+	array(
+		'debug' => array(
+			'wp_debug'     => true,
+			'wp_debug_log' => 'default',
+		),
+	)
+);
+$morbeus_devtools_check( array( 'debug-in-production', 'debug-display', 'debug-log-public' ) === $morbeus_devtools_got, 'production debug: three warnings, got ' . implode( ',', $morbeus_devtools_got ) );
+
+$morbeus_devtools_got = $morbeus_devtools_ids(
+	array(
+		'debug' => array(
+			'wp_debug'         => true,
+			'wp_debug_log'     => 'custom',
+			'wp_debug_display' => false,
+		),
+	)
+);
+$morbeus_devtools_check( array( 'debug-in-production' ) === $morbeus_devtools_got, 'production debug, display off, custom log: one warning, got ' . implode( ',', $morbeus_devtools_got ) );
+
+// The same debug settings are normal on a development site.
+$morbeus_devtools_facts = array_replace_recursive(
+	$morbeus_devtools_base,
+	array(
+		'debug' => array(
+			'wp_debug'         => true,
+			'wp_debug_log'     => 'default',
+			'script_debug'     => true,
+			'environment'      => 'local',
+			'development_mode' => 'theme',
+		),
+	)
+);
+$morbeus_devtools_hints = $morbeus_devtools_report->build_hints( $morbeus_devtools_facts );
+$morbeus_devtools_check( array( 'debug-log-public', 'page-cache-development' ) === wp_list_pluck( $morbeus_devtools_hints, 'id' ), 'local debug: log and page cache notes only, got ' . implode( ',', wp_list_pluck( $morbeus_devtools_hints, 'id' ) ) );
+$morbeus_devtools_check( array( 'info', 'info' ) === wp_list_pluck( $morbeus_devtools_hints, 'level' ), 'local debug: both hints are notes' );
+$morbeus_devtools_check( false === strpos( wp_json_encode( $morbeus_devtools_hints ), ABSPATH ), 'debug log hint has no absolute path' );
+
+$morbeus_devtools_got = $morbeus_devtools_ids(
+	array(
+		'debug' => array(
+			'script_debug'     => true,
+			'development_mode' => 'all',
+		),
+	)
+);
+$morbeus_devtools_check( array( 'development-mode', 'script-debug' ) === $morbeus_devtools_got, 'production SCRIPT_DEBUG and development mode, got ' . implode( ',', $morbeus_devtools_got ) );
+
+$morbeus_devtools_hints = $morbeus_devtools_report->build_hints( array_replace_recursive( $morbeus_devtools_base, array( 'caching' => array( 'permalink_structure' => '' ) ) ) );
+$morbeus_devtools_check( 1 === count( $morbeus_devtools_hints ) && 'plain-permalinks' === $morbeus_devtools_hints[0]['id'], 'plain permalinks: one warning' );
+$morbeus_devtools_check( isset( $morbeus_devtools_hints[0] ) && admin_url( 'options-permalink.php' ) === $morbeus_devtools_hints[0]['link'], 'plain permalinks: links to Settings > Permalinks' );
+
+$morbeus_devtools_got = $morbeus_devtools_ids( array( 'caching' => array( 'advanced_cache' => false ) ) );
+$morbeus_devtools_check( array( 'page-cache-dropin-missing' ) === $morbeus_devtools_got, 'WP_CACHE without drop-in' );
+$morbeus_devtools_got = $morbeus_devtools_ids( array( 'caching' => array( 'wp_cache' => false ) ) );
+$morbeus_devtools_check( array( 'page-cache-off' ) === $morbeus_devtools_got, 'drop-in without WP_CACHE' );
+$morbeus_devtools_got = $morbeus_devtools_ids(
+	array(
+		'caching' => array(
+			'wp_cache'       => false,
+			'advanced_cache' => false,
+		),
+	)
+);
+$morbeus_devtools_check( array() === $morbeus_devtools_got, 'no page cache at all: no hint' );
+
+$morbeus_devtools_got = $morbeus_devtools_ids(
+	array(
+		'caching' => array(
+			'object_cache' => false,
+			'opcache'      => false,
+		),
+	)
+);
+$morbeus_devtools_check( array( 'object-cache', 'opcache' ) === $morbeus_devtools_got, 'production without object cache and OPcache: two notes' );
+
+$morbeus_devtools_got = $morbeus_devtools_ids(
+	array(
+		'caching' => array(
+			'object_cache' => false,
+			'opcache'      => false,
+		),
+		'debug'   => array( 'environment' => 'development' ),
+	)
+);
+$morbeus_devtools_check( ! in_array( 'object-cache', $morbeus_devtools_got, true ) && ! in_array( 'opcache', $morbeus_devtools_got, true ), 'development: no object cache or OPcache notes' );
+
+$morbeus_devtools_got = $morbeus_devtools_ids( array( 'theme' => array( 'is_block_theme' => false ) ) );
+$morbeus_devtools_check( array( 'classic-theme' ) === $morbeus_devtools_got, 'classic theme: one note' );
+
+// Warnings come before notes, whatever order the checks run in.
+$morbeus_devtools_hints = $morbeus_devtools_report->build_hints(
+	array_replace_recursive(
+		$morbeus_devtools_base,
+		array(
+			'theme'   => array( 'is_block_theme' => false ),
+			'caching' => array(
+				'object_cache'        => false,
+				'permalink_structure' => '',
+			),
+			'debug'   => array( 'wp_debug' => true ),
+		)
+	)
+);
+$morbeus_devtools_check( array( 'warning', 'warning', 'warning', 'info', 'info' ) === wp_list_pluck( $morbeus_devtools_hints, 'level' ), 'warnings are listed first' );
+$morbeus_devtools_check( array( 'debug-in-production', 'debug-display', 'plain-permalinks', 'object-cache', 'classic-theme' ) === wp_list_pluck( $morbeus_devtools_hints, 'id' ), 'order within a level is kept' );
+
+// ---------------------------------------------------------------------------
+// WP_DEBUG_LOG is read like wp_debug_mode() does, and a path never leaks.
+// ---------------------------------------------------------------------------
+$morbeus_devtools_log_cases = array(
+	array( true, 'default' ),
+	array( 1, 'default' ),
+	array( 'true', 'default' ),
+	array( 'TRUE', 'default' ),
+	array( '1', 'default' ),
+	array( false, 'off' ),
+	array( 0, 'off' ),
+	array( '', 'off' ),
+	array( '0', 'off' ),
+	array( null, 'off' ),
+	array( '/srv/logs/wp-errors.log', 'custom' ),
+);
+foreach ( $morbeus_devtools_log_cases as $morbeus_devtools_case ) {
+	$morbeus_devtools_check(
+		Site_Status_Report::classify_debug_log( $morbeus_devtools_case[0] ) === $morbeus_devtools_case[1],
+		'WP_DEBUG_LOG ' . wp_json_encode( $morbeus_devtools_case[0] ) . ' is ' . $morbeus_devtools_case[1]
+	);
+}
+
+// ---------------------------------------------------------------------------
+// Real facts of this site.
+// ---------------------------------------------------------------------------
+$morbeus_devtools_facts = $morbeus_devtools_report->collect_facts();
+$morbeus_devtools_check( array( 'theme', 'versions', 'debug', 'caching' ) === array_keys( $morbeus_devtools_facts ), 'facts have four sections' );
+$morbeus_devtools_check( get_bloginfo( 'version' ) === $morbeus_devtools_facts['versions']['wordpress'], 'WordPress version' );
+$morbeus_devtools_check( PHP_VERSION === $morbeus_devtools_facts['versions']['php'], 'PHP version' );
+$morbeus_devtools_check( in_array( $morbeus_devtools_facts['versions']['database']['type'], array( 'MySQL', 'MariaDB', 'SQLite' ), true ), 'database type' );
+$morbeus_devtools_check( '' !== $morbeus_devtools_facts['versions']['database']['version'], 'database version' );
+$morbeus_devtools_check( wp_get_theme()->get( 'Name' ) === $morbeus_devtools_facts['theme']['name'], 'theme name' );
+$morbeus_devtools_check( wp_get_environment_type() === $morbeus_devtools_facts['debug']['environment'], 'environment type' );
+$morbeus_devtools_check( is_array( $morbeus_devtools_report->build_hints( $morbeus_devtools_facts ) ), 'real facts build hints' );
+
+$morbeus_devtools_json = wp_json_encode( $morbeus_devtools_facts );
+foreach ( array( ABSPATH, WP_CONTENT_DIR, DB_NAME, DB_USER, DB_HOST ) as $morbeus_devtools_secret ) {
+	if ( '' === (string) $morbeus_devtools_secret || 'x' === $morbeus_devtools_secret ) {
+		continue;
+	}
+	$morbeus_devtools_check( false === strpos( $morbeus_devtools_json, $morbeus_devtools_secret ), 'facts do not contain ' . ( ABSPATH === $morbeus_devtools_secret || WP_CONTENT_DIR === $morbeus_devtools_secret ? 'an absolute path' : 'database credentials' ) );
+}
+
+// ---------------------------------------------------------------------------
+// Rendering and access.
+// ---------------------------------------------------------------------------
+$morbeus_devtools_module = new Site_Status_Module();
+$morbeus_devtools_render = function () use ( $morbeus_devtools_module ) {
+	ob_start();
+	$morbeus_devtools_module->render_widget();
+	return (string) ob_get_clean();
+};
+
+// Logged-out: is_admin() can be true on admin-ajax.php for visitors too.
+wp_set_current_user( 0 );
+$morbeus_devtools_check( ! Site_Status_Module::can_view(), 'logged-out user cannot view' );
+$morbeus_devtools_check( '' === $morbeus_devtools_render(), 'logged-out user: render prints nothing' );
+
+$GLOBALS['wp_meta_boxes'] = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Reset in memory for the test.
+set_current_screen( 'dashboard' );
+$morbeus_devtools_module->register_widget();
+$morbeus_devtools_check( empty( $GLOBALS['wp_meta_boxes']['dashboard'] ), 'logged-out user: widget not registered' );
+
+$morbeus_devtools_admins = get_users(
+	array(
+		'role'   => 'administrator',
+		'number' => 1,
+		'fields' => 'ID',
+	)
+);
+
+if ( ! is_multisite() && $morbeus_devtools_admins ) {
+	wp_set_current_user( (int) $morbeus_devtools_admins[0] );
+	$morbeus_devtools_check( Site_Status_Module::can_view(), 'administrator can view' );
+
+	$morbeus_devtools_module->register_widget();
+	$morbeus_devtools_check( ! empty( $GLOBALS['wp_meta_boxes']['dashboard']['normal']['core'][ Site_Status_Module::WIDGET_ID ] ), 'administrator: widget registered' );
+
+	$morbeus_devtools_html = $morbeus_devtools_render();
+	$morbeus_devtools_check( false !== strpos( $morbeus_devtools_html, 'morbeus-devtools-site-status' ), 'administrator: widget rendered' );
+	$morbeus_devtools_check( 4 === substr_count( $morbeus_devtools_html, '<h3>' ), 'four sections' );
+	$morbeus_devtools_check( false === strpos( $morbeus_devtools_html, ABSPATH ), 'rendered widget has no absolute path' );
+	$morbeus_devtools_check( false !== strpos( $morbeus_devtools_html, esc_html( wp_get_theme()->get( 'Name' ) ) ), 'theme name is shown' );
+} else {
+	WP_CLI::warning( 'Multisite or no administrator: administrator checks skipped.' );
+}
+
+// Hint text and links are escaped.
+$morbeus_devtools_fake = new class() extends Site_Status_Report {
+	/**
+	 * Hands back one hint with markup in it.
+	 *
+	 * @param array $facts Ignored.
+	 * @return array
+	 */
+	public function build_hints( array $facts ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Same signature as the parent.
+		return array(
+			array(
+				'id'      => 'x',
+				'level'   => self::LEVEL_WARNING,
+				'message' => '<script>alert(1)</script>',
+				'link'    => 'javascript:alert(1)',
+			),
+		);
+	}
+};
+ob_start();
+( new Site_Status_Widget( $morbeus_devtools_fake ) )->render();
+$morbeus_devtools_html = (string) ob_get_clean();
+$morbeus_devtools_check( false === strpos( $morbeus_devtools_html, '<script>' ) && false !== strpos( $morbeus_devtools_html, '&lt;script&gt;' ), 'hint message is escaped' );
+$morbeus_devtools_check( false === strpos( $morbeus_devtools_html, 'javascript:' ), 'hint link is escaped' );
+
+wp_set_current_user( 0 );
+
+if ( $morbeus_devtools_state['failures'] ) {
+	foreach ( $morbeus_devtools_state['failures'] as $morbeus_devtools_failure ) {
+		WP_CLI::warning( 'FAIL: ' . $morbeus_devtools_failure );
+	}
+	WP_CLI::error( sprintf( '%d of %d assertions failed.', count( $morbeus_devtools_state['failures'] ), count( $morbeus_devtools_state['failures'] ) + $morbeus_devtools_state['passed'] ) );
+}
+
+WP_CLI::success( sprintf( 'All %d assertions passed.', $morbeus_devtools_state['passed'] ) );
