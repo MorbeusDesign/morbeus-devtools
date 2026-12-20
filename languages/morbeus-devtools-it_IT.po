@@ -6,8 +6,8 @@ msgstr ""
 "Language-Team: Italian\n"
 "Last-Translator: MorbeusDesign\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-20T14:38:21+00:00\n"
-"POT-Creation-Date: 2026-12-20T14:36:11+00:00\n"
+"PO-Revision-Date: 2026-12-20T14:40:11+00:00\n"
+"POT-Creation-Date: 2026-12-20T14:38:21+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: Morbeus DevTools 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/MorbeusDesign/morbeus-devtools/issues\n"
@@ -362,11 +362,11 @@ msgstr "Widget della bacheca con tema, versioni, impostazioni di debug e suggeri
 
 #: includes/alt-text/editor.js:219
 msgid "This image has no alternative text. Describe it in the Alternative text field, or mark it as decorative."
-msgstr "Questa immagine non ha un testo alternativo. Descrivila nel campo Testo alternativo oppure contrassegnala come decorativa."
+msgstr "Questa immagine non ha un testo alternativo. Descrivila nel campo \"Testo alternativo\" oppure contrassegnala come decorativa."
 
 #: includes/alt-text/editor.js:240
 msgid "Marked as decorative with Morbeus DevTools. WordPress now has its own \"Mark as decorative\" option for this block."
-msgstr "Segnata come decorativa con Morbeus DevTools. WordPress ora ha una propria opzione \"Segna come decorativa\" per questo blocco."
+msgstr "Contrassegnata come decorativa con Morbeus DevTools. WordPress ora ha una propria opzione \"Contrassegna come decorativa\" per questo blocco."
 
 #: includes/alt-text/editor.js:256
 msgid "Use the WordPress option"
@@ -378,7 +378,7 @@ msgstr "Attiva solo se l'immagine non aggiunge informazioni, come un semplice or
 
 #: includes/alt-text/editor.js:269
 msgid "This image has alternative text. To mark it as decorative, delete the alternative text first."
-msgstr "Questa immagine ha un testo alternativo. Per segnarla come decorativa, elimina prima il testo alternativo."
+msgstr "Questa immagine ha un testo alternativo. Per contrassegnarla come decorativa, elimina prima il testo alternativo."
 
 #: includes/alt-text/editor.js:276
 msgid "Decorative image"
@@ -414,7 +414,7 @@ msgstr "Testo alternativo delle immagini"
 
 #: includes/alt-text/editor.js:420
 msgid "Screen readers cannot describe these images. Add alternative text, or mark an image as decorative if it adds no information. Publishing is not blocked."
-msgstr "Gli screen reader non possono descrivere queste immagini. Aggiungi un testo alternativo oppure segna un'immagine come decorativa se non aggiunge informazioni. La pubblicazione non è bloccata."
+msgstr "Gli screen reader non possono descrivere queste immagini. Aggiungi un testo alternativo oppure contrassegna un'immagine come decorativa se non aggiunge informazioni. La pubblicazione non è bloccata."
 
 #. translators: 1: block title, such as Image, 2: position in the list, 3: image file name.
 #: includes/alt-text/editor.js:442
@@ -430,4 +430,4 @@ msgstr "%1$s %2$d"
 
 #: includes/alt-text/editor.js:467
 msgid "Every image has alternative text or is marked as decorative."
-msgstr "Ogni immagine ha un testo alternativo o è segnata come decorativa."
+msgstr "Ogni immagine ha un testo alternativo o è contrassegnata come decorativa."

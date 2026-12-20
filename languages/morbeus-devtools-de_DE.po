@@ -6,8 +6,8 @@ msgstr ""
 "Language-Team: German\n"
 "Last-Translator: MorbeusDesign\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-20T14:38:21+00:00\n"
-"POT-Creation-Date: 2026-12-20T14:36:11+00:00\n"
+"PO-Revision-Date: 2026-12-20T14:40:11+00:00\n"
+"POT-Creation-Date: 2026-12-20T14:38:21+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: Morbeus DevTools 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/MorbeusDesign/morbeus-devtools/issues\n"
@@ -362,7 +362,7 @@ msgstr "Dashboard-Widget mit Theme, Versionen, Debug-Einstellungen und Caching-H
 
 #: includes/alt-text/editor.js:219
 msgid "This image has no alternative text. Describe it in the Alternative text field, or mark it as decorative."
-msgstr "Dieses Bild hat keinen Alternativtext. Beschreibe es im Feld „Alternativer Text“ oder markiere es als dekorativ."
+msgstr "Dieses Bild hat keinen Alternativtext. Beschreibe es im Feld „Alternativtext“ oder markiere es als dekorativ."
 
 #: includes/alt-text/editor.js:240
 msgid "Marked as decorative with Morbeus DevTools. WordPress now has its own \"Mark as decorative\" option for this block."
