@@ -140,7 +140,8 @@ class CLI_Module_Command {
 		$unknown = array_diff( $ids, array_keys( $this->modules->all() ) );
 		if ( $unknown ) {
 			// Exit code 2: invalid usage, consistent with the planned lint command.
-			\WP_CLI::error( sprintf( 'Unknown module(s): %s', implode( ', ', $unknown ) ), 2 );
+			/* translators: %s: comma-separated list of module ids. */
+			\WP_CLI::error( sprintf( __( 'Unknown module(s): %s', 'morbeus-devtools' ), implode( ', ', $unknown ) ), 2 );
 		}
 
 		$current = $this->modules->get_enabled_ids();
@@ -150,19 +151,32 @@ class CLI_Module_Command {
 
 		$changed = $enable ? array_diff( $next, $current ) : array_diff( $current, $next );
 		if ( ! $changed ) {
-			\WP_CLI::success( 'Nothing to change.' );
+			\WP_CLI::success( __( 'Nothing to change.', 'morbeus-devtools' ) );
 			return;
 		}
 
-		\WP_CLI::log( sprintf( '%s: %s', $enable ? 'Will enable' : 'Will disable', implode( ', ', $changed ) ) );
-		if ( ! $this->confirm( 'Save this change', $assoc_args ) ) {
+		$list = implode( ', ', $changed );
+		if ( $enable ) {
+			/* translators: %s: comma-separated list of module ids. */
+			$plan = sprintf( __( 'Will enable: %s', 'morbeus-devtools' ), $list );
+			/* translators: %s: comma-separated list of module ids. */
+			$done = sprintf( __( 'Enabled: %s', 'morbeus-devtools' ), $list );
+		} else {
+			/* translators: %s: comma-separated list of module ids. */
+			$plan = sprintf( __( 'Will disable: %s', 'morbeus-devtools' ), $list );
+			/* translators: %s: comma-separated list of module ids. */
+			$done = sprintf( __( 'Disabled: %s', 'morbeus-devtools' ), $list );
+		}
+
+		\WP_CLI::log( $plan );
+		if ( ! $this->confirm( __( 'Save this change', 'morbeus-devtools' ), $assoc_args ) ) {
 			// Exit code 1: nothing was saved, so scripts must not read it as success.
-			\WP_CLI::warning( 'Aborted: nothing was saved.' );
+			\WP_CLI::warning( __( 'Aborted: nothing was saved.', 'morbeus-devtools' ) );
 			\WP_CLI::halt( 1 );
 		}
 
 		$this->modules->save_enabled_ids( $next );
-		\WP_CLI::success( sprintf( '%s: %s', $enable ? 'Enabled' : 'Disabled', implode( ', ', $changed ) ) );
+		\WP_CLI::success( $done );
 	}
 
 	/**
@@ -181,7 +195,8 @@ class CLI_Module_Command {
 		}
 
 		try {
-			// An empty answer defaults to "n".
+			// An empty answer defaults to "n". The [y/n] keys stay in English,
+			// like every WP-CLI prompt, so scripts behave the same in any locale.
 			$answer = strtolower( trim( \cli\prompt( $question . '? [y/n]', 'n', ' ' ) ) );
 		} catch ( \Exception $e ) {
 			// End of input (Ctrl+D or a closed pipe) counts as "no".
