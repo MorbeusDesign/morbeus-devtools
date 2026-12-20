@@ -109,6 +109,7 @@ In the block editor (post editor only, for any post type that uses it):
 
 - **Editor notice.** A dismissible warning at the top of the editor counts the images without alt text, with a button that selects the first one. A dismissed notice stays hidden until the count changes.
 - **Pre-publish check.** A panel in the pre-publish checklist lists every image without alt text (block, position and file name); clicking an entry selects the block. On posts that are already published, the editor notice does the same job on update.
+- **Featured image.** The featured image block prints the alt text stored on the attachment, so a featured image whose attachment has no alt text is counted too. The pre-publish panel lists it with an *Edit its alternative text* link to the attachment in the Media Library (new tab). The guard reads the attachment again when you come back to the editor tab and each time the pre-publish panel opens, so a fix made in the Media Library or in the media modal shows up without reloading.
 - **Sidebar panel.** When a block with an image is selected, an *Alternative text check* panel shows a warning if the alt is missing. On WordPress 7.0 and later it sits in the block's *Content* tab, next to the media controls.
 - **Decorative images.** An empty alt is valid under WCAG for images that carry no information (ornaments, dividers, background textures). Marking an image as decorative tells the guard that the empty alt is deliberate:
   - **Image** block on WordPress 7.1 and later: core's own *Mark as decorative* option is used (core attribute `isDecorative`, saved with `role="none"`). The guard adds no second toggle.
@@ -124,6 +125,7 @@ What counts as an image without alt text:
 | Image (`core/image`), also inside a Gallery | The block has an image URL | Placeholders without an image |
 | Cover (`core/cover`) | The background is an image printed as an `<img>` element | Video backgrounds, the featured image, fixed (parallax) and repeated backgrounds, which are CSS backgrounds without an alt |
 | Media & Text (`core/media-text`) | The media is an image | Videos and the featured image |
+| Featured image | The post has a featured image and its attachment has no alt text | Featured images that are not images |
 
 An alt that contains only spaces counts as missing. Blocks nested in groups, columns and other containers are checked; synced patterns are stored in their own post and are checked only by the CLI report with `--post_type=wp_block`. Classic content (Classic block, Custom HTML) is not checked, because an empty `alt=""` there cannot be told apart from a forgotten one.
 
@@ -443,7 +445,7 @@ $ wp devtools alt-text report --format=summary
 
 This is real output from a test site; the decorative image of the first post is not listed. When the output is piped, the table becomes tab-separated.
 
-The `image` column shows the attachment id (`#224`) when the block has one, otherwise the file name from the URL. Posts are read in batches of 100, so the command also works on large sites. In CSV output, cells that start with `=`, `+`, `-` or `@` get a leading apostrophe, so that a post title cannot run as a spreadsheet formula.
+The `image` column shows the attachment id (`#224`) when the block has one, otherwise the file name from the URL. A featured image without alt text appears with `featured-image` in the `block` column and its attachment id. In the table, titles longer than 40 characters are shortened with a single `…` character; JSON and CSV keep the whole title. Posts are read in batches of 100, so the command also works on large sites. In CSV output, cells that start with `=`, `+`, `-` or `@` get a leading apostrophe, so that a post title cannot run as a spreadsheet formula.
 
 Exit codes: `0` no image without alt text, `1` images without alt text found, `2` invalid usage (unknown post type, status or format). In CI, `wp devtools alt-text report --format=summary` fails the job when an image needs a description.
 
@@ -616,7 +618,7 @@ The Alt-text guard tests scan `tests/fixtures/alt-text/content.html`, post conte
 
 ```bash
 wp eval-file wp-content/plugins/morbeus-devtools/tests/alt-text/test-alt-text.php
-# Success: All 29 assertions passed.
+# Success: All 33 assertions passed.
 ```
 
 To see the editor side, create a post from the fixture (`wp post create wp-content/plugins/morbeus-devtools/tests/fixtures/alt-text/content.html --post_title="Alt-text fixture"`) and open it in the editor: the notice reports 7 images, the same 7 that `wp devtools alt-text report` lists. The fixture was written by the WordPress 7.2 editor; on much older versions some of its blocks may show as needing recovery. The editor script follows the WordPress JavaScript coding standards (`@wordpress/eslint-plugin`); linting it is optional and needs no build.

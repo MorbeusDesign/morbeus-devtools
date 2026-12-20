@@ -55,6 +55,48 @@ class Alt_Text_Scanner {
 	const MAX_DEPTH = 50;
 
 	/**
+	 * Checks a post's featured image.
+	 *
+	 * The featured image block prints the attachment's own alt text (unless
+	 * it links to the post, where core uses the post title), so an image
+	 * attachment without alt text is reported.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return array|null Entry with "block" set to "featured-image" and
+	 *                    "image" to "#<attachment id>", or null.
+	 */
+	public function check_featured_image( $post_id ) {
+		$id = (int) get_post_thumbnail_id( $post_id );
+		if ( ! $id || ! wp_attachment_is_image( $id ) ) {
+			return null;
+		}
+
+		$alt = get_post_meta( $id, '_wp_attachment_image_alt', true );
+		if ( ! $this->is_blank( $alt ) ) {
+			return null;
+		}
+
+		return array(
+			'block' => 'featured-image',
+			'image' => '#' . $id,
+		);
+	}
+
+	/**
+	 * Shortens text to a maximum number of characters, ending with a single
+	 * ellipsis character (U+2026) so that table columns stay one cell wide.
+	 *
+	 * @param string $text Text.
+	 * @param int    $max  Maximum length, ellipsis included.
+	 * @return string
+	 */
+	public static function shorten( $text, $max ) {
+		// WordPress provides mb_strlen() and mb_substr() when mbstring is missing.
+		$text = (string) $text;
+		return mb_strlen( $text ) > $max ? mb_substr( $text, 0, $max - 1 ) . "\u{2026}" : $text;
+	}
+
+	/**
 	 * Lists the images without alternative text in a post's content.
 	 *
 	 * @param string $content Post content (serialized blocks).
@@ -227,9 +269,7 @@ class Alt_Text_Scanner {
 		} else {
 			$path  = wp_parse_url( $url, PHP_URL_PATH );
 			$image = is_string( $path ) && '' !== $path ? wp_basename( $path ) : '';
-			if ( strlen( $image ) > 80 ) {
-				$image = substr( $image, 0, 77 ) . '...';
-			}
+			$image = self::shorten( $image, 80 );
 		}
 
 		return array(

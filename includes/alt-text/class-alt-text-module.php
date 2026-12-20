@@ -95,6 +95,7 @@ class Alt_Text_Module extends Module {
 			self::SCRIPT_HANDLE,
 			plugins_url( 'includes/alt-text/editor.js', MORBEUS_DEVTOOLS_FILE ),
 			array(
+				'wp-api-fetch',
 				'wp-block-editor',
 				'wp-blocks',
 				'wp-components',

@@ -118,7 +118,16 @@ $morbeus_devtools_check( array() === $morbeus_devtools_scanner->find_missing( $m
 
 // A long data: URL is shortened.
 $morbeus_devtools_r = $morbeus_devtools_scanner->find_missing( '<!-- wp:image --><figure class="wp-block-image"><img src="data:image/png;base64,' . str_repeat( 'A', 500 ) . '" alt=""/></figure><!-- /wp:image -->' );
-$morbeus_devtools_check( 1 === count( $morbeus_devtools_r ) && strlen( $morbeus_devtools_r[0]['image'] ) <= 80, 'long image names are shortened' );
+$morbeus_devtools_check( 1 === count( $morbeus_devtools_r ) && mb_strlen( $morbeus_devtools_r[0]['image'] ) <= 80, 'long image names are shortened' );
+
+// Shortening uses one ellipsis character and counts characters, not bytes.
+$morbeus_devtools_short = Alt_Text_Scanner::shorten( str_repeat( 'ä', 70 ), 60 );
+$morbeus_devtools_check( 60 === mb_strlen( $morbeus_devtools_short ) && "\u{2026}" === mb_substr( $morbeus_devtools_short, -1 ) && false === strpos( $morbeus_devtools_short, '...' ), 'shorten: 60 characters ending with a single ellipsis' );
+$morbeus_devtools_check( 'Short title' === Alt_Text_Scanner::shorten( 'Short title', 60 ), 'shorten: short text unchanged' );
+$morbeus_devtools_check( 1 === preg_match( '/A\x{2026}$/u', $morbeus_devtools_r[0]['image'] ), 'long image names end with a single ellipsis' );
+
+// Featured image: a post that does not exist has none.
+$morbeus_devtools_check( null === $morbeus_devtools_scanner->check_featured_image( PHP_INT_MAX ), 'featured image: missing post' );
 
 // ---------------------------------------------------------------------------
 // Result.

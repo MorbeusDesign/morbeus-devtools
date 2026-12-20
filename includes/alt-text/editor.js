@@ -6,6 +6,8 @@
  *
  * - A dismissible editor notice when the post has images without alt text.
  * - A pre-publish panel that lists them and selects each one on click.
+ * - The featured image: its alt text is stored on the attachment, so an
+ *   image without one is listed too, with a link to edit it.
  * - A "Decorative image" toggle on Image, Cover and Media & Text blocks,
  *   which keeps the alt empty on purpose (valid under WCAG for images that
  *   carry no information). Where a block has core's own isDecorative
@@ -23,12 +25,13 @@
 	}
 
 	const el = wp.element.createElement;
-	const { Fragment, useEffect, useMemo } = wp.element;
+	const { Fragment, useCallback, useEffect, useMemo, useState } = wp.element;
 	const { __, _n, sprintf } = wp.i18n;
 	const { addFilter } = wp.hooks;
 	const { createHigherOrderComponent } = wp.compose;
 	const { InspectorControls } = wp.blockEditor;
-	const { PanelBody, ToggleControl, Notice, Button } = wp.components;
+	const { PanelBody, ToggleControl, Notice, Button, ExternalLink } =
+		wp.components;
 	const { useSelect, useDispatch } = wp.data;
 	const { getBlockType } = wp.blocks;
 
@@ -155,7 +158,7 @@
 				? wp.url.getFilename( url )
 				: '';
 		return name && name.length > 40
-			? name.slice( 0, 37 ) + '...'
+			? name.slice( 0, 39 ) + '\u2026'
 			: name || '';
 	}
 
@@ -331,6 +334,82 @@
 		return useMemo( () => findMissing( blocks ), [ blocks ] );
 	}
 
+	const EMPTY_FEATURED = { id: 0, file: '' };
+
+	/**
+	 * The featured image when it is an image without alt text.
+	 *
+	 * The featured image block prints the attachment's own alt text, so the
+	 * check reads the attachment through the REST API. The alt text is edited
+	 * in the media modal or the Media Library, outside the editor's data
+	 * store, so it is read again when the author comes back to the tab and
+	 * each time the pre-publish panel opens.
+	 *
+	 * @return {Object} id (0 when there is nothing to report), file and refresh().
+	 */
+	function useMissingFeaturedImage() {
+		const featured = useSelect(
+			( select ) =>
+				select( 'core/editor' ).getEditedPostAttribute(
+					'featured_media'
+				) || 0,
+			[]
+		);
+		const [ info, setInfo ] = useState( EMPTY_FEATURED );
+		const [ tick, setTick ] = useState( 0 );
+		const refresh = useCallback( () => setTick( ( t ) => t + 1 ), [] );
+
+		useEffect( () => {
+			if ( ! featured ) {
+				setInfo( EMPTY_FEATURED );
+				return;
+			}
+			let live = true;
+			wp.apiFetch( {
+				path: wp.url.addQueryArgs( '/wp/v2/media/' + featured, {
+					context: 'view',
+					_fields: 'id,alt_text,media_type,source_url',
+				} ),
+			} )
+				.then( ( item ) => {
+					if ( ! live ) {
+						return;
+					}
+					const missing =
+						item &&
+						( ! item.media_type || 'image' === item.media_type ) &&
+						isBlank( item.alt_text );
+					setInfo(
+						missing
+							? {
+									id: featured,
+									file:
+										wp.url.getFilename(
+											item.source_url || ''
+										) || '',
+								}
+							: EMPTY_FEATURED
+					);
+				} )
+				.catch( () => {
+					// Deleted or unreadable attachment: nothing to report.
+					if ( live ) {
+						setInfo( EMPTY_FEATURED );
+					}
+				} );
+			return () => {
+				live = false;
+			};
+		}, [ featured, tick ] );
+
+		useEffect( () => {
+			window.addEventListener( 'focus', refresh );
+			return () => window.removeEventListener( 'focus', refresh );
+		}, [ refresh ] );
+
+		return { id: info.id, file: info.file, refresh };
+	}
+
 	function summary( count ) {
 		return sprintf(
 			/* translators: %d: number of images. */
@@ -344,9 +423,29 @@
 		);
 	}
 
+	// Reads the featured image again each time the pre-publish panel opens.
+	function RefreshOnOpen( { refresh } ) {
+		useEffect( () => {
+			refresh();
+		}, [ refresh ] );
+		return null;
+	}
+
+	function featuredLabel( file ) {
+		return file
+			? sprintf(
+					/* translators: %s: image file name. */
+					__( 'Featured image (%s)', 'morbeus-devtools' ),
+					file
+				)
+			: __( 'Featured image', 'morbeus-devtools' );
+	}
+
 	function AltTextGuard() {
 		const missing = useMissingImages();
-		const count = missing.length;
+		const featuredImage = useMissingFeaturedImage();
+		const count = missing.length + ( featuredImage.id ? 1 : 0 );
+		const hasBlocks = missing.length > 0;
 		const { createWarningNotice, removeNotice } =
 			useDispatch( 'core/notices' );
 		const { selectBlock } = useDispatch( 'core/block-editor' );
@@ -372,33 +471,90 @@
 				{
 					id: NOTICE_ID,
 					isDismissible: true,
-					actions: [
-						{
-							label: __(
-								'Show the first one',
-								'morbeus-devtools'
-							),
-							// Looked up on click, so it is never a stale block.
-							onClick: () => {
-								const first = findMissing(
-									wp.data
-										.select( 'core/editor' )
-										.getEditorBlocks()
-								)[ 0 ];
-								if ( first ) {
-									selectBlock( first.clientId );
-								}
-							},
-						},
-					],
+					actions: hasBlocks
+						? [
+								{
+									label: __(
+										'Show the first one',
+										'morbeus-devtools'
+									),
+									// Looked up on click, so it is never a stale block.
+									onClick: () => {
+										const first = findMissing(
+											wp.data
+												.select( 'core/editor' )
+												.getEditorBlocks()
+										)[ 0 ];
+										if ( first ) {
+											selectBlock( first.clientId );
+										}
+									},
+								},
+							]
+						: [],
 				}
 			);
-		}, [ count, createWarningNotice, removeNotice, selectBlock ] );
+		}, [
+			count,
+			hasBlocks,
+			createWarningNotice,
+			removeNotice,
+			selectBlock,
+		] );
 
 		useEffect( () => () => removeNotice( NOTICE_ID ), [ removeNotice ] );
 
 		if ( ! PrePublishPanel ) {
 			return null;
+		}
+
+		const items = missing.map( ( block, index ) =>
+			el(
+				'li',
+				{ key: block.clientId },
+				el(
+					Button,
+					{
+						variant: 'link',
+						onClick: () => selectBlock( block.clientId ),
+					},
+					fileName( block )
+						? sprintf(
+								/* translators: 1: block title, such as Image, 2: position in the list, 3: image file name. */
+								__( '%1$s %2$d (%3$s)', 'morbeus-devtools' ),
+								blockTitle( block.name ),
+								index + 1,
+								fileName( block )
+							)
+						: sprintf(
+								/* translators: 1: block title, such as Image, 2: position in the list. */
+								__( '%1$s %2$d', 'morbeus-devtools' ),
+								blockTitle( block.name ),
+								index + 1
+							)
+				)
+			)
+		);
+
+		if ( featuredImage.id ) {
+			items.push(
+				el(
+					'li',
+					{ key: 'featured-image' },
+					featuredLabel( featuredImage.file ),
+					' ',
+					el(
+						ExternalLink,
+						{
+							href: wp.url.addQueryArgs( 'post.php', {
+								post: featuredImage.id,
+								action: 'edit',
+							} ),
+						},
+						__( 'Edit its alternative text', 'morbeus-devtools' )
+					)
+				)
+			);
 		}
 
 		return el(
@@ -410,6 +566,7 @@
 					: __( 'Image alternative text', 'morbeus-devtools' ),
 				initialOpen: count > 0,
 			},
+			el( RefreshOnOpen, { refresh: featuredImage.refresh } ),
 			count
 				? el(
 						Fragment,
@@ -422,44 +579,7 @@
 								'morbeus-devtools'
 							)
 						),
-						el(
-							'ul',
-							null,
-							missing.map( ( block, index ) =>
-								el(
-									'li',
-									{ key: block.clientId },
-									el(
-										Button,
-										{
-											variant: 'link',
-											onClick: () =>
-												selectBlock( block.clientId ),
-										},
-										fileName( block )
-											? sprintf(
-													/* translators: 1: block title, such as Image, 2: position in the list, 3: image file name. */
-													__(
-														'%1$s %2$d (%3$s)',
-														'morbeus-devtools'
-													),
-													blockTitle( block.name ),
-													index + 1,
-													fileName( block )
-												)
-											: sprintf(
-													/* translators: 1: block title, such as Image, 2: position in the list. */
-													__(
-														'%1$s %2$d',
-														'morbeus-devtools'
-													),
-													blockTitle( block.name ),
-													index + 1
-												)
-									)
-								)
-							)
-						)
+						el( 'ul', null, items )
 					)
 				: el(
 						'p',
