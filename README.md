@@ -10,7 +10,7 @@ Morbeus DevTools is a single WordPress plugin made of small, independently activ
 
 The plugin is **generic**: it is not tied to any specific theme. Every check reads its configuration from the active theme's `theme.json` or from an optional configuration file, never from hard-coded paths, slugs or tokens.
 
-> **Status:** early development (0.1). The module framework, the settings screen and the `wp devtools module` commands work. The three modules are registered but still **stubs**: their features arrive in 0.2 to 0.4. Sections marked *planned* describe behaviour that is not implemented yet. See the [roadmap](#roadmap).
+> **Status:** early development. The module framework, the settings screen, the `wp devtools module` commands and the **Lint** module (`wp devtools lint`) work. Alt-text guard and Site status are registered but still **stubs**: their features arrive in 0.3 and 0.4. Sections marked *planned* describe behaviour that is not implemented yet. See the [roadmap](#roadmap).
 
 ---
 
@@ -59,9 +59,9 @@ Each module can be enabled or disabled independently, and every module is **off 
 
 <p align="center"><img src="docs/images/modules-overview.svg" alt="Overview of the three modules: Lint runs in WP-CLI and ships in 0.2; Alt-text guard runs in the admin and WP-CLI and ships in 0.3; Site status widget runs in the admin and ships in 0.4." width="760"></p>
 
-| Module | Id | Runs in | Milestone | State in 0.1 |
+| Module | Id | Runs in | Milestone | State |
 | --- | --- | --- | --- | --- |
-| Lint | `lint` | `cli` | 0.2 | Registered stub |
+| Lint | `lint` | `cli` | 0.2 | Implemented |
 | Alt-text guard | `alt-text` | `admin`, `cli` | 0.3 | Registered stub |
 | Site status widget | `site-status` | `admin` | 0.4 | Registered stub |
 
@@ -69,21 +69,33 @@ Each module can be enabled or disabled independently, and every module is **off 
 
 ### 1. Lint (WP-CLI)
 
-**Status:** stub in 0.1, implemented in 0.2. Next module to be built.
+**Status:** implemented (0.2).
 
-A read-only design system linter for the active block theme, exposed as a WP-CLI command (`wp devtools lint`).
+A read-only design system linter for block themes, exposed as a WP-CLI command (`wp devtools lint`). It reads the theme's files as text (pattern files are never executed), compares them with the presets defined in `theme.json`, and never changes files or the database. It runs only in the `cli` context: web requests never load it.
 
-Planned checks:
+| Rule | What it finds | Default level |
+| --- | --- | --- |
+| `schema` | Missing `$schema`, missing, outdated or unsupported `version`, and keys in `theme.json` that the running WordPress version does not recognise (top level, `settings` and `styles`, two levels deep). A `theme.json` that is not valid JSON is always an error. | warning (errors for `version` problems) |
+| `unknown-presets` | References whose slug no `theme.json` defines: `var:preset\|color\|brand`, `var(--wp--preset--color--brand)` and slug attributes such as `"textColor":"brand"` or `"fontSize":"huge"`. Checked in templates, parts and patterns, in every CSS file of the theme, in `theme.json` and in style variations. | error |
+| `hardcoded-values` | Colours, font sizes and spacing values in block attributes (`style.color.*`, `style.typography.fontSize`, `style.spacing.*`) that are equal to a preset of the theme, with the reference to use instead. | warning |
+| `unused-presets` | Presets defined in the theme's own `theme.json` that no file of the theme (or of its parent) references: templates, parts, patterns, CSS, JSON or scripts. Class names such as `has-brand-color` count as a use. | warning |
+| `style-variations` | Style variations in `styles/` that redefine the colour or gradient presets but leave out ones the theme uses: with that variation those presets keep their `theme.json` values, which usually clashes with the variation's colour scheme. Variation files that are not valid JSON are errors. | warning |
 
-| Check | What it finds |
-| --- | --- |
-| Hard-coded values | Colours, font sizes and spacing values in templates, template parts and patterns that match an existing preset but do not reference it. |
-| Unknown presets | References such as `var:preset\|color\|brand` or `var(--wp--preset--color--brand)` whose slug is not defined in `theme.json`. |
-| Unused presets | Presets defined in `theme.json` that are never referenced in templates, parts, patterns or theme CSS. |
-| Schema and version | Missing `$schema`, outdated `version`, or keys that are not valid for the declared version. |
-| Style variations | Variation files in `styles/` that redefine slugs not present in the base `theme.json`. |
+What counts as "defined":
 
-Output formats: human-readable table (default), JSON and a summary line suitable for CI. The command exits with a non-zero status when errors are found, so it can be used in automated checks. It runs only in the `cli` context: web requests never load it.
+- presets of the linted theme's `theme.json`, root and per block (`settings.blocks.*`);
+- presets of the parent theme, for child themes;
+- WordPress core default presets (for example the `medium` font size or the spacing sizes `20` to `80`), because they are valid references;
+- in a style variation file, also the presets that the variation itself defines.
+
+Presets are read through core's `WP_Theme_JSON`, so the list of preset types, schema migrations and spacing sizes generated from `spacingScale` follow the WordPress version the command runs on. Slugs are compared in kebab case, as core does when it builds CSS variables (`fontPrimary` and `font-primary` are the same preset).
+
+Limits worth knowing:
+
+- Only theme files are checked. Templates customised in the Site Editor (stored in the database) and presets added in the global styles (user origin) are not.
+- Block attributes that are not plain JSON are skipped; PHP tags inside attributes are removed before decoding, without running them.
+- Folders whose name starts with a dot, `node_modules`, `vendor`, symbolic links and files larger than 1 MB are not read.
+- Hard-coded values are compared exactly (after lowercasing, removing spaces and expanding `#abc` to `#aabbcc`): `#fff` matches `#FFFFFF`, but `rgb(255,255,255)` or `16px` against `1rem` do not.
 
 ### 2. Alt-text guard
 
@@ -329,36 +341,75 @@ sequenceDiagram
     end
 ```
 
-Exit codes: `0` success, `1` error or aborted (answering `n` at the prompt, or closing the input, saves nothing and exits with `1`), `2` invalid usage such as an unknown module id. The planned `wp devtools lint` uses the same convention, so CI scripts can tell the cases apart.
+Exit codes: `0` success, `1` error or aborted (answering `n` at the prompt, or closing the input, saves nothing and exits with `1`), `2` invalid usage such as an unknown module id. `wp devtools lint` uses the same convention, so CI scripts can tell the cases apart.
+
+### Available now: `wp devtools lint`
+
+Registered only while the Lint module is enabled (`wp devtools module enable lint`).
+
+| Option | What it does |
+| --- | --- |
+| `--theme=<theme>` | Lints another installed theme, by directory name. Defaults to the active theme. |
+| `--only=<rules>` | Runs only the listed rules, comma-separated. A rule listed here runs even if the configuration file turns it off. |
+| `--format=<format>` | `table` (default), `json`, `csv` or `summary` (only the totals line). |
+
+```console
+$ wp devtools lint --theme=lint-fixture --only=unknown-presets,hardcoded-values,unused-presets
++---------+------------------+-----------------------------------+------+-------------------------------------------------------------------------------------------------------------+
+| level   | rule             | file                              | line | message                                                                                                     |
++---------+------------------+-----------------------------------+------+-------------------------------------------------------------------------------------------------------------+
+| error   | unknown-presets  | lint-fixture/patterns/hero.php    | 12   | Unknown color preset "nope": no theme.json defines it.                                                      |
+| error   | unknown-presets  | lint-fixture/style.css            | 15   | Unknown color preset "ghost": no theme.json defines it.                                                     |
+| error   | unknown-presets  | lint-fixture/templates/index.html | 3    | Unknown color preset "missing-slug": no theme.json defines it.                                              |
+| warning | hardcoded-values | lint-fixture/templates/index.html | 5    | core/paragraph style.color.text uses "#FFF", which matches a preset: use var:preset|color|base.             |
+| warning | hardcoded-values | lint-fixture/templates/index.html | 9    | core/heading style.typography.fontSize uses "2rem", which matches a preset: use var:preset|font-size|large. |
+| warning | hardcoded-values | lint-fixture/templates/index.html | 13   | core/group style.spacing.padding.top uses "1rem", which matches a preset: use var:preset|spacing|40.        |
+| error   | unknown-presets  | lint-fixture/templates/index.html | 13   | Unknown spacing preset "99": no theme.json defines it. (2 occurrences)                                      |
+| warning | unused-presets   | lint-fixture/theme.json           | 12   | The color preset "unused-color" is not used by any template, part, pattern, style or script.                |
+| warning | unused-presets   | lint-fixture/theme.json           | 18   | The font-size preset "large" is not used by any template, part, pattern, style or script.                   |
+| warning | unused-presets   | lint-fixture/theme.json           | 23   | The spacing preset "40" is not used by any template, part, pattern, style or script.                        |
++---------+------------------+-----------------------------------+------+-------------------------------------------------------------------------------------------------------------+
+Error: lint-fixture: 4 error(s), 6 warning(s), 7 file(s) checked.
+
+$ wp devtools lint --theme=lint-fixture --format=summary
+lint-fixture: 5 error(s), 9 warning(s), 7 file(s) checked.
+```
+
+This is the real output on the test fixture theme shipped in `tests/fixtures/lint-fixture`. In a narrow terminal WP-CLI wraps the columns; when the output is piped, the table becomes tab-separated.
+
+Each unknown slug is reported once per file, at its first line, with the number of occurrences. File paths start with the theme's directory name and never include the local path of the site.
+
+The JSON format is meant for scripts:
+
+```json
+{
+    "theme": "my-theme",
+    "files_checked": 24,
+    "errors": 1,
+    "warnings": 2,
+    "skipped": [],
+    "findings": [
+        { "level": "error", "rule": "unknown-presets", "file": "my-theme/templates/index.html", "line": 3, "message": "Unknown color preset \"brand\": no theme.json defines it." }
+    ]
+}
+```
+
+Exit codes: `0` no errors (warnings are allowed), `1` errors found, `2` invalid usage or configuration (unknown option value, unknown rule, missing theme, theme without `theme.json`, invalid `morbeus-devtools.json`). In CI, `wp devtools lint --format=summary` fails the job only on errors; set a rule to `"error"` in the configuration file to make its findings blocking.
 
 ### Planned: module commands
 
-These commands are registered by their modules and will exist only when the module is enabled.
+These commands will be registered by their modules and will exist only when the module is enabled.
 
 ```bash
-# Lint the active theme with default rules (0.2)
-wp devtools lint
-
-# Lint a specific theme
-wp devtools lint --theme=my-block-theme
-
-# Only run some checks
-wp devtools lint --only=unknown-presets,unused-presets
-
-# Machine-readable output for CI
-wp devtools lint --format=json
-
 # Report images without alt text, read-only (0.3)
 wp devtools alt-text report --post_type=post,page
 ```
-
-Planned exit codes for `lint`: `0` no errors, `1` errors found, `2` invalid usage or configuration.
 
 ---
 
 ## Configuration
 
-*Planned for 0.2.* Checks can be tuned per theme with an optional configuration file placed in the theme root, for example `morbeus-devtools.json`:
+Checks can be tuned per theme with an optional `morbeus-devtools.json` file in the root of the linted theme. Without the file, the defaults below apply.
 
 ```json
 {
@@ -368,13 +419,19 @@ Planned exit codes for `lint`: `0` no errors, `1` errors found, `2` invalid usag
     "rules": {
       "hardcoded-values": "error",
       "unknown-presets": "error",
-      "unused-presets": "warning"
+      "unused-presets": "off"
     }
   }
 }
 ```
 
-The file name, location and keys are a draft and may change. When the file is missing, sensible defaults are used.
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `lint.paths` | `["templates", "parts", "patterns"]` | Folders, relative to the theme root, whose `.html` and `.php` files hold block markup. Absolute paths and `..` are refused. |
+| `lint.ignore` | `[]` | Files to skip, relative to the theme root. Shell wildcards (`*` also crosses folders); a folder name skips everything inside it. |
+| `lint.rules` | every rule at its default level | `"error"`, `"warning"` or `"off"` for each rule id. A level set here applies to all the findings of that rule. |
+
+The file is validated strictly: invalid JSON, unknown keys (a typo such as `"path"`), unknown rules or levels stop the command with exit code `2` instead of being ignored. The file is read only from the linted theme, never from its parent.
 
 ---
 
@@ -476,10 +533,13 @@ morbeus-devtools/
 │   ├── class-module-registry.php     # Module registry and context-aware loader
 │   ├── class-settings.php            # Tools > Morbeus DevTools screen
 │   ├── class-cli-module-command.php  # wp devtools module list|enable|disable
-│   ├── lint/                         # WP-CLI: wp devtools lint
+│   ├── lint/                         # WP-CLI: wp devtools lint (config, catalog, scanner, linter, command)
 │   ├── alt-text/                     # Editor guard
 │   └── site-status/                  # Dashboard widget
 ├── languages/                        # Translation files (.pot)
+├── tests/
+│   ├── lint/test-lint.php            # Lint tests, run with wp eval-file
+│   └── fixtures/lint-fixture/        # Small theme with deliberate mistakes
 ├── docs/                             # Project and design notes
 │   └── images/                       # Diagrams and screenshots used in this README
 ├── phpcs.xml.dist                    # WordPress Coding Standards ruleset
@@ -500,6 +560,15 @@ composer global require --dev wp-coding-standards/wpcs:^3 dealerdirect/phpcodesn
 phpcs
 ```
 
+The Lint tests run inside WordPress with WP-CLI, on a development site where the plugin is active. They lint the fixture theme in `tests/fixtures/lint-fixture` in place and change nothing:
+
+```bash
+wp eval-file wp-content/plugins/morbeus-devtools/tests/lint/test-lint.php
+# Success: All 37 assertions passed.
+```
+
+To try the command itself on the fixture, copy `tests/fixtures/lint-fixture` into `wp-content/themes/` of a development site and run `wp devtools lint --theme=lint-fixture`: it reports 5 errors and 9 warnings and exits with code `1`. The `tests/` folder is left out of release archives (`.gitattributes`).
+
 Deactivating the plugin keeps its data. Deleting it from the Plugins screen runs `uninstall.php`, which removes the `morbeus_devtools_modules` option (on a multisite network, from every site); the plugin stores nothing else.
 
 ---
@@ -511,7 +580,7 @@ Deactivating the plugin keeps its data. Deleting it from the Plugins screen runs
 | Milestone | Scope |
 | --- | --- |
 | **0.1** (done) | Plugin scaffold, module loader, base module class, settings to enable/disable modules, `wp devtools module`. |
-| **0.2** | Lint module: unknown presets, hard-coded values, unused presets, JSON output, exit codes. |
+| **0.2** (done) | Lint module: schema, unknown presets, hard-coded values, unused presets, style variations; table, JSON, CSV and summary output; exit codes; `morbeus-devtools.json`. |
 | **0.3** | Alt-text guard: editor notice, pre-publish check, decorative flag, CLI report. |
 | **0.4** | Site status dashboard widget. |
 | **1.0** | Stabilised configuration format, translations, `readme.txt`, first public release. |

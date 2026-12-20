@@ -1,0 +1,16 @@
+/*
+Theme Name: Lint Fixture
+Description: Test fixture for wp devtools lint. Contains deliberate mistakes.
+Version: 1.0.0
+Requires at least: 6.5
+License: GPL-2.0-or-later
+Text Domain: lint-fixture
+*/
+
+.fixture-accent {
+	color: var(--wp--preset--color--accent);
+}
+
+.fixture-ghost {
+	border-color: var(--wp--preset--color--ghost);
+}

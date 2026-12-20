@@ -4,6 +4,8 @@
 	<file>.</file>
 	<exclude-pattern>/node_modules/*</exclude-pattern>
 	<exclude-pattern>/vendor/*</exclude-pattern>
+	<!-- Fixture themes contain deliberate mistakes for the tests. -->
+	<exclude-pattern>/tests/fixtures/*</exclude-pattern>
 	<arg name="extensions" value="php"/>
 	<arg value="sp"/>
 	<config name="minimum_wp_version" value="6.5"/>

@@ -1,6 +1,6 @@
 <?php
 /**
- * Lint module (stub).
+ * Lint module.
  *
  * @package Morbeus_DevTools
  */
@@ -12,8 +12,8 @@ use Morbeus_DevTools\Module;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Read-only design system linter for the active block theme, exposed as
- * `wp devtools lint`. Checks are implemented in milestone 0.2.
+ * Read-only design system linter for block themes, exposed as
+ * `wp devtools lint`.
  */
 class Lint_Module extends Module {
 
@@ -49,6 +49,17 @@ class Lint_Module extends Module {
 	 * {@inheritDoc}
 	 */
 	public function boot() {
-		// The `wp devtools lint` command is registered here in milestone 0.2.
+		if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
+			return;
+		}
+
+		// Loaded only here, so the linter never ships with a web request.
+		require_once __DIR__ . '/class-lint-config.php';
+		require_once __DIR__ . '/class-preset-catalog.php';
+		require_once __DIR__ . '/class-markup-scanner.php';
+		require_once __DIR__ . '/class-linter.php';
+		require_once __DIR__ . '/class-lint-command.php';
+
+		\WP_CLI::add_command( 'devtools lint', new Lint_Command() );
 	}
 }
