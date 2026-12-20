@@ -135,7 +135,7 @@ class Dashboard_Widget {
 					'score'   => null,
 					'value'   => '',
 					'detail'  => '',
-					'url'     => current_user_can( 'manage_options' ) ? Admin_Page::url( Admin_Page::TAB_MODULES ) : '',
+					'url'     => current_user_can( 'manage_options' ) ? Admin_Page::url( Admin_Page::VIEW_SETTINGS ) : '',
 				);
 				continue;
 			}
@@ -159,7 +159,7 @@ class Dashboard_Widget {
 	 * Checks and cleans a summary returned by a module.
 	 *
 	 * @param mixed $summary Summary.
-	 * @return array{score: int|null, count: int, value: string, detail: string, url: string}|null
+	 * @return array{score: int|null, count: int, critical: int, value: string, detail: string, url: string}|null
 	 */
 	public static function normalize( $summary ) {
 		if ( ! is_array( $summary ) ) {
@@ -171,12 +171,15 @@ class Dashboard_Widget {
 			return isset( $summary[ $key ] ) && is_scalar( $summary[ $key ] ) ? (string) $summary[ $key ] : '';
 		};
 
+		$count = isset( $summary['count'] ) && is_numeric( $summary['count'] ) ? max( 0, (int) $summary['count'] ) : 0;
+
 		return array(
-			'score'  => $score,
-			'count'  => isset( $summary['count'] ) && is_numeric( $summary['count'] ) ? max( 0, (int) $summary['count'] ) : 0,
-			'value'  => $text( 'value' ),
-			'detail' => $text( 'detail' ),
-			'url'    => $text( 'url' ),
+			'score'    => $score,
+			'count'    => $count,
+			'critical' => isset( $summary['critical'] ) && is_numeric( $summary['critical'] ) ? max( 0, min( $count, (int) $summary['critical'] ) ) : 0,
+			'value'    => $text( 'value' ),
+			'detail'   => $text( 'detail' ),
+			'url'      => $text( 'url' ),
 		);
 	}
 
@@ -309,7 +312,7 @@ class Dashboard_Widget {
 		if ( ! $row['enabled'] ) {
 			$state  = 'off';
 			$status = _x( 'Off', 'module state', 'morbeus-devtools' );
-			$detail = '' !== $row['url'] ? __( 'Enable it in the Modules tab', 'morbeus-devtools' ) : __( 'Module disabled', 'morbeus-devtools' );
+			$detail = '' !== $row['url'] ? __( 'Enable it in the DevTools settings', 'morbeus-devtools' ) : __( 'Module disabled', 'morbeus-devtools' );
 		} else {
 			$state  = UI::rate( $row['score'] );
 			$status = $this->status_label( $state );

@@ -822,17 +822,21 @@ class Pre_Launch_Checks {
 	 * @return array{memory_limit: string, max_execution_time: int, upload_max_size: string}
 	 */
 	private function thresholds() {
+		$defaults = array( 'memory_limit' => (string) \Morbeus_DevTools\Options::get( 'memory_limit' ) ) + self::THRESHOLDS;
+
 		/**
 		 * Filters the thresholds of the PHP checks.
+		 *
+		 * The default memory_limit is the one set in the DevTools settings.
 		 *
 		 * @param array $thresholds memory_limit (e.g. "256M"), max_execution_time
 		 *                          (seconds) and upload_max_size (e.g. "16M").
 		 */
-		$thresholds = apply_filters( 'morbeus_devtools_pre_launch_thresholds', self::THRESHOLDS );
-		$thresholds = wp_parse_args( is_array( $thresholds ) ? $thresholds : array(), self::THRESHOLDS );
+		$thresholds = apply_filters( 'morbeus_devtools_pre_launch_thresholds', $defaults );
+		$thresholds = wp_parse_args( is_array( $thresholds ) ? $thresholds : array(), $defaults );
 
 		return array(
-			'memory_limit'       => is_scalar( $thresholds['memory_limit'] ) ? (string) $thresholds['memory_limit'] : self::THRESHOLDS['memory_limit'],
+			'memory_limit'       => is_scalar( $thresholds['memory_limit'] ) ? (string) $thresholds['memory_limit'] : $defaults['memory_limit'],
 			'max_execution_time' => (int) $thresholds['max_execution_time'],
 			'upload_max_size'    => is_scalar( $thresholds['upload_max_size'] ) ? (string) $thresholds['upload_max_size'] : self::THRESHOLDS['upload_max_size'],
 		);

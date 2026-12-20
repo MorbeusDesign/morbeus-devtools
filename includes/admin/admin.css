@@ -32,11 +32,43 @@
 	color: var(--mddt-muted);
 }
 
-/* Tabs and their badges. */
+/* Tabs and their badges. The Settings link sits at the right end of the bar. */
+.morbeus-devtools-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+}
+
 .morbeus-devtools-tabs .nav-tab {
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
+	float: none;
+	white-space: nowrap;
+}
+
+.morbeus-devtools-admin .morbeus-devtools-tabs .morbeus-devtools-tabs__settings {
+	margin-left: auto;
+	margin-right: 0;
+}
+
+.morbeus-devtools-tabs__settings:not(.nav-tab-active) {
+	color: var(--mddt-muted);
+	background: transparent;
+	border-color: transparent;
+	border-bottom: 0;
+}
+
+.morbeus-devtools-tabs__settings:not(.nav-tab-active):hover,
+.morbeus-devtools-tabs__settings:not(.nav-tab-active):focus {
+	color: var(--mddt-text);
+	background: transparent;
+}
+
+.morbeus-devtools-tabs__settings .dashicons {
+	width: 18px;
+	height: 18px;
+	font-size: 18px;
 }
 
 .morbeus-devtools-badge {
@@ -431,13 +463,175 @@
 	}
 }
 
-/* Modules tab: one card per module, the checkbox and name on the first line. */
-.morbeus-devtools-modules__intro {
-	margin: 0 0 16px;
+/* Settings view: one card per area, fields below their label. */
+.morbeus-devtools-settings__form {
+	display: grid;
+	gap: 16px;
+}
+
+.morbeus-devtools-settings__form .submit {
+	margin: 0;
+	padding: 0;
+}
+
+.morbeus-devtools-settings__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+	gap: 16px;
+}
+
+.morbeus-devtools-settings__section {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.morbeus-devtools-admin .morbeus-devtools-settings__section .morbeus-devtools-card__title {
+	margin: 0;
+}
+
+.morbeus-devtools-settings__help {
+	max-width: 75ch;
+	margin: 0;
 	color: var(--mddt-muted);
 }
 
-.morbeus-devtools-modules fieldset {
+/* Slugs, keys and file names never break in the middle. */
+.morbeus-devtools-settings code {
+	white-space: nowrap;
+}
+
+.morbeus-devtools-settings__section .morbeus-devtools-notice {
+	margin: 0;
+}
+
+.morbeus-devtools-field {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 6px;
+}
+
+.morbeus-devtools-field__label {
+	font-weight: 600;
+	color: var(--mddt-text);
+}
+
+.morbeus-devtools-field textarea {
+	max-width: 100%;
+	min-height: 96px;
+}
+
+.morbeus-devtools-field input.small-text {
+	width: 7em;
+}
+
+.morbeus-devtools-settings__pair {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+	gap: 16px 24px;
+}
+
+.morbeus-devtools-choices {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.morbeus-devtools-choice {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 10px;
+	align-items: start;
+	padding: 12px 14px;
+	border: 1px solid var(--mddt-line);
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.morbeus-devtools-choice:has(input:checked) {
+	border-color: var(--mddt-accent);
+	box-shadow: 0 0 0 1px var(--mddt-accent);
+}
+
+.morbeus-devtools-choice input[type="radio"] {
+	margin: 2px 0 0;
+}
+
+.morbeus-devtools-choice__title {
+	display: block;
+	font-weight: 600;
+	color: var(--mddt-text);
+}
+
+.morbeus-devtools-choice__help {
+	display: block;
+	color: var(--mddt-muted);
+}
+
+/* Saved results: name, age and a Clear button on one row. */
+.morbeus-devtools-settings__results {
+	margin-top: 24px;
+}
+
+.morbeus-devtools-settings__results .morbeus-devtools-card__bar {
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 4px;
+}
+
+.morbeus-devtools-results {
+	margin: 0;
+}
+
+.morbeus-devtools-results__row {
+	display: grid;
+	grid-template-columns: minmax(160px, 240px) minmax(0, 1fr) auto;
+	gap: 8px 20px;
+	align-items: center;
+	margin: 0;
+	padding: 12px 20px;
+	border-top: 1px solid var(--mddt-line-soft);
+}
+
+.morbeus-devtools-results__row:first-child {
+	border-top: 0;
+}
+
+.morbeus-devtools-results__name {
+	font-weight: 600;
+	color: var(--mddt-text);
+	white-space: nowrap;
+}
+
+.morbeus-devtools-results__meta {
+	color: var(--mddt-muted);
+}
+
+.morbeus-devtools-results__action {
+	margin: 0;
+}
+
+@container (max-width: 600px) {
+	.morbeus-devtools-results__row {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.morbeus-devtools-results__meta {
+		grid-column: 1;
+		grid-row: 2;
+	}
+
+	.morbeus-devtools-results__action {
+		grid-column: 2;
+		grid-row: 1 / span 2;
+	}
+}
+
+/* Modules: one card per module, the checkbox and name on the first line. */
+.morbeus-devtools-modules {
 	margin: 0;
 	padding: 0;
 	border: 0;

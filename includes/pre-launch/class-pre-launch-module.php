@@ -90,6 +90,7 @@ class Pre_Launch_Module extends Module {
 			add_filter( 'morbeus_devtools_admin_tabs', array( $this, 'add_tab' ) );
 			add_action( 'morbeus_devtools_admin_enqueue_' . self::TAB, array( $this, 'enqueue' ) );
 			add_filter( 'site_status_tests', array( $this, 'add_health_tests' ) );
+			add_filter( 'morbeus_devtools_saved_results', array( __CLASS__, 'add_saved_result' ) );
 		}
 
 		if ( did_action( 'rest_api_init' ) ) {
@@ -156,6 +157,26 @@ class Pre_Launch_Module extends Module {
 		set_transient( self::TRANSIENT, $result, self::MAX_AGE );
 
 		return rest_ensure_response( self::present( $result ) );
+	}
+
+	/**
+	 * Lists the cached result in the DevTools settings, so it can be cleared.
+	 *
+	 * @param array $results Saved results.
+	 * @return array
+	 */
+	public static function add_saved_result( $results ) {
+		$cached = self::get_cached();
+
+		$results['pre-launch'] = array(
+			'label'  => __( 'Pre-launch check', 'morbeus-devtools' ),
+			'time'   => null === $cached ? null : (int) $cached['timestamp'],
+			'detail' => '',
+			'clear'  => function () {
+				delete_transient( self::TRANSIENT );
+			},
+		);
+		return $results;
 	}
 
 	/**
@@ -257,11 +278,12 @@ class Pre_Launch_Module extends Module {
 		}
 
 		return array(
-			'score'  => self::score( $counts ),
-			'count'  => $counts['warning'] + $counts['critical'],
-			'value'  => $value,
-			'detail' => $cached['age'],
-			'url'    => $url,
+			'score'    => self::score( $counts ),
+			'count'    => $counts['warning'] + $counts['critical'],
+			'critical' => $counts['critical'],
+			'value'    => $value,
+			'detail'   => $cached['age'],
+			'url'      => $url,
 		);
 	}
 

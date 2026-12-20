@@ -119,13 +119,15 @@ abstract class Module {
 	 * cheap: read cached results, never run a scan or an HTTP request.
 	 *
 	 * Return null for no row, or an array with:
-	 * - score:  int from 0 to 100, or null when there is no result yet;
-	 * - count:  number of findings to look at (shown as a tab badge);
-	 * - value:  short translated headline, such as "8/10 OK";
-	 * - detail: short translated detail, such as "2 hours ago", or "";
-	 * - url:    admin URL of the module's tab.
+	 * - score:    int from 0 to 100, or null when there is no result yet;
+	 * - count:    number of findings to look at (shown as a tab badge);
+	 * - critical: how many of them are errors or critical (optional, default
+	 *             0): the badge is red when there is any, amber otherwise;
+	 * - value:    short translated headline, such as "8/10 OK";
+	 * - detail:   short translated detail, such as "2 hours ago", or "";
+	 * - url:      admin URL of the module's tab.
 	 *
-	 * @return array{score: int|null, count: int, value: string, detail: string, url: string}|null
+	 * @return array{score: int|null, count: int, critical?: int, value: string, detail: string, url: string}|null
 	 */
 	public function get_dashboard_summary() {
 		return null;

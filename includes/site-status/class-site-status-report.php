@@ -30,7 +30,8 @@ class Site_Status_Report {
 	const LEVEL_INFO    = 'info';
 
 	/**
-	 * Points a hint takes off the score of 100, by level.
+	 * Default points a hint takes off the score of 100, by level. The
+	 * DevTools settings can change them: see score().
 	 */
 	const PENALTY = array(
 		self::LEVEL_WARNING => 25,
@@ -295,18 +296,22 @@ class Site_Status_Report {
 	/**
 	 * Turns hints into a score from 0 to 100.
 	 *
-	 * Each warning takes 25 points and each note 5, so one warning is enough
-	 * to leave the "good" range while a few notes are not. The score is a
-	 * reading aid, not a measurement: the hints stay the
-	 * source of truth.
+	 * By default each warning takes 25 points and each note 5, so one
+	 * warning is enough to leave the "good" range while a few notes are not.
+	 * Both numbers can be changed in the DevTools settings. The score is a
+	 * reading aid, not a measurement: the hints stay the source of truth.
 	 *
 	 * @param array<int, array{level: string}> $hints Hints from build_hints().
 	 * @return int
 	 */
 	public static function score( array $hints ) {
-		$score = 100;
+		$penalty = array(
+			self::LEVEL_WARNING => (int) \Morbeus_DevTools\Options::get( 'weight_major' ),
+			self::LEVEL_INFO    => (int) \Morbeus_DevTools\Options::get( 'weight_minor' ),
+		);
+		$score   = 100;
 		foreach ( $hints as $hint ) {
-			$score -= isset( self::PENALTY[ $hint['level'] ] ) ? self::PENALTY[ $hint['level'] ] : 0;
+			$score -= isset( $penalty[ $hint['level'] ] ) ? $penalty[ $hint['level'] ] : 0;
 		}
 		return max( 0, $score );
 	}
