@@ -10,7 +10,7 @@ Morbeus DevTools is a single WordPress plugin made of small, independently activ
 
 The plugin is **generic**: it is not tied to any specific theme. Every check reads its configuration from the active theme's `theme.json` or from an optional configuration file, never from hard-coded paths, slugs or tokens.
 
-> **Status:** early development. The module framework, the settings screen, the `wp devtools module` commands and the **Lint** module (`wp devtools lint`) work. Alt-text guard and Site status are registered but still **stubs**: their features arrive in 0.3 and 0.4. Sections marked *planned* describe behaviour that is not implemented yet. See the [roadmap](#roadmap).
+> **Status:** early development. The module framework, the settings screen, the `wp devtools module` commands, the **Lint** module (`wp devtools lint`) and the **Alt-text guard** (editor checks and `wp devtools alt-text report`) work. Site status is registered but still a **stub**: its features arrive in 0.4. Sections marked *planned* describe behaviour that is not implemented yet. See the [roadmap](#roadmap).
 
 ---
 
@@ -62,7 +62,7 @@ Each module can be enabled or disabled independently, and every module is **off 
 | Module | Id | Runs in | Milestone | State |
 | --- | --- | --- | --- | --- |
 | Lint | `lint` | `cli` | 0.2 | Implemented |
-| Alt-text guard | `alt-text` | `admin`, `cli` | 0.3 | Registered stub |
+| Alt-text guard | `alt-text` | `admin`, `cli` | 0.3 | Implemented |
 | Site status widget | `site-status` | `admin` | 0.4 | Registered stub |
 
 "Registered stub" means the module appears in the settings screen and in `wp devtools module list`, can be enabled and disabled, and its `boot()` method does nothing yet.
@@ -99,18 +99,37 @@ Limits worth knowing:
 
 ### 2. Alt-text guard
 
-**Status:** stub in 0.1, implemented in 0.3.
+**Status:** implemented (0.3).
 
-An editor-side guard that helps authors avoid publishing images without alternative text.
+Helps authors avoid publishing images without alternative text. It **warns, it never blocks**: saving and publishing always work, and the final decision stays with the author.
 
-Planned behaviour:
+<p align="center"><img src="docs/images/alt-text-editor.png" alt="The block editor with a yellow notice at the top: 3 images have no alternative text, with a Show the first one button. A Cover block is selected and the sidebar shows the Alternative text check panel with a warning and a Decorative image toggle." width="760"></p>
 
-- flags Image, Cover and Media & Text blocks that have no `alt` attribute and are not marked as decorative;
-- shows a non-blocking notice in the block editor and a pre-publish checklist item;
-- lets authors explicitly mark an image as decorative (empty `alt`), which is a valid choice under WCAG;
-- optional WP-CLI report listing posts that contain images without alt text.
+In the block editor (post editor only, for any post type that uses it):
 
-The guard **warns, it does not block**: the final decision always stays with the author.
+- **Editor notice.** A dismissible warning at the top of the editor counts the images without alt text, with a button that selects the first one. A dismissed notice stays hidden until the count changes.
+- **Pre-publish check.** A panel in the pre-publish checklist lists every image without alt text (block, position and file name); clicking an entry selects the block. On posts that are already published, the editor notice does the same job on update.
+- **Sidebar panel.** When a block with an image is selected, an *Alternative text check* panel shows a warning if the alt is missing. On WordPress 7.0 and later it sits in the block's *Content* tab, next to the media controls.
+- **Decorative images.** An empty alt is valid under WCAG for images that carry no information (ornaments, dividers, background textures). Marking an image as decorative tells the guard that the empty alt is deliberate:
+  - **Image** block on WordPress 7.1 and later: core's own *Mark as decorative* option is used (core attribute `isDecorative`, saved with `role="none"`). The guard adds no second toggle.
+  - **Cover** and **Media & Text** blocks, and the Image block before 7.1: the guard adds a *Decorative image* toggle, stored in the block comment as `"morbeusDevtoolsDecorative":true`. The toggle is disabled while the image has alt text, so turning it on never deletes a description; typing an alt text later removes the flag.
+  - An Image block flagged by the guard on an older WordPress keeps its flag after an update to 7.1 and offers a *Use the WordPress option* button that moves it to core's attribute.
+
+<p align="center"><img src="docs/images/alt-text-prepublish.png" alt="The pre-publish panel titled 3 images have no alternative text, with a short explanation and links to Cover 1 (hero-background.jpg), Image 2 (mountain-lake.jpg) and Media and Text 3 (team-photo.jpg)." width="320"></p>
+
+What counts as an image without alt text:
+
+| Block | Checked when | Not checked |
+| --- | --- | --- |
+| Image (`core/image`), also inside a Gallery | The block has an image URL | Placeholders without an image |
+| Cover (`core/cover`) | The background is an image printed as an `<img>` element | Video backgrounds, the featured image, fixed (parallax) and repeated backgrounds, which are CSS backgrounds without an alt |
+| Media & Text (`core/media-text`) | The media is an image | Videos and the featured image |
+
+An alt that contains only spaces counts as missing. Blocks nested in groups, columns and other containers are checked; synced patterns are stored in their own post and are checked only by the CLI report with `--post_type=wp_block`. Classic content (Classic block, Custom HTML) is not checked, because an empty `alt=""` there cannot be told apart from a forgotten one.
+
+The editor part is one plain script (`includes/alt-text/editor.js`) that uses the `wp.*` globals: no build step. It loads only in the post editor, for users who can edit that post type, and registers no AJAX, REST or form handler. The same rules are implemented in PHP (`Alt_Text_Scanner`) for the CLI report, and both are tested on the same fixture.
+
+Data left behind: the decorative flag is a block attribute saved in the post content. Disabling or deleting the plugin leaves it in place, where it does nothing; the plugin never edits posts on its own.
 
 ### 3. Site status widget
 
@@ -396,14 +415,37 @@ The JSON format is meant for scripts:
 
 Exit codes: `0` no errors (warnings are allowed), `1` errors found, `2` invalid usage or configuration (unknown option value, unknown rule, missing theme, theme without `theme.json`, invalid `morbeus-devtools.json`). In CI, `wp devtools lint --format=summary` fails the job only on errors; set a rule to `"error"` in the configuration file to make its findings blocking.
 
-### Planned: module commands
+### Available now: `wp devtools alt-text report`
 
-These commands will be registered by their modules and will exist only when the module is enabled.
+Registered only while the Alt-text guard module is enabled (`wp devtools module enable alt-text`). Read-only: it reads post content and never changes it.
 
-```bash
-# Report images without alt text, read-only (0.3)
-wp devtools alt-text report --post_type=post,page
+| Option | What it does |
+| --- | --- |
+| `--post_type=<types>` | Post types to check, comma-separated. Defaults to every public post type that uses the editor, except attachments. Add `wp_block` to check synced patterns. |
+| `--post_status=<statuses>` | Post statuses to check, comma-separated. Defaults to `publish,future,draft,pending,private`. |
+| `--format=<format>` | `table` (default), `json`, `csv` or `summary` (only the totals line). |
+
+```console
+$ wp devtools alt-text report --post_type=post,page
++---------+-----------+-------------+--------------------------+-----------------+-------------------+
+| post_id | post_type | post_status | title                    | block           | image             |
++---------+-----------+-------------+--------------------------+-----------------+-------------------+
+| 231     | post      | draft       | Spring trip to the lakes | core/cover      | #224              |
+| 231     | post      | draft       | Spring trip to the lakes | core/image      | #225              |
+| 231     | post      | draft       | Spring trip to the lakes | core/media-text | #227              |
+| 232     | page      | publish     | About us                 | core/image      | team-portrait.jpg |
++---------+-----------+-------------+--------------------------+-----------------+-------------------+
+Error: 4 image(s) without alt text in 2 post(s), 6 post(s) checked.
+
+$ wp devtools alt-text report --format=summary
+4 image(s) without alt text in 2 post(s), 6 post(s) checked.
 ```
+
+This is real output from a test site; the decorative image of the first post is not listed. When the output is piped, the table becomes tab-separated.
+
+The `image` column shows the attachment id (`#224`) when the block has one, otherwise the file name from the URL. Posts are read in batches of 100, so the command also works on large sites. In CSV output, cells that start with `=`, `+`, `-` or `@` get a leading apostrophe, so that a post title cannot run as a spreadsheet formula.
+
+Exit codes: `0` no image without alt text, `1` images without alt text found, `2` invalid usage (unknown post type, status or format). In CI, `wp devtools alt-text report --format=summary` fails the job when an image needs a description.
 
 ---
 
@@ -534,12 +576,15 @@ morbeus-devtools/
 │   ├── class-settings.php            # Tools > Morbeus DevTools screen
 │   ├── class-cli-module-command.php  # wp devtools module list|enable|disable
 │   ├── lint/                         # WP-CLI: wp devtools lint (config, catalog, scanner, linter, command)
-│   ├── alt-text/                     # Editor guard
+│   ├── alt-text/                     # Editor guard (editor.js) and wp devtools alt-text report
 │   └── site-status/                  # Dashboard widget
 ├── languages/                        # Translation files (.pot)
 ├── tests/
 │   ├── lint/test-lint.php            # Lint tests, run with wp eval-file
-│   └── fixtures/lint-fixture/        # Small theme with deliberate mistakes
+│   ├── alt-text/test-alt-text.php    # Alt-text scanner tests, run with wp eval-file
+│   └── fixtures/
+│       ├── lint-fixture/             # Small theme with deliberate mistakes
+│       └── alt-text/content.html     # Post content with every alt-text case
 ├── docs/                             # Project and design notes
 │   └── images/                       # Diagrams and screenshots used in this README
 ├── phpcs.xml.dist                    # WordPress Coding Standards ruleset
@@ -567,7 +612,16 @@ wp eval-file wp-content/plugins/morbeus-devtools/tests/lint/test-lint.php
 # Success: All 37 assertions passed.
 ```
 
-To try the command itself on the fixture, copy `tests/fixtures/lint-fixture` into `wp-content/themes/` of a development site and run `wp devtools lint --theme=lint-fixture`: it reports 5 errors and 9 warnings and exits with code `1`. The `tests/` folder is left out of release archives (`.gitattributes`).
+The Alt-text guard tests scan `tests/fixtures/alt-text/content.html`, post content written by the block editor itself, and are read-only too:
+
+```bash
+wp eval-file wp-content/plugins/morbeus-devtools/tests/alt-text/test-alt-text.php
+# Success: All 29 assertions passed.
+```
+
+To see the editor side, create a post from the fixture (`wp post create wp-content/plugins/morbeus-devtools/tests/fixtures/alt-text/content.html --post_title="Alt-text fixture"`) and open it in the editor: the notice reports 7 images, the same 7 that `wp devtools alt-text report` lists. The fixture was written by the WordPress 7.2 editor; on much older versions some of its blocks may show as needing recovery. The editor script follows the WordPress JavaScript coding standards (`@wordpress/eslint-plugin`); linting it is optional and needs no build.
+
+To try the lint command itself on the fixture, copy `tests/fixtures/lint-fixture` into `wp-content/themes/` of a development site and run `wp devtools lint --theme=lint-fixture`: it reports 5 errors and 9 warnings and exits with code `1`. The `tests/` folder is left out of release archives (`.gitattributes`).
 
 Deactivating the plugin keeps its data. Deleting it from the Plugins screen runs `uninstall.php`, which removes the `morbeus_devtools_modules` option (on a multisite network, from every site); the plugin stores nothing else.
 
@@ -575,13 +629,13 @@ Deactivating the plugin keeps its data. Deleting it from the Plugins screen runs
 
 ## Roadmap
 
-<p align="center"><img src="docs/images/roadmap.svg" alt="Roadmap: 0.1 scaffold done; 0.2 lint; 0.3 alt-text guard; 0.4 site status; 1.0 release." width="760"></p>
+<p align="center"><img src="docs/images/roadmap.svg" alt="Roadmap: 0.1 scaffold, 0.2 lint and 0.3 alt-text guard are done; 0.4 site status is next; then 1.0 release." width="760"></p>
 
 | Milestone | Scope |
 | --- | --- |
 | **0.1** (done) | Plugin scaffold, module loader, base module class, settings to enable/disable modules, `wp devtools module`. |
 | **0.2** (done) | Lint module: schema, unknown presets, hard-coded values, unused presets, style variations; table, JSON, CSV and summary output; exit codes; `morbeus-devtools.json`. |
-| **0.3** | Alt-text guard: editor notice, pre-publish check, decorative flag, CLI report. |
+| **0.3** (done) | Alt-text guard: editor notice, pre-publish check, sidebar panel, decorative flag (core's `isDecorative` on WordPress 7.1+), `wp devtools alt-text report`. |
 | **0.4** | Site status dashboard widget. |
 | **1.0** | Stabilised configuration format, translations, `readme.txt`, first public release. |
 
