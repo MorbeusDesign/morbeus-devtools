@@ -30,7 +30,11 @@ class Alt_Text_Command {
 	const BATCH_SIZE = 100;
 
 	/**
-	 * Lists Image, Cover and Media & Text blocks without alternative text. Read-only: it never changes the database.
+	 * Lists Image, Cover and Media & Text blocks, and featured images, without alternative text. Read-only: it never changes the database.
+	 *
+	 * A featured image is reported when its attachment has no alt text: the
+	 * featured image block prints the attachment's alt text. It shows as
+	 * "featured-image" in the block column.
 	 *
 	 * Images marked as decorative in the editor are not reported. Gallery
 	 * images are checked one by one. Synced patterns are checked only when
@@ -97,14 +101,19 @@ class Alt_Text_Command {
 					'no_found_rows'          => true,
 					'ignore_sticky_posts'    => true,
 					'suppress_filters'       => true,
-					'update_post_meta_cache' => false,
+					// The featured image id is post meta: prime it in one query per batch.
+					'update_post_meta_cache' => true,
 					'update_post_term_cache' => false,
 				)
 			);
 
 			foreach ( $query->posts as $post ) {
 				++$checked;
-				$found = $scanner->find_missing( $post->post_content );
+				$found    = $scanner->find_missing( $post->post_content );
+				$featured = $scanner->check_featured_image( $post->ID );
+				if ( $featured ) {
+					array_unshift( $found, $featured );
+				}
 				if ( ! $found ) {
 					continue;
 				}
@@ -114,7 +123,7 @@ class Alt_Text_Command {
 						'post_id'     => (int) $post->ID,
 						'post_type'   => $post->post_type,
 						'post_status' => $post->post_status,
-						'title'       => $this->clean( $this->short( wp_strip_all_tags( $post->post_title ) ) ),
+						'title'       => $this->clean( trim( (string) preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $post->post_title ) ) ) ),
 						'block'       => $entry['block'],
 						'image'       => $this->clean( $entry['image'] ),
 					);
@@ -236,7 +245,7 @@ class Alt_Text_Command {
 						'images'        => count( $rows ),
 						'findings'      => $rows,
 					),
-					JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES
+					JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
 				)
 			);
 		} elseif ( 'csv' === $format ) {
@@ -244,7 +253,18 @@ class Alt_Text_Command {
 		} elseif ( 'summary' === $format ) {
 			\WP_CLI::line( $summary );
 		} elseif ( $rows ) {
-			\WP_CLI\Utils\format_items( 'table', $rows, $fields );
+			// Titles are shortened only in the table; JSON and CSV keep them whole.
+			\WP_CLI\Utils\format_items(
+				'table',
+				array_map(
+					function ( $row ) {
+						$row['title'] = Alt_Text_Scanner::shorten( $row['title'], 40 );
+						return $row;
+					},
+					$rows
+				),
+				$fields
+			);
 			\WP_CLI::error( $summary, false );
 		} else {
 			\WP_CLI::success( $summary );
@@ -272,20 +292,6 @@ class Alt_Text_Command {
 			}
 		}
 		return $row;
-	}
-
-	/**
-	 * Shortens a title for the table.
-	 *
-	 * @param string $text Text.
-	 * @return string
-	 */
-	private function short( $text ) {
-		$text = trim( (string) preg_replace( '/\s+/u', ' ', (string) $text ) );
-		if ( function_exists( 'mb_strlen' ) && mb_strlen( $text ) > 60 ) {
-			return mb_substr( $text, 0, 57 ) . '...';
-		}
-		return $text;
 	}
 
 	/**
