@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" role="img" aria-label="Architecture: the registry is the only thing that knows about modules"><title>Architecture: the registry is the only thing that knows about modules</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c959f"/></marker></defs><rect x="0.5" y="0.5" width="759" height="429" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="38" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#1f2328" text-anchor="start">The registry is the only piece that knows about modules</text>
+<text x="24" y="58" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">Classes in includes/ and how they depend on each other</text>
+<rect x="280.0" y="84.0" width="200" height="56" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+<text x="380" y="108" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">Plugin</text>
+<text x="380" y="126" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="middle">singleton, wires everything</text>
+<rect x="264.0" y="194.0" width="232" height="56" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+<text x="380" y="218" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">Module_Registry</text>
+<text x="380" y="236" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="middle">register · enable · boot</text>
+<rect x="30.0" y="194.0" width="200" height="56" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+<text x="130" y="218" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">Settings</text>
+<text x="130" y="236" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="middle">Tools &gt; Morbeus DevTools</text>
+<rect x="530.0" y="194.0" width="200" height="56" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+<text x="630" y="218" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">CLI_Module_Command</text>
+<text x="630" y="236" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="middle">wp devtools module</text>
+<path d="M380 140V194" fill="none" stroke="#8c959f" stroke-width="1.25" marker-end="url(#a)"/>
+<path d="M320 140V160H130V194" fill="none" stroke="#8c959f" stroke-width="1.25" marker-end="url(#a)"/>
+<path d="M440 140V160H630V194" fill="none" stroke="#8c959f" stroke-width="1.25" marker-end="url(#a)"/>
+<path d="M230.0 222H264" fill="none" stroke="#8c959f" stroke-width="1.25" stroke-dasharray="4 4" marker-end="url(#a)"/>
+<path d="M530.0 222H496" fill="none" stroke="#8c959f" stroke-width="1.25" stroke-dasharray="4 4" marker-end="url(#a)"/>
+<text x="388" y="156" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="start">owns</text>
+<text x="247.0" y="214" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="middle">uses</text>
+<text x="513.0" y="214" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="middle">uses</text>
+<rect x="264" y="284" width="232" height="40" rx="8" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.25" stroke-dasharray="4 4"/>
+<text x="380" y="309" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="middle">option: morbeus_devtools_modules</text>
+<path d="M380 250V284" fill="none" stroke="#8c959f" stroke-width="1.25" marker-end="url(#a)"/>
+<rect x="24" y="336" width="712" height="80" rx="10" fill="none" stroke="#d0d7de"/>
+<text x="36" y="352" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#59636e" text-anchor="start">extends Module (abstract)</text>
+<rect x="38.0" y="364.0" width="160" height="48" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+<text x="118" y="384" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">Lint_Module</text>
+<text x="118" y="402" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="middle">lint · cli</text>
+<rect x="210.0" y="364.0" width="160" height="48" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+<text x="290" y="384" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">Alt_Text_Module</text>
+<text x="290" y="402" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="middle">alt-text · admin, cli</text>
+<rect x="390.0" y="364.0" width="160" height="48" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+<text x="470" y="384" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">Site_Status_Module</text>
+<text x="470" y="402" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="middle">site-status · admin</text>
+<rect x="562.0" y="364.0" width="160" height="48" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+<text x="642" y="384" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">Your module</text>
+<text x="642" y="402" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="middle">via filter</text>
+<path d="M480 250V262H690V336" fill="none" stroke="#8c959f" stroke-width="1.25" marker-end="url(#a)"/>
+<text x="698" y="300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="start">boots</text>
+<text x="388" y="276" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="start">reads / writes</text>
+</svg>
