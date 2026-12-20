@@ -26,12 +26,14 @@ define( 'MORBEUS_DEVTOOLS_URL', plugin_dir_url( __FILE__ ) );
 require_once MORBEUS_DEVTOOLS_DIR . 'includes/class-module.php';
 require_once MORBEUS_DEVTOOLS_DIR . 'includes/class-module-registry.php';
 require_once MORBEUS_DEVTOOLS_DIR . 'includes/class-settings.php';
+require_once MORBEUS_DEVTOOLS_DIR . 'includes/class-admin-page.php';
 require_once MORBEUS_DEVTOOLS_DIR . 'includes/class-plugin.php';
 
 // Core modules shipped with the plugin.
 require_once MORBEUS_DEVTOOLS_DIR . 'includes/lint/class-lint-module.php';
 require_once MORBEUS_DEVTOOLS_DIR . 'includes/alt-text/class-alt-text-module.php';
 require_once MORBEUS_DEVTOOLS_DIR . 'includes/site-status/class-site-status-module.php';
+require_once MORBEUS_DEVTOOLS_DIR . 'includes/pre-launch/class-pre-launch-module.php';
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	require_once MORBEUS_DEVTOOLS_DIR . 'includes/class-cli-module-command.php';

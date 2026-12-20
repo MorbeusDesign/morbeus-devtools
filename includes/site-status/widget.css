@@ -1,4 +1,4 @@
-/* Morbeus DevTools: Site status dashboard widget. Plain CSS, no build step. */
+/* Morbeus DevTools: Site status dashboard widget and Overview tab. Plain CSS, no build step. */
 
 .morbeus-devtools-site-status {
 	--mdss-good: #008a20;
@@ -76,7 +76,8 @@
 	gap: 2px;
 }
 
-#dashboard-widgets .morbeus-devtools-site-status__rating {
+#dashboard-widgets .morbeus-devtools-site-status__rating,
+.morbeus-devtools-admin .morbeus-devtools-site-status__rating {
 	font-size: 16px;
 	font-weight: 600;
 	color: var(--mdss-accent);
@@ -151,7 +152,8 @@
 	}
 }
 
-#dashboard-widgets .morbeus-devtools-site-status__group h3 {
+#dashboard-widgets .morbeus-devtools-site-status__group h3,
+.morbeus-devtools-admin .morbeus-devtools-site-status__group h3 {
 	margin: 0 0 2px;
 	font-size: 11px;
 	font-weight: 600;

@@ -55,12 +55,21 @@ class Site_Status_Widget {
 	private $marks = array();
 
 	/**
+	 * URL of the DevTools page, linked from the footer; empty for no link.
+	 *
+	 * @var string
+	 */
+	private $page_url;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param Site_Status_Report $report Report to render.
+	 * @param Site_Status_Report $report   Report to render.
+	 * @param string             $page_url URL of the DevTools page, or an empty string.
 	 */
-	public function __construct( Site_Status_Report $report ) {
-		$this->report = $report;
+	public function __construct( Site_Status_Report $report, $page_url = '' ) {
+		$this->report   = $report;
+		$this->page_url = (string) $page_url;
 	}
 
 	/**
@@ -95,12 +104,15 @@ class Site_Status_Widget {
 
 		echo '<div class="morbeus-devtools-site-status__footer">';
 		echo '<p class="morbeus-devtools-site-status__note">' . esc_html__( 'Caches outside WordPress, such as a server cache or a CDN, cannot be detected here.', 'morbeus-devtools' ) . '</p>';
+		$links = array();
+		if ( '' !== $this->page_url ) {
+			$links[] = sprintf( '<a href="%1$s">%2$s</a>', esc_url( $this->page_url ), esc_html__( 'Open DevTools', 'morbeus-devtools' ) );
+		}
 		if ( current_user_can( 'view_site_health_checks' ) ) {
-			printf(
-				'<p><a href="%1$s">%2$s</a></p>',
-				esc_url( admin_url( 'site-health.php' ) ),
-				esc_html__( 'Open Site Health', 'morbeus-devtools' )
-			);
+			$links[] = sprintf( '<a href="%1$s">%2$s</a>', esc_url( admin_url( 'site-health.php' ) ), esc_html__( 'Open Site Health', 'morbeus-devtools' ) );
+		}
+		if ( $links ) {
+			echo '<p class="morbeus-devtools-site-status__links">' . implode( ' <span aria-hidden="true">&middot;</span> ', $links ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped when built.
 		}
 		echo '</div></div>';
 	}

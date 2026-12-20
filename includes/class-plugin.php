@@ -10,8 +10,8 @@ namespace Morbeus_DevTools;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Wires the plugin together: translations, module registration, settings
- * screen and WP-CLI commands.
+ * Wires the plugin together: translations, module registration, the
+ * DevTools admin page and WP-CLI commands.
  */
 final class Plugin {
 
@@ -81,7 +81,9 @@ final class Plugin {
 		$this->modules->boot_enabled();
 
 		if ( is_admin() ) {
-			( new Settings( $this->modules ) )->register();
+			$settings = new Settings( $this->modules );
+			$settings->register();
+			( new Admin_Page( $settings ) )->register();
 		}
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
@@ -108,6 +110,7 @@ final class Plugin {
 			new Modules\Lint\Lint_Module(),
 			new Modules\Alt_Text\Alt_Text_Module(),
 			new Modules\Site_Status\Site_Status_Module(),
+			new Modules\Pre_Launch\Pre_Launch_Module(),
 		);
 
 		/**
