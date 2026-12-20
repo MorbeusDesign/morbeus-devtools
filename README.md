@@ -10,7 +10,7 @@ Morbeus DevTools is a single WordPress plugin made of small, independently activ
 
 The plugin is **generic**: it is not tied to any specific theme. Every check reads its configuration from the active theme's `theme.json` or from an optional configuration file, never from hard-coded paths, slugs or tokens.
 
-> **Status:** early development. The module framework, the settings screen, the `wp devtools module` commands, the **Lint** module (`wp devtools lint`) and the **Alt-text guard** (editor checks and `wp devtools alt-text report`) work. Site status is registered but still a **stub**: its features arrive in 0.4. Sections marked *planned* describe behaviour that is not implemented yet. See the [roadmap](#roadmap).
+> **Status:** early development. The module framework, the settings screen, the `wp devtools module` commands, the **Lint** module (`wp devtools lint`), the **Alt-text guard** (editor checks and `wp devtools alt-text report`) and the **Site status** dashboard widget work. The next step is the 1.0 release. See the [roadmap](#roadmap).
 
 ---
 
@@ -64,9 +64,7 @@ Each module can be enabled or disabled independently, and every module is **off 
 | --- | --- | --- | --- | --- |
 | Lint | `lint` | `cli` | 0.2 | Implemented |
 | Alt-text guard | `alt-text` | `admin`, `cli` | 0.3 | Implemented |
-| Site status widget | `site-status` | `admin` | 0.4 | Registered stub |
-
-"Registered stub" means the module appears in the settings screen and in `wp devtools module list`, can be enabled and disabled, and its `boot()` method does nothing yet.
+| Site status widget | `site-status` | `admin` | 0.4 | Implemented |
 
 ### 1. Lint (WP-CLI)
 
@@ -136,17 +134,42 @@ Data left behind: the decorative flag is a block attribute saved in the post con
 
 ### 3. Site status widget
 
-**Status:** stub in 0.1, implemented in 0.4.
+**Status:** implemented (0.4).
 
-A dashboard widget, visible only to users with the `manage_options` capability, that summarises the technical state of the site at a glance:
+A read-only dashboard widget, **DevTools: site status**, that summarises the technical state of the site at a glance and points out settings that are risky in production or easy to forget during development.
 
-- active theme, version, and whether it is a block theme;
-- WordPress, PHP and database versions;
-- `WP_DEBUG`, `WP_DEBUG_LOG`, `SCRIPT_DEBUG` and environment type (`wp_get_environment_type()`);
-- permalink structure, object cache and page cache hints;
-- a link to the full Site Health screen.
+<p align="center"><img src="docs/images/site-status-widget.png" alt="The DevTools: site status widget on the dashboard of a local development site: a note that the debug log is written to wp-content/debug.log, then four sections. Theme: Ipsum 1.0, block theme, theme.json version 3. Versions: WordPress 7.2, PHP 8.3.6, SQLite 3.45.1. Debugging: WP_DEBUG on, WP_DEBUG_LOG on, WP_DEBUG_DISPLAY on, SCRIPT_DEBUG off, environment type local, development mode theme. Permalinks and caching: /%postname%/, no persistent object cache, no page cache drop-in, OPcache on. A link to Site Health closes the widget." width="420"></p>
 
-The widget only reads data; it never changes settings.
+| Section | What it shows |
+| --- | --- |
+| Theme | Active theme and version, parent theme for child themes, block or classic theme, `version` of the theme's `theme.json` (the child's file wins, as in core). |
+| Versions | WordPress, PHP and database (MySQL, MariaDB, or SQLite with the SQLite Database Integration plugin). |
+| Debugging | `WP_DEBUG`, `WP_DEBUG_LOG`, `WP_DEBUG_DISPLAY`, `SCRIPT_DEBUG`, environment type (`wp_get_environment_type()`) and development mode (`WP_DEVELOPMENT_MODE`). |
+| Permalinks and caching | Permalink structure, persistent object cache, page cache drop-in (`WP_CACHE` and `advanced-cache.php`) and PHP OPcache. |
+
+Hints at the top of the widget explain what deserves attention. Warnings come first, then notes; when nothing is wrong the widget says *No problems found*.
+
+| Hint | Level | When |
+| --- | --- | --- |
+| Debug mode in production | warning | `WP_DEBUG` is on and the environment type is `production`. |
+| Errors shown to visitors | warning | In production, `WP_DEBUG` is on and `WP_DEBUG_DISPLAY` is not `false`. |
+| Public debug log | warning in production, note elsewhere | `WP_DEBUG` is on and `WP_DEBUG_LOG` writes to the default `wp-content/debug.log`, which the web server may serve to anyone. |
+| Development mode in production | warning | `WP_DEVELOPMENT_MODE` is set in production. |
+| `SCRIPT_DEBUG` in production | warning | Unminified scripts and styles are loaded in production. |
+| Plain permalinks | warning | No permalink structure is set; links to **Settings → Permalinks**. |
+| Page cache drop-in not loaded | warning | `WP_CACHE` is on without `advanced-cache.php`, or the drop-in exists while `WP_CACHE` is off. |
+| Page cache outside production | note | A page cache drop-in is active on a non-production site: clear it after changing templates or styles. |
+| No persistent object cache | note | Production only. Small sites do fine without one. |
+| OPcache off | note | Production only. |
+| Classic theme | note | The active theme is not a block theme, so the Lint module cannot check it. |
+
+What the widget does **not** do:
+
+- It writes nothing (no options, transients or files) and makes no HTTP request, so it adds no load beyond reading a few constants and the active theme's `theme.json`. Core's Site Health runs the slower checks, such as the page cache test through a loopback request; the widget links to it.
+- Caches outside WordPress (server cache, reverse proxy, CDN) cannot be detected from PHP; the widget says so.
+- It never prints absolute paths, database host, name or user, or the value of a custom `WP_DEBUG_LOG` path (shown as *custom file*).
+
+Who sees it: on a single site, users with the `manage_options` capability. On multisite, the PHP, database and debug details concern the whole network, so only super admins see the widget, as with Site Health. The capability is checked when the widget is registered and again when it is printed; the module registers no AJAX, REST or form handler. Like any dashboard widget, it can be hidden from **Screen Options** or moved.
 
 ---
 
@@ -580,11 +603,12 @@ morbeus-devtools/
 │   ├── class-cli-module-command.php  # wp devtools module list|enable|disable
 │   ├── lint/                         # WP-CLI: wp devtools lint (config, catalog, scanner, linter, command)
 │   ├── alt-text/                     # Editor guard (editor.js) and wp devtools alt-text report
-│   └── site-status/                  # Dashboard widget
+│   └── site-status/                  # Dashboard widget (report and markup)
 ├── languages/                        # .pot template; .po, .mo, .l10n.php and .json for de_DE and it_IT
 ├── tests/
 │   ├── lint/test-lint.php            # Lint tests, run with wp eval-file
 │   ├── alt-text/test-alt-text.php    # Alt-text scanner tests, run with wp eval-file
+│   ├── site-status/test-site-status.php # Site status widget tests, run with wp eval-file
 │   └── fixtures/
 │       ├── lint-fixture/             # Small theme with deliberate mistakes
 │       └── alt-text/content.html     # Post content with every alt-text case
@@ -652,6 +676,13 @@ wp eval-file wp-content/plugins/morbeus-devtools/tests/alt-text/test-alt-text.ph
 
 To see the editor side, create a post from the fixture (`wp post create wp-content/plugins/morbeus-devtools/tests/fixtures/alt-text/content.html --post_title="Alt-text fixture"`) and open it in the editor: the notice reports 7 images, the same 7 that `wp devtools alt-text report` lists. The fixture was written by the WordPress 7.2 editor; on much older versions some of its blocks may show as needing recovery. The editor script follows the WordPress JavaScript coding standards (`@wordpress/eslint-plugin`); linting it is optional and needs no build.
 
+The Site status tests check every hint on hand-made facts, read the real facts of the site, render the widget into a buffer and check who may see it. They switch the current user in memory only and change nothing:
+
+```bash
+wp eval-file wp-content/plugins/morbeus-devtools/tests/site-status/test-site-status.php
+# Success: All 50 assertions passed.
+```
+
 To try the lint command itself on the fixture, copy `tests/fixtures/lint-fixture` into `wp-content/themes/` of a development site and run `wp devtools lint --theme=lint-fixture`: it reports 5 errors and 9 warnings and exits with code `1`. The `tests/` folder is left out of release archives (`.gitattributes`).
 
 Deactivating the plugin keeps its data. Deleting it from the Plugins screen runs `uninstall.php`, which removes the `morbeus_devtools_modules` option (on a multisite network, from every site); the plugin stores nothing else.
@@ -660,14 +691,14 @@ Deactivating the plugin keeps its data. Deleting it from the Plugins screen runs
 
 ## Roadmap
 
-<p align="center"><img src="docs/images/roadmap.svg" alt="Roadmap: 0.1 scaffold, 0.2 lint and 0.3 alt-text guard are done; 0.4 site status is next; then 1.0 release." width="760"></p>
+<p align="center"><img src="docs/images/roadmap.svg" alt="Roadmap: 0.1 scaffold, 0.2 lint, 0.3 alt-text guard and 0.4 site status are done; the 1.0 release is next." width="760"></p>
 
 | Milestone | Scope |
 | --- | --- |
 | **0.1** (done) | Plugin scaffold, module loader, base module class, settings to enable/disable modules, `wp devtools module`. |
 | **0.2** (done) | Lint module: schema, unknown presets, hard-coded values, unused presets, style variations; table, JSON, CSV and summary output; exit codes; `morbeus-devtools.json`. |
 | **0.3** (done) | Alt-text guard: editor notice, pre-publish check, sidebar panel, decorative flag (core's `isDecorative` on WordPress 7.1+), `wp devtools alt-text report`. |
-| **0.4** | Site status dashboard widget. |
+| **0.4** (done) | Site status dashboard widget: theme, versions, debug flags, environment and development mode, permalinks and caching hints. |
 | **1.0** | Stabilised configuration format, translations, `readme.txt`, first public release. |
 
 See [`docs/project-setup.md`](docs/project-setup.md) for the detailed plan.
