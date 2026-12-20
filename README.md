@@ -1,3 +1,7 @@
+<p align="center">
+  <img src=".github/assets/banner.jpg" alt="Morbeus DevTools: dependency-free developer tools for WordPress block themes. Modules: Lint, Alt-text guard, Site status." width="100%">
+</p>
+
 # Morbeus DevTools
 
 > A modular, dependency-free toolkit for developers building WordPress **block themes** with Full Site Editing (FSE).
