@@ -129,6 +129,25 @@ $morbeus_devtools_check( 1 === preg_match( '/A\x{2026}$/u', $morbeus_devtools_r[
 // Featured image: a post that does not exist has none.
 $morbeus_devtools_check( null === $morbeus_devtools_scanner->check_featured_image( PHP_INT_MAX ), 'featured image: missing post' );
 
+// German media label: only core's exact string, only in German locales.
+// The module class is loaded with the plugin, so no require is needed.
+$morbeus_devtools_module = new \Morbeus_DevTools\Modules\Alt_Text\Alt_Text_Module();
+$morbeus_devtools_label  = function ( $locale, $text ) use ( $morbeus_devtools_module ) {
+	$force = function () use ( $locale ) {
+		return $locale;
+	};
+	add_filter( 'locale', $force, PHP_INT_MAX );
+	$result = $morbeus_devtools_module->shorten_german_alt_label( 'translated', $text );
+	remove_filter( 'locale', $force, PHP_INT_MAX );
+	return $result;
+};
+foreach ( array( 'de_DE', 'de_DE_formal', 'de_AT', 'de_CH', 'de_CH_informal' ) as $morbeus_devtools_locale ) {
+	$morbeus_devtools_check( 'Alt-Text' === $morbeus_devtools_label( $morbeus_devtools_locale, 'Alt Text' ), "label: $morbeus_devtools_locale shows Alt-Text" );
+}
+$morbeus_devtools_check( 'translated' === $morbeus_devtools_label( 'it_IT', 'Alt Text' ), 'label: Italian unchanged' );
+$morbeus_devtools_check( 'translated' === $morbeus_devtools_label( 'en_US', 'Alt Text' ), 'label: English unchanged' );
+$morbeus_devtools_check( 'translated' === $morbeus_devtools_label( 'de_DE', 'Alternative Text' ), 'label: the long core label is unchanged' );
+
 // ---------------------------------------------------------------------------
 // Result.
 // ---------------------------------------------------------------------------

@@ -130,6 +130,8 @@ An alt that contains only spaces counts as missing. Blocks nested in groups, col
 
 The editor part is one plain script (`includes/alt-text/editor.js`) that uses the `wp.*` globals: no build step. It loads only in the post editor, for users who can edit that post type, and registers no AJAX, REST or form handler. The same rules are implemented in PHP (`Alt_Text_Scanner`) for the CLI report, and both are tested on the same fixture.
 
+**German media label.** In the media modal's attachment sidebar core uses the short label *Alt Text*, which German translates as *Alternativtext*: in that narrow column (30% wide, `word-wrap: break-word`) it can break in the middle of the word, as *Alternativtex / t*, depending on the font. While the module is enabled, a `gettext_default` filter shows that one core string as **Alt-Text** in German locales (`de_*`) in wp-admin. The longer *Alternative Text* on the wider screens and every other language keep core's wording; the filter compares the string first and reads the locale only on a match.
+
 Data left behind: the decorative flag is a block attribute saved in the post content. Disabling or deleting the plugin leaves it in place, where it does nothing; the plugin never edits posts on its own.
 
 ### 3. Site status widget
@@ -671,7 +673,7 @@ The Alt-text guard tests scan `tests/fixtures/alt-text/content.html`, post conte
 
 ```bash
 wp eval-file wp-content/plugins/morbeus-devtools/tests/alt-text/test-alt-text.php
-# Success: All 33 assertions passed.
+# Success: All 41 assertions passed.
 ```
 
 To see the editor side, create a post from the fixture (`wp post create wp-content/plugins/morbeus-devtools/tests/fixtures/alt-text/content.html --post_title="Alt-text fixture"`) and open it in the editor: the notice reports 7 images, the same 7 that `wp devtools alt-text report` lists. The fixture was written by the WordPress 7.2 editor; on much older versions some of its blocks may show as needing recovery. The editor script follows the WordPress JavaScript coding standards (`@wordpress/eslint-plugin`); linting it is optional and needs no build.

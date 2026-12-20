@@ -61,6 +61,7 @@ Only the list of enabled modules is stored, in a single option. Commands that ch
 == Changelog ==
 
 = Unreleased =
+* Alt-text guard: in German, the media modal's "Alt Text" label is shown as "Alt-Text" in wp-admin, so it no longer breaks in the middle of the word.
 * Site status widget: dashboard widget with theme, versions, debug flags, environment type, development mode, permalinks and caching, and hints for risky settings; translated into German and Italian.
 * Translations: German (de_DE) and Italian (it_IT) for the admin screens, the block editor and WP-CLI output; `languages/morbeus-devtools.pot` for new languages.
 * `wp devtools module` messages are now translatable.
