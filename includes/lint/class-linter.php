@@ -112,6 +112,14 @@ class Linter {
 	private $used = null;
 
 	/**
+	 * Presets reported by unused-presets, as "type|slug", so that the
+	 * DevTools settings can offer to keep them.
+	 *
+	 * @var string[]
+	 */
+	private $unused = array();
+
+	/**
 	 * Scanner cache, keyed by absolute path.
 	 *
 	 * @var array<string,Markup_Scanner>
@@ -252,6 +260,7 @@ class Linter {
 			'findings'      => $findings,
 			'files_checked' => count( array_unique( array_merge( $markup, $css, $json ) ) ),
 			'skipped'       => array_values( array_unique( $this->skipped ) ),
+			'unused'        => array_values( array_unique( $this->unused ) ),
 		);
 	}
 
@@ -546,6 +555,7 @@ class Linter {
 				// Generated from spacingScale, not written in theme.json.
 				continue;
 			}
+			$this->unused[] = $preset['type'] . '|' . $preset['slug'];
 			$this->add(
 				'unused-presets',
 				'warning',

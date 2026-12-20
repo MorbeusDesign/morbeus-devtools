@@ -122,6 +122,12 @@ final class Options {
 			}
 		}
 
+		// Presets ticked in the list of the last analysis are added to the list.
+		if ( isset( $input['lint_allow_unused_pick'] ) && is_array( $input['lint_allow_unused_pick'] ) ) {
+			$picked                   = self::preset_list( $input['lint_allow_unused_pick'] )['valid'];
+			$out['lint_allow_unused'] = array_slice( array_values( array_unique( array_merge( $out['lint_allow_unused'], $picked ) ) ), 0, self::MAX_PRESETS );
+		}
+
 		if ( array_key_exists( 'memory_limit', $input ) ) {
 			$value = self::memory_limit( $input['memory_limit'] );
 			if ( null === $value ) {

@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: German\n"
 "Last-Translator: MorbeusDesign\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-20T18:47:58+00:00\n"
+"PO-Revision-Date: 2026-12-20T19:02:24+00:00\n"
 "POT-Creation-Date: 2026-12-20T14:59:59+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: Morbeus DevTools 0.1.0\n"
@@ -100,7 +100,7 @@ msgid "DevTools sections"
 msgstr "DevTools-Bereiche"
 
 #: includes/class-admin-page.php:282
-#: includes/class-settings.php:108
+#: includes/class-settings.php:114
 msgid "Settings"
 msgstr "Einstellungen"
 
@@ -183,7 +183,8 @@ msgid "Nothing urgent."
 msgstr "Nichts Dringendes."
 
 #: includes/class-dashboard-widget.php:314
-#: includes/class-settings.php:234
+#: includes/class-settings.php:241
+#: includes/class-settings.php:676
 msgctxt "module state"
 msgid "Off"
 msgstr "Aus"
@@ -232,62 +233,124 @@ msgstr "Ein Modul mit der ID „%s“ ist bereits registriert."
 msgid "These presets were left out because they are not a slug or \"type|slug\": %s"
 msgstr "Diese Presets wurden weggelassen, weil sie weder ein Slug noch „Typ|Slug“ sind: %s"
 
-#: includes/class-options.php:128
+#: includes/class-options.php:134
 msgid "The minimum memory_limit must be a number of bytes, or a number followed by K, M or G, for example 256M. The previous value was kept."
 msgstr "Das Minimum für memory_limit muss eine Anzahl Bytes sein oder eine Zahl mit K, M oder G, zum Beispiel 256M. Der bisherige Wert wurde beibehalten."
 
 #. translators: %d: highest accepted number.
-#: includes/class-options.php:144
+#: includes/class-options.php:150
 #, php-format
 msgid "Points per finding must be a whole number from 0 to %d. The previous value was kept."
 msgstr "Die Punkte pro Befund müssen eine ganze Zahl von 0 bis %d sein. Der bisherige Wert wurde beibehalten."
 
-#: includes/class-settings.php:159
+#: includes/class-settings.php:165
+#: includes/class-settings.php:732
 msgid "Sorry, you are not allowed to do that."
 msgstr "Du bist leider nicht berechtigt, das zu tun."
 
-#: includes/class-settings.php:209
 #: includes/class-settings.php:216
+#: includes/class-settings.php:223
 msgid "Modules"
 msgstr "Module"
 
-#: includes/class-settings.php:210
+#: includes/class-settings.php:217
 msgid "Enable only the modules you need. A disabled module loads no code beyond its registration, and its tab disappears."
 msgstr "Aktiviere nur die Module, die du brauchst. Ein deaktiviertes Modul lädt keinen Code außer seiner Registrierung, und sein Tab verschwindet."
 
-#: includes/class-settings.php:234
+#: includes/class-settings.php:241
+#: includes/class-settings.php:675
 msgctxt "module state"
 msgid "On"
 msgstr "An"
 
-#: includes/class-settings.php:245
+#: includes/class-settings.php:256
+#: includes/class-settings.php:259
+#: includes/class-settings.php:637
+msgid "When the plugin is deleted"
+msgstr "Wenn das Plugin gelöscht wird"
+
+#: includes/class-settings.php:257
+msgid "What happens to the plugin data when you delete the plugin from the Plugins screen. Deactivating it keeps everything."
+msgstr "Was mit den Plugin-Daten passiert, wenn du das Plugin auf der Plugins-Seite löschst. Beim Deaktivieren bleibt alles erhalten."
+
+#: includes/class-settings.php:263
+#: includes/class-settings.php:696
+msgid "Delete all plugin data"
+msgstr "Alle Plugin-Daten löschen"
+
+#: includes/class-settings.php:264
+msgid "Settings, enabled modules and saved results. Recommended."
+msgstr "Einstellungen, aktivierte Module und gespeicherte Ergebnisse. Empfohlen."
+
+#: includes/class-settings.php:270
+#: includes/class-settings.php:696
+msgid "Keep the settings"
+msgstr "Einstellungen behalten"
+
+#: includes/class-settings.php:271
+msgid "For a reinstall. Saved results are always deleted."
+msgstr "Für eine Neuinstallation. Gespeicherte Ergebnisse werden immer gelöscht."
+
+#: includes/class-settings.php:303
+#: includes/class-settings.php:335
 #: includes/lint/class-lint-admin.php:145
 #: includes/lint/class-lint-module.php:33
 #: includes/lint/class-lint-module.php:133
 msgid "Lint"
 msgstr "Lint"
 
-#: includes/class-settings.php:247
-msgid "Presets allowed to stay unused"
-msgstr "Presets, die unbenutzt bleiben dürfen"
+#: includes/class-settings.php:304
+msgid "The lint reports presets of theme.json that no template, part or pattern uses. Keep the ones you need on purpose, for example status colours used only by a plugin, and they are no longer reported."
+msgstr "Der Lint meldet Presets aus der theme.json, die kein Template, Template-Teil und keine Vorlage verwendet. Behalte die, die du absichtlich brauchst, zum Beispiel Statusfarben, die nur ein Plugin nutzt, dann werden sie nicht mehr gemeldet."
 
-#. translators: 1: example slug, 2: example type and slug, 3: rule id, 4: configuration key, 5: file name.
-#: includes/class-settings.php:261
+#. translators: 1: file name, 2: comma-separated list of preset slugs.
+#: includes/class-settings.php:312
 #, php-format
-msgid "One per line: a slug such as %1$s, or a type and a slug such as %2$s. The %3$s rule no longer reports them. The %4$s key in the theme's %5$s takes precedence."
-msgstr "Einer pro Zeile: ein Slug wie %1$s oder Typ und Slug wie %2$s. Die Regel %3$s meldet sie nicht mehr. Der Schlüssel %4$s in der %5$s des Themes hat Vorrang."
+msgid "The active theme keeps its own list in %1$s, so the list below is not used for it: %2$s."
+msgstr "Das aktive Theme hat eine eigene Liste in %1$s, daher gilt die Liste unten für es nicht: %2$s."
 
-#. translators: %s: comma-separated list of preset slugs.
-#: includes/class-settings.php:276
+#. translators: %s: file name.
+#: includes/class-settings.php:319
 #, php-format
-msgid "The active theme sets its own list, so this one is not used for it: %s."
-msgstr "Das aktive Theme legt eine eigene Liste fest, daher wird diese hier für es nicht verwendet: %s."
+msgid "The active theme keeps its own, empty list in %s, so the list below is not used for it."
+msgstr "Das aktive Theme hat eine eigene, leere Liste in %s, daher gilt die Liste unten für es nicht."
 
-#: includes/class-settings.php:280
-msgid "The active theme sets its own list, which is empty, so this one is not used for it."
-msgstr "Das aktive Theme legt eine eigene, leere Liste fest, daher wird diese hier für es nicht verwendet."
+#. translators: %s: link to the Lint tab.
+#: includes/class-settings.php:334
+#, php-format
+msgid "Run an analysis in the %s tab: the presets it finds unused will be listed here, ready to tick."
+msgstr "Starte eine Analyse im Tab %s: Die unbenutzten Presets erscheinen dann hier zum Anhaken."
 
-#: includes/class-settings.php:289
+#: includes/class-settings.php:343
+msgid "Unused in the last analysis"
+msgstr "Unbenutzt bei der letzten Analyse"
+
+#: includes/class-settings.php:361
+msgid "Tick the presets to keep, then save."
+msgstr "Hake die Presets an, die du behalten willst, und speichere."
+
+#: includes/class-settings.php:366
+msgid "The last analysis found no unused presets."
+msgstr "Die letzte Analyse hat keine unbenutzten Presets gefunden."
+
+#: includes/class-settings.php:371
+#: includes/class-settings.php:633
+msgid "Presets you keep"
+msgstr "Presets, die du behältst"
+
+#. translators: 1: example slug, 2: example type and slug.
+#: includes/class-settings.php:386
+#, php-format
+msgid "One per line. %1$s keeps that slug in every preset type, %2$s only the colour. Delete a line to have it reported again."
+msgstr "Einer pro Zeile. %1$s behält diesen Slug in jedem Preset-Typ, %2$s nur die Farbe. Lösche eine Zeile, damit er wieder gemeldet wird."
+
+#. translators: 1: configuration key, 2: file name.
+#: includes/class-settings.php:399
+#, php-format
+msgid "A theme can carry its own list: %1$s in its %2$s replaces this one."
+msgstr "Ein Theme kann eine eigene Liste mitbringen: %1$s in seiner %2$s ersetzt diese hier."
+
+#: includes/class-settings.php:419
 #: includes/pre-launch/class-pre-launch-module.php:68
 #: includes/pre-launch/class-pre-launch-module.php:172
 #: includes/pre-launch/class-pre-launch-module.php:320
@@ -295,102 +358,216 @@ msgstr "Das aktive Theme legt eine eigene, leere Liste fest, daher wird diese hi
 msgid "Pre-launch check"
 msgstr "Pre-Launch-Check"
 
+#: includes/class-settings.php:421
+#: includes/class-settings.php:634
+msgid "Minimum PHP memory"
+msgstr "Minimaler PHP-Speicher"
+
 #. translators: %s: PHP setting name.
-#: includes/class-settings.php:295
+#: includes/class-settings.php:426
 #, php-format
-msgid "Minimum %s"
-msgstr "Minimum für %s"
+msgid "The check warns when the server gives PHP less memory than this (the %s setting). Raise it for shops and large sites, lower it for a small site on a modest server."
+msgstr "Die Prüfung warnt, wenn der Server PHP weniger Speicher gibt (die Einstellung %s). Erhöhe den Wert für Shops und große Websites, senke ihn für eine kleine Website auf einem einfachen Server."
 
 #. translators: %s: default value, for example 256M.
-#: includes/class-settings.php:314
+#: includes/class-settings.php:447
 #, php-format
-msgid "A lower PHP memory limit is reported as a warning. A number with K, M or G. Default: %s."
-msgstr "Ein niedrigeres PHP-Speicherlimit wird als Warnung gemeldet. Eine Zahl mit K, M oder G. Standard: %s."
+msgid "Default: %s"
+msgstr "Standard: %s"
 
-#: includes/class-settings.php:323
+#. translators: 1: 128M, 2: 256M, 3: 512M.
+#: includes/class-settings.php:457
+#, php-format
+msgid "A number with M or G. For example: %1$s small site, %2$s most sites, %3$s shops and page builders."
+msgstr "Eine Zahl mit M oder G. Zum Beispiel: %1$s kleine Website, %2$s die meisten Websites, %3$s Shops und Page-Builder."
+
+#: includes/class-settings.php:482
 msgid "Score"
 msgstr "Punktzahl"
 
-#: includes/class-settings.php:324
-msgid "The site status and lint scores start at 100 and lose points for each finding. 80 or more is good, 50 or more needs attention."
-msgstr "Die Punktzahlen von Website-Status und Lint beginnen bei 100 und verlieren für jeden Befund Punkte. Ab 80 ist es gut, ab 50 braucht es Aufmerksamkeit."
+#: includes/class-settings.php:483
+msgid "Site status and Lint start at 100 points, and every finding takes some off. The result sets the colour: 80 or more is Good, from 50 Needs attention, below 50 Critical."
+msgstr "Website-Status und Lint starten mit 100 Punkten, jeder Befund zieht welche ab. Das Ergebnis bestimmt die Farbe: ab 80 Gut, ab 50 Braucht Aufmerksamkeit, unter 50 Kritisch."
 
-#: includes/class-settings.php:329
+#: includes/class-settings.php:489
+msgid "Serious finding"
+msgstr "Ernster Befund"
+
+#: includes/class-settings.php:490
+msgid "A site status warning or a lint error"
+msgstr "Eine Warnung des Website-Status oder ein Lint-Fehler"
+
+#: includes/class-settings.php:495
+msgid "Minor finding"
+msgstr "Leichter Befund"
+
+#: includes/class-settings.php:496
+msgid "A site status note or a lint warning"
+msgstr "Ein Hinweis des Website-Status oder eine Lint-Warnung"
+
+#. translators: 1: points per serious finding, 2: points per minor finding, 3: resulting score, 4: rating such as "Needs attention".
+#: includes/class-settings.php:506
+#, php-format
+msgid "Example: 1 serious and 2 minor findings give 100 − %1$d − %2$d − %2$d = %3$d, %4$s."
+msgstr "Beispiel: 1 ernster und 2 leichte Befunde ergeben 100 − %1$d − %2$d − %2$d = %3$d, %4$s."
+
+#. translators: %d: default number of points.
+#: includes/class-settings.php:539
+#, php-format
+msgid "default %d"
+msgstr "Standard %d"
+
+#: includes/class-settings.php:558
+msgctxt "taken off the score"
+msgid "points"
+msgstr "Punkte"
+
+#: includes/class-settings.php:635
 msgid "Points per serious finding"
 msgstr "Punkte pro ernstem Befund"
 
-#: includes/class-settings.php:330
-msgid "Site status warnings and lint errors."
-msgstr "Warnungen des Website-Status und Lint-Fehler."
-
-#: includes/class-settings.php:335
+#: includes/class-settings.php:636
 msgid "Points per minor finding"
 msgstr "Punkte pro leichtem Befund"
 
-#: includes/class-settings.php:336
-msgid "Site status notes and lint warnings."
-msgstr "Hinweise des Website-Status und Lint-Warnungen."
-
-#: includes/class-settings.php:344
-#: includes/class-settings.php:346
-msgid "When the plugin is deleted"
-msgstr "Wenn das Plugin gelöscht wird"
-
-#: includes/class-settings.php:350
-msgid "Delete all plugin data"
-msgstr "Alle Plugin-Daten löschen"
-
-#: includes/class-settings.php:351
-msgid "Settings, enabled modules and saved results. Recommended."
-msgstr "Einstellungen, aktivierte Module und gespeicherte Ergebnisse. Empfohlen."
-
-#: includes/class-settings.php:357
-msgid "Keep the settings"
-msgstr "Einstellungen behalten"
-
-#: includes/class-settings.php:358
-msgid "For a reinstall. Saved results are always deleted."
-msgstr "Für eine Neuinstallation. Gespeicherte Ergebnisse werden immer gelöscht."
-
-#. translators: %d: default number of points.
-#: includes/class-settings.php:405
+#. translators: %s: name of a saved result, for example "Lint".
+#: includes/class-settings.php:658
 #, php-format
-msgid "Default: %d."
-msgstr "Standard: %d."
-
-#: includes/class-settings.php:427
-msgid "Saved results"
-msgstr "Gespeicherte Ergebnisse"
-
-#: includes/class-settings.php:428
-msgid "The dashboard widget and the tabs show the last result until you run the check again. Clear them after a theme switch or a migration."
-msgstr "Das Dashboard-Widget und die Tabs zeigen das letzte Ergebnis, bis du die Prüfung erneut startest. Leere sie nach einem Theme-Wechsel oder einer Migration."
-
-#: includes/class-settings.php:437
-msgid "No saved result"
-msgstr "Kein gespeichertes Ergebnis"
+msgid "Saved result: %s"
+msgstr "Gespeichertes Ergebnis: %s"
 
 #. translators: %s: time span, for example "5 mins".
-#: includes/class-settings.php:441
-#: includes/lint/class-lint-runner.php:173
+#: includes/class-settings.php:660
+#: includes/class-settings.php:905
+#: includes/lint/class-lint-runner.php:175
 #: includes/pre-launch/class-pre-launch-module.php:204
 #, php-format
 msgid "%s ago"
 msgstr "vor %s"
 
+#: includes/class-settings.php:661
+msgid "Deleted"
+msgstr "Gelöscht"
+
+#. translators: %s: module name.
+#: includes/class-settings.php:674
+#, php-format
+msgid "Module: %s"
+msgstr "Modul: %s"
+
+#: includes/class-settings.php:694
+msgid "none"
+msgstr "keine"
+
+#: includes/class-settings.php:765
+msgid "Reset done. The plugin is back to a clean state."
+msgstr "Zurückgesetzt. Das Plugin ist wieder im Ausgangszustand."
+
+#: includes/class-settings.php:769
+msgid "Choose at least one thing to reset."
+msgstr "Wähle mindestens eine Sache zum Zurücksetzen aus."
+
+#: includes/class-settings.php:780
+msgid "Confirm the reset"
+msgstr "Zurücksetzen bestätigen"
+
+#: includes/class-settings.php:782
+msgid "Nothing to change: everything you chose is already in its initial state."
+msgstr "Nichts zu ändern: Alles, was du gewählt hast, ist bereits im Ausgangszustand."
+
+#: includes/class-settings.php:784
+msgid "Back"
+msgstr "Zurück"
+
+#: includes/class-settings.php:787
+msgid "These changes will be made. Nothing has changed yet."
+msgstr "Diese Änderungen werden vorgenommen. Noch wurde nichts geändert."
+
+#: includes/class-settings.php:791
+msgid "What"
+msgstr "Was"
+
+#: includes/class-settings.php:792
+msgid "Now"
+msgstr "Jetzt"
+
+#: includes/class-settings.php:793
+msgid "After the reset"
+msgstr "Nach dem Zurücksetzen"
+
+#: includes/class-settings.php:813
+msgid "Reset now"
+msgstr "Jetzt zurücksetzen"
+
+#: includes/class-settings.php:814
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: includes/class-settings.php:829
+msgid "Restore the default settings"
+msgstr "Standardeinstellungen wiederherstellen"
+
+#: includes/class-settings.php:830
+msgid "Presets you keep, minimum PHP memory, points and the uninstall choice."
+msgstr "Behaltene Presets, minimaler PHP-Speicher, Punkte und die Wahl beim Löschen."
+
+#: includes/class-settings.php:834
+msgid "Clear all saved results"
+msgstr "Alle gespeicherten Ergebnisse leeren"
+
+#: includes/class-settings.php:835
+msgid "The tabs and the dashboard widget start again from “not run yet”."
+msgstr "Die Tabs und das Dashboard-Widget beginnen wieder bei „noch nicht ausgeführt“."
+
+#: includes/class-settings.php:839
+msgid "Turn off all modules"
+msgstr "Alle Module ausschalten"
+
+#: includes/class-settings.php:840
+msgid "As right after installing the plugin."
+msgstr "Wie direkt nach der Installation des Plugins."
+
+#: includes/class-settings.php:847
+msgid "Start over"
+msgstr "Neu beginnen"
+
+#: includes/class-settings.php:848
+msgid "Puts the plugin back to a clean state, for example before testing again. Theme files are never touched, and you see every change before it happens."
+msgstr "Setzt das Plugin in den Ausgangszustand zurück, zum Beispiel vor einem neuen Test. Theme-Dateien werden nie angefasst, und du siehst jede Änderung, bevor sie passiert."
+
+#: includes/class-settings.php:854
+msgid "What to reset"
+msgstr "Was zurückgesetzt wird"
+
+#: includes/class-settings.php:871
+msgid "Review the reset…"
+msgstr "Zurücksetzen prüfen …"
+
+#: includes/class-settings.php:891
+msgid "Saved results"
+msgstr "Gespeicherte Ergebnisse"
+
+#: includes/class-settings.php:892
+msgid "The dashboard widget and the tabs show the last result until you run the check again. Clear them after a theme switch or a migration."
+msgstr "Das Dashboard-Widget und die Tabs zeigen das letzte Ergebnis, bis du die Prüfung erneut startest. Leere sie nach einem Theme-Wechsel oder einer Migration."
+
+#: includes/class-settings.php:901
+msgid "No saved result"
+msgstr "Kein gespeichertes Ergebnis"
+
 #. translators: %s: name of a saved result, for example "Lint".
-#: includes/class-settings.php:456
+#: includes/class-settings.php:920
 #, php-format
 msgid "Clear the saved result: %s"
 msgstr "Gespeichertes Ergebnis leeren: %s"
 
 #. translators: %s: name of a saved result, for example "Lint".
-#: includes/class-settings.php:457
+#: includes/class-settings.php:921
 msgid "Clear"
 msgstr "Leeren"
 
 #. translators: %s: name of a saved result, for example "Lint".
-#: includes/class-settings.php:483
+#: includes/class-settings.php:947
 #, php-format
 msgid "Saved result cleared: %s."
 msgstr "Gespeichertes Ergebnis geleert: %s."
@@ -632,13 +809,13 @@ msgid "The active theme has no theme.json: there is nothing to lint."
 msgstr "Das aktive Theme hat keine theme.json: Es gibt nichts zu prüfen."
 
 #. translators: 1: number of errors as text, for example 3 errors; 2: number of warnings as text.
-#: includes/lint/class-lint-runner.php:203
+#: includes/lint/class-lint-runner.php:205
 #, php-format
 msgid "%1$s, %2$s"
 msgstr "%1$s, %2$s"
 
 #. translators: %d: number of errors.
-#: includes/lint/class-lint-runner.php:205
+#: includes/lint/class-lint-runner.php:207
 #, php-format
 msgid "%d error"
 msgid_plural "%d errors"
@@ -646,7 +823,7 @@ msgstr[0] "%d Fehler"
 msgstr[1] "%d Fehler"
 
 #. translators: %d: number of warnings.
-#: includes/lint/class-lint-runner.php:207
+#: includes/lint/class-lint-runner.php:209
 #: includes/site-status/class-site-status-report.php:359
 #, php-format
 msgid "%d warning"
@@ -654,82 +831,82 @@ msgid_plural "%d warnings"
 msgstr[0] "%d Warnung"
 msgstr[1] "%d Warnungen"
 
-#: includes/lint/class-linter.php:269
+#: includes/lint/class-linter.php:278
 msgid "Missing \"$schema\": add it to get validation and autocompletion in editors."
 msgstr "„$schema“ fehlt: Füge es hinzu, um Validierung und Autovervollständigung in Code-Editoren zu erhalten."
 
-#: includes/lint/class-linter.php:273
+#: includes/lint/class-linter.php:282
 msgid "Missing \"version\"."
 msgstr "„version“ fehlt."
 
-#: includes/lint/class-linter.php:277
+#: includes/lint/class-linter.php:286
 msgid "\"version\" must be an integer."
 msgstr "„version“ muss eine Ganzzahl sein."
 
 #. translators: 1: version in theme.json, 2: latest version supported by WordPress.
-#: includes/lint/class-linter.php:280
+#: includes/lint/class-linter.php:289
 #, php-format
 msgid "Version %1$d is not supported by this WordPress version (latest: %2$d)."
 msgstr "Version %1$d wird von dieser WordPress-Version nicht unterstützt (neueste: %2$d)."
 
 #. translators: 1: version in theme.json, 2: latest version supported by WordPress.
-#: includes/lint/class-linter.php:283
+#: includes/lint/class-linter.php:292
 #, php-format
 msgid "Version %1$d is outdated: the latest is %2$d."
 msgstr "Version %1$d ist veraltet: Die neueste ist %2$d."
 
 #. translators: %s: dotted key path such as settings.color.foo.
-#: includes/lint/class-linter.php:345
+#: includes/lint/class-linter.php:354
 #, php-format
 msgid "Unknown key \"%s\": this WordPress version ignores it."
 msgstr "Unbekannter Schlüssel „%s“: Diese WordPress-Version ignoriert ihn."
 
 #. translators: 1: preset type, 2: comma-separated preset slugs.
-#: includes/lint/class-linter.php:396
+#: includes/lint/class-linter.php:405
 #, php-format
 msgid "Redefines the %1$s presets but leaves out %2$s, used by the theme: with this variation they keep their theme.json values."
 msgstr "Definiert die %1$s-Presets neu, lässt aber %2$s aus, die das Theme verwendet: Mit dieser Variation behalten sie ihre Werte aus der theme.json."
 
 #. translators: 1: preset type, 2: preset slug.
-#: includes/lint/class-linter.php:447
+#: includes/lint/class-linter.php:456
 #, php-format
 msgid "Unknown preset type \"%1$s\" (in reference to \"%2$s\")."
 msgstr "Unbekannter Preset-Typ „%1$s“ (in der Referenz auf „%2$s“)."
 
 #. translators: 1: preset type, 2: preset slug.
-#: includes/lint/class-linter.php:450
+#: includes/lint/class-linter.php:459
 #, php-format
 msgid "Unknown %1$s preset \"%2$s\": no theme.json defines it."
 msgstr "Unbekanntes %1$s-Preset „%2$s“: Keine theme.json definiert es."
 
 #. translators: %d: number of occurrences in the file.
-#: includes/lint/class-linter.php:454
+#: includes/lint/class-linter.php:463
 #, php-format
 msgid "(%d occurrences)"
 msgstr "(%d Vorkommen)"
 
 #. translators: 1: block name, 2: attribute path, 3: CSS value, 4: suggested preset references.
-#: includes/lint/class-linter.php:478
+#: includes/lint/class-linter.php:487
 #, php-format
 msgid "%1$s %2$s uses \"%3$s\", which matches a preset: use %4$s."
 msgstr "%1$s %2$s verwendet „%3$s“, was einem Preset entspricht: Verwende %4$s."
 
 #. translators: 1: preset type, 2: preset slug.
-#: includes/lint/class-linter.php:556
+#: includes/lint/class-linter.php:566
 #, php-format
 msgid "The %1$s preset \"%2$s\" is not used by any template, part, pattern, style or script."
 msgstr "Das %1$s-Preset „%2$s“ wird von keinem Template, Template-Teil, keiner Vorlage, keinem Stil und keinem Skript verwendet."
 
-#: includes/lint/class-linter.php:683
+#: includes/lint/class-linter.php:693
 msgid "The file could not be read or is larger than 1 MB."
 msgstr "Die Datei konnte nicht gelesen werden oder ist größer als 1 MB."
 
-#: includes/lint/class-linter.php:691
+#: includes/lint/class-linter.php:701
 msgid "the document must be a JSON object"
 msgstr "Das Dokument muss ein JSON-Objekt sein"
 
 #. translators: %s: JSON error message.
-#: includes/lint/class-linter.php:694
+#: includes/lint/class-linter.php:704
 #, php-format
 msgid "Invalid JSON: %s."
 msgstr "Ungültiges JSON: %s."

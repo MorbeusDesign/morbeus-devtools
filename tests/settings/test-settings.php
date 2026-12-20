@@ -136,6 +136,14 @@ $morbeus_devtools_check( array( 'warning', 'color|error' ) === $morbeus_devtools
 $morbeus_devtools_check( false === $morbeus_devtools_clean['keep_data'], 'keep_data can be switched off' );
 $morbeus_devtools_check( 2 === count( get_settings_errors( Options::OPTION ) ), 'an error message per invalid value' );
 $morbeus_devtools_check( Options::sanitize( $morbeus_devtools_clean ) === $morbeus_devtools_clean, 'sanitize is idempotent (WordPress may run it twice)' );
+$morbeus_devtools_picked = Options::sanitize(
+	array(
+		'lint_allow_unused'      => 'warning',
+		'lint_allow_unused_pick' => array( 'gradient|gradient-1', 'warning', '<bad>' ),
+	)
+);
+$morbeus_devtools_check( array( 'warning', 'gradient|gradient-1' ) === $morbeus_devtools_picked['lint_allow_unused'], 'ticked presets are added to the list, once, invalid ones dropped' );
+$morbeus_devtools_check( ! isset( $morbeus_devtools_picked['lint_allow_unused_pick'] ), 'the ticked list itself is not stored' );
 $morbeus_devtools_check( is_array( Options::sanitize( 'x' ) ), 'a value that is not an array gives the stored settings' );
 
 update_option(
@@ -306,7 +314,7 @@ $morbeus_devtools_check( false !== strpos( $morbeus_devtools_html, 'name="morbeu
 $morbeus_devtools_check( false !== strpos( $morbeus_devtools_html, ">warning\ncolor|error</textarea>" ), 'presets list, one per line' );
 $morbeus_devtools_check( false !== strpos( $morbeus_devtools_html, 'value="512M"' ), 'memory_limit value' );
 $morbeus_devtools_check( 1 === preg_match( '/name="morbeus_devtools_settings\[keep_data\]" value="1"\s+checked/', $morbeus_devtools_html ), '"Keep the settings" is checked' );
-$morbeus_devtools_check( 2 === substr_count( $morbeus_devtools_html, 'value="morbeus_devtools_clear_result"' ) && 2 === substr_count( $morbeus_devtools_html, 'name="_wpnonce"' ) - 1, 'one Clear form with its nonce per saved result' );
+$morbeus_devtools_check( 2 === substr_count( $morbeus_devtools_html, 'value="morbeus_devtools_clear_result"' ) && 4 === substr_count( $morbeus_devtools_html, 'name="_wpnonce"' ), 'one Clear form with its nonce per saved result (plus the settings and Start over forms)' );
 $morbeus_devtools_check( 1 === substr_count( $morbeus_devtools_html, "disabled='disabled'" ), 'Clear is disabled when there is no result' );
 $morbeus_devtools_check( false === strpos( $morbeus_devtools_html, untrailingslashit( ABSPATH ) ) && false === strpos( $morbeus_devtools_html, get_temp_dir() ), 'no absolute path in the Settings view' );
 
@@ -332,6 +340,90 @@ ob_start();
 $morbeus_devtools_settings->render_tab();
 $morbeus_devtools_check( '' === ob_get_clean(), 'Settings view prints nothing for an editor' );
 wp_set_current_user( $morbeus_devtools_admin[0]->ID );
+
+/*
+ * Lint suggestions: presets the last analysis found unused.
+ */
+$morbeus_devtools_theme_result = Lint_Runner::build_result(
+	array(
+		'findings'      => array(),
+		'files_checked' => 1,
+		'skipped'       => array(),
+		'unused'        => array( 'color|accent-9', 'gradient|gradient-1' ),
+	),
+	get_stylesheet(),
+	'Test Theme',
+	time() - 60
+);
+$morbeus_devtools_check( array( 'color|accent-9', 'gradient|gradient-1' ) === $morbeus_devtools_theme_result['unused'], 'the runner stores the unused presets' );
+set_transient( Lint_Runner::TRANSIENT, $morbeus_devtools_theme_result, HOUR_IN_SECONDS );
+update_option( Options::OPTION, array( 'lint_allow_unused' => array( 'gradient-1' ) ) );
+ob_start();
+$morbeus_devtools_settings->render_tab();
+$morbeus_devtools_html = (string) ob_get_clean();
+$morbeus_devtools_check( false === strpos( $morbeus_devtools_html, 'Unused in the last analysis' ), 'no list when the Lint module is not in the registry' );
+$morbeus_devtools_settings_lint = new Settings( Plugin::instance()->modules() );
+ob_start();
+$morbeus_devtools_settings_lint->render_tab();
+$morbeus_devtools_html = (string) ob_get_clean();
+$morbeus_devtools_check( false !== strpos( $morbeus_devtools_html, 'Unused in the last analysis' ) && false !== strpos( $morbeus_devtools_html, 'value="color|accent-9"' ), 'unused presets of the last analysis offered as checkboxes' );
+$morbeus_devtools_check( false === strpos( $morbeus_devtools_html, 'value="gradient|gradient-1"' ), 'presets already kept are not offered again' );
+$morbeus_devtools_check( false !== strpos( $morbeus_devtools_html, 'placeholder="warning' ), 'the list shows an example as placeholder' );
+delete_transient( Lint_Runner::TRANSIENT );
+ob_start();
+$morbeus_devtools_settings_lint->render_tab();
+$morbeus_devtools_check( false !== strpos( (string) ob_get_clean(), 'Run an analysis in the' ), 'without an analysis the view says how to get the list' );
+
+/*
+ * Start over.
+ */
+$morbeus_devtools_check( array( 'settings', 'results', 'modules' ) === Settings::reset_parts( array( 'modules', 'x', 'results', 'settings', array( 'settings' ) ) ), 'reset parts whitelisted, in a fixed order' );
+$morbeus_devtools_check( array() === Settings::reset_parts( 'settings' ), 'reset parts must be a list' );
+
+update_option(
+	Options::OPTION,
+	array(
+		'lint_allow_unused' => array( 'warning' ),
+		'memory_limit'      => '512M',
+	)
+);
+update_option( Module_Registry::OPTION, array( 'lint', 'pre-launch' ) );
+set_transient( Lint_Runner::TRANSIENT, $morbeus_devtools_theme_result, HOUR_IN_SECONDS );
+delete_transient( Pre_Launch_Module::TRANSIENT );
+
+$morbeus_devtools_plan = $morbeus_devtools_settings_lint->reset_plan( array( 'settings', 'results' ) );
+$morbeus_devtools_rows = wp_list_pluck( $morbeus_devtools_plan, 'from', 'label' );
+$morbeus_devtools_check( 3 === count( $morbeus_devtools_plan ), 'plan lists only what changes: 2 settings and 1 saved result (got ' . count( $morbeus_devtools_plan ) . ')' );
+$morbeus_devtools_check( isset( $morbeus_devtools_rows['Presets you keep'], $morbeus_devtools_rows['Minimum PHP memory'], $morbeus_devtools_rows['Saved result: Lint'] ) && '512M' === $morbeus_devtools_rows['Minimum PHP memory'], 'plan rows name the setting and its current value' );
+$morbeus_devtools_check( 2 === count( $morbeus_devtools_settings_lint->reset_plan( array( 'modules' ) ) ), 'plan lists each enabled module' );
+
+$_GET['reset'] = 'settings,results';
+ob_start();
+$morbeus_devtools_settings_lint->render_tab();
+$morbeus_devtools_html = (string) ob_get_clean();
+unset( $_GET['reset'] );
+$morbeus_devtools_check( false !== strpos( $morbeus_devtools_html, 'Confirm the reset' ) && false !== strpos( $morbeus_devtools_html, 'value="apply"' ) && false !== strpos( $morbeus_devtools_html, 'Reset now' ), 'confirmation step with the apply form' );
+$morbeus_devtools_check( '512M' === Options::get( 'memory_limit' ) && false !== get_transient( Lint_Runner::TRANSIENT ), 'showing the confirmation changes nothing' );
+
+$morbeus_devtools_settings_lint->reset( array( 'settings', 'results' ) );
+$morbeus_devtools_check( null === get_option( Options::OPTION, null ) && Options::DEFAULTS === Options::all(), 'reset restores the default settings' );
+$morbeus_devtools_check( false === get_transient( Lint_Runner::TRANSIENT ), 'reset clears the saved results' );
+$morbeus_devtools_check( array( 'lint', 'pre-launch' ) === get_option( Module_Registry::OPTION ), 'modules kept unless chosen' );
+$morbeus_devtools_check( array() === $morbeus_devtools_settings_lint->reset_plan( array( 'settings', 'results' ) ), 'nothing left to reset' );
+$morbeus_devtools_settings_lint->reset( array( 'modules' ) );
+$morbeus_devtools_check( array() === get_option( Module_Registry::OPTION ), 'reset can turn off every module' );
+update_option( Module_Registry::OPTION, array( 'lint', 'pre-launch' ) );
+
+$_GET['reset'] = 'done';
+ob_start();
+$morbeus_devtools_settings_lint->render_tab();
+$morbeus_devtools_check( false !== strpos( (string) ob_get_clean(), 'Reset done.' ), 'notice after the reset' );
+$_GET['reset'] = '<script>';
+ob_start();
+$morbeus_devtools_settings_lint->render_tab();
+$morbeus_devtools_html = (string) ob_get_clean();
+unset( $_GET['reset'] );
+$morbeus_devtools_check( false === strpos( $morbeus_devtools_html, 'Confirm the reset' ) && false === strpos( $morbeus_devtools_html, '<script>' ), 'an unknown reset value shows nothing' );
 
 /*
  * Uninstall.

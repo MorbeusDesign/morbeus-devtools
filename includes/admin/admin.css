@@ -47,28 +47,45 @@
 	white-space: nowrap;
 }
 
+/* Settings: an outlined button at the right end of the bar, easy to spot; a filled tab while open. */
 .morbeus-devtools-admin .morbeus-devtools-tabs .morbeus-devtools-tabs__settings {
 	margin-left: auto;
 	margin-right: 0;
 }
 
-.morbeus-devtools-tabs__settings:not(.nav-tab-active) {
-	color: var(--mddt-muted);
-	background: transparent;
-	border-color: transparent;
-	border-bottom: 0;
+.morbeus-devtools-admin .morbeus-devtools-tabs .morbeus-devtools-tabs__settings:not(.nav-tab-active) {
+	align-self: center;
+	margin-bottom: 6px;
+	padding: 5px 14px;
+	font-weight: 600;
+	color: var(--mddt-accent);
+	background: var(--mddt-surface);
+	border: 1px solid var(--mddt-accent);
+	border-radius: 6px;
+	transition: background-color 0.1s ease;
 }
 
-.morbeus-devtools-tabs__settings:not(.nav-tab-active):hover,
-.morbeus-devtools-tabs__settings:not(.nav-tab-active):focus {
-	color: var(--mddt-text);
-	background: transparent;
+.morbeus-devtools-admin .morbeus-devtools-tabs .morbeus-devtools-tabs__settings:not(.nav-tab-active):hover,
+.morbeus-devtools-admin .morbeus-devtools-tabs .morbeus-devtools-tabs__settings:not(.nav-tab-active):focus {
+	color: #135e96;
+	background: var(--mddt-info-bg);
+	border-color: #135e96;
+}
+
+.morbeus-devtools-admin .morbeus-devtools-tabs .morbeus-devtools-tabs__settings.nav-tab-active {
+	color: var(--mddt-accent);
 }
 
 .morbeus-devtools-tabs__settings .dashicons {
 	width: 18px;
 	height: 18px;
 	font-size: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.morbeus-devtools-admin .morbeus-devtools-tabs .morbeus-devtools-tabs__settings {
+		transition: none;
+	}
 }
 
 .morbeus-devtools-badge {
@@ -496,6 +513,232 @@
 	color: var(--mddt-muted);
 }
 
+/* Lead: what a card or field is for, in plain words. Note: a secondary remark at the bottom. */
+.morbeus-devtools-settings__lead {
+	max-width: 75ch;
+	margin: 0;
+	color: var(--mddt-text);
+}
+
+.morbeus-devtools-settings__note {
+	margin: 0;
+	padding-top: 12px;
+	font-size: 12px;
+	color: var(--mddt-muted);
+	border-top: 1px solid var(--mddt-line-soft);
+}
+
+.morbeus-devtools-settings__hint {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	margin: 0;
+	padding: 10px 12px;
+	color: var(--mddt-text);
+	background: var(--mddt-info-bg);
+	border-radius: 6px;
+}
+
+.morbeus-devtools-settings__hint .dashicons {
+	flex: none;
+	color: var(--mddt-info);
+}
+
+.morbeus-devtools-settings__hint.is-good {
+	background: var(--mddt-good-bg);
+}
+
+.morbeus-devtools-settings__hint.is-good .dashicons {
+	color: var(--mddt-good-dot);
+}
+
+fieldset.morbeus-devtools-field {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.morbeus-devtools-field__meta {
+	margin-left: 6px;
+	font-weight: 400;
+	color: var(--mddt-muted);
+}
+
+/* Picks: checkboxes styled as toggles, slug first, preset type after it. */
+.morbeus-devtools-picks {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 2px 0 0;
+}
+
+.morbeus-devtools-picks li {
+	position: relative;
+	margin: 0;
+}
+
+.morbeus-devtools-picks input[type="checkbox"] {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.morbeus-devtools-pick {
+	display: inline-flex;
+	gap: 6px;
+	align-items: baseline;
+	padding: 4px 12px 4px 10px;
+	white-space: nowrap;
+	background: var(--mddt-surface);
+	border: 1px solid var(--mddt-line);
+	border-radius: 999px;
+	cursor: pointer;
+}
+
+.morbeus-devtools-pick::before {
+	content: "+";
+	font-weight: 600;
+	color: var(--mddt-muted);
+}
+
+.morbeus-devtools-pick__slug {
+	font-family: Consolas, Monaco, monospace;
+	font-size: 12px;
+	color: var(--mddt-text);
+}
+
+.morbeus-devtools-pick__type {
+	font-size: 12px;
+	color: var(--mddt-muted);
+}
+
+.morbeus-devtools-pick:hover {
+	border-color: var(--mddt-accent);
+}
+
+.morbeus-devtools-picks input:focus-visible + .morbeus-devtools-pick {
+	outline: 2px solid var(--mddt-accent);
+	outline-offset: 2px;
+}
+
+.morbeus-devtools-picks input:checked + .morbeus-devtools-pick {
+	background: var(--mddt-info-bg);
+	border-color: var(--mddt-accent);
+}
+
+.morbeus-devtools-picks input:checked + .morbeus-devtools-pick::before {
+	content: "✓";
+	color: var(--mddt-accent);
+}
+
+/* An input with its default beside it. */
+.morbeus-devtools-inline {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 12px;
+	align-items: center;
+}
+
+/* Score: one row per finding type, text on the left, points on the right. */
+.morbeus-devtools-weights {
+	display: grid;
+	border: 1px solid var(--mddt-line);
+	border-radius: 6px;
+}
+
+.morbeus-devtools-weight {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	align-items: center;
+	justify-content: space-between;
+	padding: 12px 14px;
+}
+
+.morbeus-devtools-weight + .morbeus-devtools-weight {
+	border-top: 1px solid var(--mddt-line-soft);
+}
+
+.morbeus-devtools-weight__text {
+	display: flex;
+	flex: 1 1 220px;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.morbeus-devtools-weight__input {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	white-space: nowrap;
+	color: var(--mddt-muted);
+}
+
+.morbeus-devtools-weight__input input.small-text {
+	width: 5em;
+}
+
+.morbeus-devtools-example {
+	margin: 0;
+	padding: 10px 12px;
+	color: var(--mddt-text);
+	background: var(--mddt-subtle);
+	border-left: 4px solid var(--mddt-tone-dot);
+	border-radius: 0 4px 4px 0;
+	font-variant-numeric: tabular-nums;
+}
+
+.morbeus-devtools-example strong {
+	color: var(--mddt-tone);
+}
+
+/* Start over and its confirmation step. */
+.morbeus-devtools-settings__reset {
+	margin-top: 24px;
+}
+
+.morbeus-devtools-settings__reset form {
+	display: grid;
+	gap: 12px;
+}
+
+.morbeus-devtools-confirm {
+	display: grid;
+	gap: 12px;
+	margin-bottom: 20px;
+	border-color: var(--mddt-poor-dot);
+	box-shadow: 0 0 0 1px var(--mddt-poor-dot);
+}
+
+.morbeus-devtools-confirm:focus {
+	outline: none;
+}
+
+.morbeus-devtools-confirm__table {
+	border: 1px solid var(--mddt-line);
+	border-radius: 6px;
+}
+
+.morbeus-devtools-confirm__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0;
+}
+
+.morbeus-devtools-admin .button.morbeus-devtools-button-danger {
+	background: var(--mddt-poor);
+	border-color: var(--mddt-poor);
+}
+
+.morbeus-devtools-admin .button.morbeus-devtools-button-danger:hover,
+.morbeus-devtools-admin .button.morbeus-devtools-button-danger:focus {
+	background: #8a2424;
+	border-color: #8a2424;
+}
+
 /* Slugs, keys and file names never break in the middle. */
 .morbeus-devtools-settings code {
 	white-space: nowrap;
@@ -556,7 +799,8 @@
 	box-shadow: 0 0 0 1px var(--mddt-accent);
 }
 
-.morbeus-devtools-choice input[type="radio"] {
+.morbeus-devtools-choice input[type="radio"],
+.morbeus-devtools-choice input[type="checkbox"] {
 	margin: 2px 0 0;
 }
 
