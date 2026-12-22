@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/assets/banner.jpg" alt="Morbeus DevTools: dependency-free developer tools for WordPress block themes. Modules: Lint, Alt-text guard, Site status." width="100%">
+  <img src=".github/assets/morbeus-devtools-poster.png" alt="Morbeus DevTools: dependency-free developer tools for WordPress block themes. Modules: Lint, Alt-text guard, Site status." width="100%">
 </p>
 
 # Morbeus DevTools
