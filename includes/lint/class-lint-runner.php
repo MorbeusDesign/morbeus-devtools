@@ -47,19 +47,8 @@ class Lint_Runner {
 			return new \WP_Error( 'morbeus_devtools_lint_theme', __( 'The active theme is broken, so it cannot be analysed.', 'morbeus-devtools' ), array( 'status' => 409 ) );
 		}
 
-		$dirs   = array(
-			'slug' => $theme->get_stylesheet(),
-			'dir'  => $theme->get_stylesheet_directory(),
-		);
-		$parent = null;
-		if ( $theme->parent() ) {
-			$parent = array(
-				'slug' => $theme->parent()->get_stylesheet(),
-				'dir'  => $theme->parent()->get_stylesheet_directory(),
-			);
-		}
-
-		if ( ! is_file( $dirs['dir'] . '/theme.json' ) && ! ( $parent && is_file( $parent['dir'] . '/theme.json' ) ) ) {
+		list( $dirs, $parent ) = self::theme_dirs( $theme );
+		if ( ! self::has_theme_json( $dirs, $parent ) ) {
 			return new \WP_Error( 'morbeus_devtools_lint_no_theme_json', __( 'The active theme has no theme.json: there is nothing to lint.', 'morbeus-devtools' ), array( 'status' => 409 ) );
 		}
 
@@ -78,8 +67,49 @@ class Lint_Runner {
 	}
 
 	/**
+	 * Updates the saved result of the active theme after a setting that
+	 * changes it. Without a usable result nothing is analysed.
+	 *
+	 * @return void
+	 */
+	public static function refresh_cached() {
+		if ( null === self::get_cached() || is_wp_error( ( new self() )->run_active_theme() ) ) {
+			// Out of date and not replaced: better no result than a wrong one.
+			delete_transient( self::TRANSIENT );
+		}
+	}
+
+	/**
+	 * Directory name and path of a theme and of its parent, for the linter.
+	 *
+	 * @param \WP_Theme $theme Theme.
+	 * @return array Two items: the theme and its parent (or null), each with "slug" and "dir".
+	 */
+	public static function theme_dirs( \WP_Theme $theme ) {
+		$dirs = array();
+		foreach ( array( $theme, $theme->parent() ) as $item ) {
+			$dirs[] = $item ? array(
+				'slug' => $item->get_stylesheet(),
+				'dir'  => $item->get_stylesheet_directory(),
+			) : null;
+		}
+		return $dirs;
+	}
+
+	/**
+	 * Whether a theme or its parent has a theme.json.
+	 *
+	 * @param array      $dirs        Theme from theme_dirs().
+	 * @param array|null $parent_dirs Parent from theme_dirs().
+	 * @return bool
+	 */
+	public static function has_theme_json( array $dirs, $parent_dirs ) {
+		return is_file( $dirs['dir'] . '/theme.json' ) || ( $parent_dirs && is_file( $parent_dirs['dir'] . '/theme.json' ) );
+	}
+
+	/**
 	 * Rules that run without --only: every rule the configuration does not
-	 * turn off, at the level it sets. Same as `wp devtools lint`.
+	 * turn off, at the level it sets. `wp devtools lint` uses it too.
 	 *
 	 * @param Lint_Config $config Configuration.
 	 * @return array<string, string|null> Rule id => level override or null.
@@ -102,7 +132,7 @@ class Lint_Runner {
 	 * @param string $slug   Theme directory name.
 	 * @param string $name   Theme name.
 	 * @param int    $time   Unix time of the analysis.
-	 * @return array{theme: string, theme_name: string, time: int, files_checked: int, errors: int, warnings: int, truncated: bool, skipped: string[], unverified: string[], unused: string[], findings: array[]}
+	 * @return array{theme: string, theme_name: string, locale: string, time: int, files_checked: int, errors: int, warnings: int, truncated: bool, skipped: string[], unverified: string[], unused: string[], findings: array[]}
 	 */
 	public static function build_result( array $result, $slug, $name, $time ) {
 		$findings = array_values( (array) $result['findings'] );
@@ -117,6 +147,8 @@ class Lint_Runner {
 		return array(
 			'theme'         => (string) $slug,
 			'theme_name'    => (string) $name,
+			// The messages are text in this language.
+			'locale'        => determine_locale(),
 			'time'          => (int) $time,
 			'files_checked' => (int) $result['files_checked'],
 			'errors'        => isset( $counts['error'] ) ? (int) $counts['error'] : 0,
@@ -145,7 +177,8 @@ class Lint_Runner {
 	/**
 	 * Last result for the active theme, or null.
 	 *
-	 * A result of another theme (after a theme switch) is ignored.
+	 * A result of another theme (after a theme switch) or in another language
+	 * than the current one is ignored.
 	 *
 	 * @param int $max_age Oldest acceptable result in seconds, 0 for any age.
 	 * @return array|null
@@ -157,6 +190,9 @@ class Lint_Runner {
 			return null;
 		}
 		if ( get_stylesheet() !== $cached['theme'] ) {
+			return null;
+		}
+		if ( isset( $cached['locale'] ) && determine_locale() !== $cached['locale'] ) {
 			return null;
 		}
 		if ( $max_age > 0 && time() - (int) $cached['time'] > $max_age ) {

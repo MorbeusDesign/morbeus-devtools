@@ -138,7 +138,7 @@ class Alt_Text_Module extends Module {
 				'wp-plugins',
 				'wp-url',
 			),
-			MORBEUS_DEVTOOLS_VERSION,
+			MORBEUS_DEVTOOLS_VERSION . '-' . (string) filemtime( __DIR__ . '/editor.js' ),
 			true
 		);
 

@@ -86,13 +86,6 @@ class Lint_Config {
 	private $allow_unused_from_file = false;
 
 	/**
-	 * Whether a configuration file was found.
-	 *
-	 * @var bool
-	 */
-	private $loaded = false;
-
-	/**
 	 * Loads the configuration of a theme, or the defaults when there is no file.
 	 *
 	 * @param string $theme_dir Absolute path of the theme root.
@@ -118,8 +111,6 @@ class Lint_Config {
 			/* translators: %s: JSON error message. */
 			return self::error( sprintf( __( 'not valid JSON: %s.', 'morbeus-devtools' ), json_last_error_msg() ) );
 		}
-
-		$config->loaded = true;
 
 		if ( ! array_key_exists( 'lint', $data ) ) {
 			return $config;
@@ -317,15 +308,6 @@ class Lint_Config {
 	}
 
 	/**
-	 * Ignore patterns.
-	 *
-	 * @return string[]
-	 */
-	public function get_ignore() {
-		return $this->ignore;
-	}
-
-	/**
 	 * Level override for a rule, or null when the file does not set one.
 	 *
 	 * @param string $rule Rule id.
@@ -375,15 +357,6 @@ class Lint_Config {
 			}
 		}
 		return false;
-	}
-
-	/**
-	 * Whether a configuration file was found.
-	 *
-	 * @return bool
-	 */
-	public function is_loaded() {
-		return $this->loaded;
 	}
 
 	/**

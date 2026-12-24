@@ -219,7 +219,7 @@ $morbeus_devtools_score_cases = array(
 foreach ( $morbeus_devtools_score_cases as $morbeus_devtools_case ) {
 	$morbeus_devtools_score = Site_Status_Report::score( $morbeus_devtools_case[0] );
 	$morbeus_devtools_check( $morbeus_devtools_case[1] === $morbeus_devtools_score, 'score ' . $morbeus_devtools_case[1] . ', got ' . $morbeus_devtools_score );
-	$morbeus_devtools_check( Site_Status_Report::rate( $morbeus_devtools_score ) === $morbeus_devtools_case[2], 'rating ' . $morbeus_devtools_case[2] . ' for ' . $morbeus_devtools_score );
+	$morbeus_devtools_check( \Morbeus_DevTools\UI::rate( $morbeus_devtools_score ) === $morbeus_devtools_case[2], 'rating ' . $morbeus_devtools_case[2] . ' for ' . $morbeus_devtools_score );
 }
 
 // ---------------------------------------------------------------------------

@@ -39,13 +39,6 @@ class Site_Status_Report {
 	);
 
 	/**
-	 * Ratings returned by rate().
-	 */
-	const RATING_GOOD = 'good';
-	const RATING_FAIR = 'fair';
-	const RATING_POOR = 'poor';
-
-	/**
 	 * Collects the facts shown in the report.
 	 *
 	 * @return array<string, array<string, mixed>> Facts grouped by section.
@@ -314,19 +307,6 @@ class Site_Status_Report {
 			$score -= isset( $penalty[ $hint['level'] ] ) ? $penalty[ $hint['level'] ] : 0;
 		}
 		return max( 0, $score );
-	}
-
-	/**
-	 * Rating of a score: good from 80, fair from 50, poor below.
-	 *
-	 * @param int $score Score from score().
-	 * @return string One of the RATING_* constants.
-	 */
-	public static function rate( $score ) {
-		if ( $score >= 80 ) {
-			return self::RATING_GOOD;
-		}
-		return $score >= 50 ? self::RATING_FAIR : self::RATING_POOR;
 	}
 
 	/**

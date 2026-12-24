@@ -210,6 +210,26 @@ if ( wp_get_theme()->is_block_theme() ) {
 	$morbeus_devtools_check( $morbeus_devtools_data['time'] === $morbeus_devtools_response->get_data()['time'], 'GET lint returns the cached result' );
 }
 
+// The messages of a result are text in the language of who ran it.
+$morbeus_devtools_own = Lint_Runner::build_result(
+	array(
+		'findings'      => array(),
+		'files_checked' => 1,
+		'skipped'       => array(),
+	),
+	get_stylesheet(),
+	'Test',
+	time()
+);
+foreach ( array(
+	'en_US' => true,
+	'xx_XX' => false,
+) as $morbeus_devtools_locale => $morbeus_devtools_used ) {
+	set_transient( Lint_Runner::TRANSIENT, array( 'locale' => $morbeus_devtools_locale ) + $morbeus_devtools_own, Lint_Runner::MAX_AGE );
+	$morbeus_devtools_check( is_array( Lint_Runner::get_cached() ) === $morbeus_devtools_used, 'lint result saved in ' . $morbeus_devtools_locale . ( $morbeus_devtools_used ? ' is used' : ' is ignored' ) . ' in English' );
+}
+$morbeus_devtools_check( isset( $morbeus_devtools_own['locale'] ) && 'en_US' === $morbeus_devtools_own['locale'], 'lint result stores its language' );
+
 // A cached result of another theme is ignored.
 $morbeus_devtools_other          = Lint_Runner::get_cached();
 $morbeus_devtools_other          = is_array( $morbeus_devtools_other ) ? $morbeus_devtools_other : array(
@@ -401,7 +421,7 @@ set_transient(
 // After a migration the stored result belongs to another address or environment.
 $morbeus_devtools_stored = get_transient( Pre_Launch_Module::TRANSIENT );
 $morbeus_devtools_check( null !== Pre_Launch_Module::get_cached(), 'a pre-launch result of this site is used' );
-foreach ( array( 'home', 'environment' ) as $morbeus_devtools_key ) {
+foreach ( array( 'home', 'environment', 'locale' ) as $morbeus_devtools_key ) {
 	set_transient( Pre_Launch_Module::TRANSIENT, array( $morbeus_devtools_key => 'other' ) + $morbeus_devtools_stored, Pre_Launch_Module::MAX_AGE );
 	$morbeus_devtools_check( null === Pre_Launch_Module::get_cached(), 'a pre-launch result with another ' . $morbeus_devtools_key . ' is ignored' );
 	$morbeus_devtools_saved = Pre_Launch_Module::add_saved_result( array() );

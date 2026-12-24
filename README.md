@@ -75,7 +75,7 @@ Each module can be enabled or disabled independently, and every module is **off 
 
 A read-only design system linter for block themes, exposed as a WP-CLI command (`wp devtools lint`), as the **Lint** tab of the [DevTools page](#the-devtools-page) and as a Site Health test. It reads the theme's files as text (pattern files are never executed), compares them with the presets defined in `theme.json`, and never changes theme files. The linter classes are loaded only when an analysis runs: other admin screens and the front end never load them.
 
-**In wp-admin.** The **Lint** tab has an **Analyse theme** button that runs the same engine, rules and `morbeus-devtools.json` settings as `wp devtools lint` on the active theme, through `POST /wp-json/morbeus-devtools/v1/lint`. The result (counts, and up to 1,000 findings with file paths relative to the themes folder) is kept for a day in the `morbeus_devtools_lint` transient, so the tab shows the last analysis without linting again on every visit; a result of another theme is ignored after a theme switch. Findings can be filtered by level. Site Health gets an asynchronous test, *Theme design system*, that reuses a result less than a day old or lints once, and reports lint errors as *recommended*. The Pre-launch check shows the last result as one row.
+**In wp-admin.** The **Lint** tab has an **Analyse theme** button that runs the same engine, rules and `morbeus-devtools.json` settings as `wp devtools lint` on the active theme, through `POST /wp-json/morbeus-devtools/v1/lint`. The result (counts, and up to 1,000 findings with file paths relative to the themes folder) is kept for a day in the `morbeus_devtools_lint` transient, so the tab shows the last analysis without linting again on every visit; a result of another theme (after a theme switch) or in another language than yours is ignored, and saving a different list of presets you keep updates it. Findings can be filtered by level. Site Health gets an asynchronous test, *Theme design system*, that reuses a result less than a day old or lints once, and reports lint errors as *recommended*. The Pre-launch check shows the last result as one row.
 
 <p align="center"><img src="docs/images/lint-tab.png" alt="The Lint tab of the DevTools page: an Analyse theme button, three tiles with 0 errors, 2 warnings and 96 files checked, filter buttons All, Errors and Warnings, and a table of two unused-presets warnings in ipsum/theme.json." width="760"></p>
 
@@ -262,7 +262,7 @@ Below the form, **Saved results** lists the last lint analysis and pre-launch ch
 Under the hood:
 
 - The settings are **one option**, `morbeus_devtools_settings`, saved through the Settings API together with `morbeus_devtools_modules` (nonce and capability checked by `options.php`). `Options::sanitize()` starts from the stored values: an invalid value is refused with an error message and the previous one is kept, unknown keys are dropped, and the list of presets keeps only valid slugs. Values are always read through `Options::get()`, which falls back to the default.
-- **Clear** posts its own small form to `admin-post.php` (`morbeus_devtools_clear_result`) with a nonce, and checks `manage_options` plus the Site Health rule on multisite. Modules list their cached results with the `morbeus_devtools_saved_results` filter, so a disabled module's result is not listed.
+- **Clear** posts its own small form to `admin-post.php` (`morbeus_devtools_clear_result`) with a nonce, and checks `manage_options` plus the Site Health rule on multisite. Cached results are listed with the `morbeus_devtools_saved_results` filter. Those of Lint and Pre-launch check are always included, so a result left by a module you disabled can still be cleared; without a result, a disabled module has no row.
 - **Start over** posts to `admin-post.php` (`morbeus_devtools_reset`) twice, each time with a nonce and `manage_options`: the first post only redirects to the confirmation table, the second one applies it. Clearing saved results there also follows the Site Health rule on multisite.
 - The lint stores the presets it found unused (`type|slug`, never a path) with its cached result, so the Settings view can list them.
 - Old links to the former Modules tab (`?tab=modules`) open the Settings view.
@@ -738,10 +738,12 @@ morbeus-devtools/
 │   ├── site-status/test-site-status.php # Site status report tests, run with wp eval-file
 │   ├── pre-launch/test-pre-launch.php # Pre-launch check tests, run with wp eval-file
 │   ├── admin/test-admin-page.php     # DevTools page, dashboard widget, REST permissions and Site Health tests
-│   └── settings/test-settings.php    # Settings validation, their effect, saved results, Settings view, uninstall
+│   ├── settings/test-settings.php    # Settings validation, their effect, saved results, Settings view, uninstall
 │   └── fixtures/
 │       ├── lint-fixture/             # Small theme with deliberate mistakes
+│       ├── lint-dynamic/             # Preset names built with PHP, CSS comments, shared slugs
 │       └── alt-text/content.html     # Post content with every alt-text case
+├── .github/workflows/checks.yml      # Coding standards and tests on every pull request
 ├── docs/                             # Project and design notes
 │   └── images/                       # Diagrams and screenshots used in this README
 ├── phpcs.xml.dist                    # WordPress Coding Standards ruleset
@@ -783,6 +785,8 @@ To add a language, copy the `.pot` to `languages/morbeus-devtools-{locale}.po`, 
 
 ## Development
 
+On every pull request, and on `main` after a merge, GitHub Actions (`.github/workflows/checks.yml`) checks the coding standards and PHP 7.4 compatibility, and runs all the tests below in a fresh WordPress, once with PHP 7.4 and WordPress 6.5 and once with PHP 8.3 and the latest WordPress. The workflow has read-only access and uses no secrets; the actions it uses are pinned to a commit.
+
 The plugin has no runtime dependencies. To check the code against the WordPress Coding Standards, install WPCS as a development tool outside the plugin and run `phpcs` from the plugin folder; it reads `phpcs.xml.dist`:
 
 ```bash
@@ -794,7 +798,7 @@ The Lint tests run inside WordPress with WP-CLI, on a development site where the
 
 ```bash
 wp eval-file wp-content/plugins/morbeus-devtools/tests/lint/test-lint.php
-# Success: All 55 assertions passed.
+# Success: All 57 assertions passed.
 ```
 
 The Alt-text guard tests scan `tests/fixtures/alt-text/content.html`, post content written by the block editor itself, and are read-only too:
@@ -824,14 +828,14 @@ The DevTools page tests need the Lint, Site status and Pre-launch check modules 
 
 ```bash
 wp eval-file wp-content/plugins/morbeus-devtools/tests/admin/test-admin-page.php
-# Success: All 82 assertions passed.
+# Success: All 87 assertions passed.
 ```
 
 The settings tests check validation (presets, memory sizes, points), the effect of each setting on the linter, the pre-launch threshold and both scores, the saved results and their Clear action, the presets offered from the last analysis, Start over with its confirmation step, the Settings view and `uninstall.php` with both choices. They need the Lint and Pre-launch check modules enabled, change the settings while they run and put back the values found before:
 
 ```bash
 wp eval-file wp-content/plugins/morbeus-devtools/tests/settings/test-settings.php
-# Success: All 106 assertions passed.
+# Success: All 113 assertions passed.
 ```
 
 The two tab scripts follow the WordPress JavaScript coding standards (`@wordpress/eslint-plugin`), like the editor script.

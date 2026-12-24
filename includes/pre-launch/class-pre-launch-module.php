@@ -90,7 +90,6 @@ class Pre_Launch_Module extends Module {
 			add_filter( 'morbeus_devtools_admin_tabs', array( $this, 'add_tab' ) );
 			add_action( 'morbeus_devtools_admin_enqueue_' . self::TAB, array( $this, 'enqueue' ) );
 			add_filter( 'site_status_tests', array( $this, 'add_health_tests' ) );
-			add_filter( 'morbeus_devtools_saved_results', array( __CLASS__, 'add_saved_result' ) );
 		}
 
 		if ( did_action( 'rest_api_init' ) ) {
@@ -151,6 +150,8 @@ class Pre_Launch_Module extends Module {
 		$result = array(
 			'home'        => (string) get_option( 'home' ),
 			'environment' => wp_get_environment_type(),
+			// The messages are text in this language.
+			'locale'      => determine_locale(),
 			'timestamp'   => time(),
 			'counts'      => Pre_Launch_Checks::count( $out ),
 			'groups'      => $out,
@@ -186,6 +187,7 @@ class Pre_Launch_Module extends Module {
 	 *
 	 * After a migration the database brings along the result of the old
 	 * address or environment, which says nothing about this one: ignore it.
+	 * The same goes for a result in another language than the current one.
 	 *
 	 * @return array|null
 	 */
@@ -196,6 +198,9 @@ class Pre_Launch_Module extends Module {
 		}
 		// The option, not home_url(), whose scheme follows the current request.
 		if ( get_option( 'home' ) !== $cached['home'] || wp_get_environment_type() !== $cached['environment'] ) {
+			return null;
+		}
+		if ( isset( $cached['locale'] ) && determine_locale() !== $cached['locale'] ) {
 			return null;
 		}
 		return $cached;

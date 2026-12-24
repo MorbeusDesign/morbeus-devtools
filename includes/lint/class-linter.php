@@ -599,6 +599,7 @@ class Linter {
 	 */
 	private function check_unused( Preset_Catalog $own ) {
 		$theme_json = $this->scanner( $this->theme, 'theme.json' );
+		$types      = Preset_Catalog::get_preset_metadata();
 		foreach ( $own->all() as $preset ) {
 			if ( in_array( $preset['type'], self::UNUSED_EXEMPT_TYPES, true ) || $this->is_used( $preset['type'], $preset['slug'] ) ) {
 				continue;
@@ -607,7 +608,7 @@ class Linter {
 			if ( $this->config->allows_unused( $preset['type'], $preset['slug'] ) ) {
 				continue;
 			}
-			$line = $theme_json ? $theme_json->line_of_pattern( $this->slug_pattern( $preset['slug'] ) ) : 0;
+			$line = $theme_json ? $theme_json->line_of_preset( (string) end( $types[ $preset['type'] ]['path'] ), $preset['slug'] ) : 0;
 			if ( 0 === $line ) {
 				// Generated from spacingScale, not written in theme.json.
 				continue;
@@ -758,6 +759,9 @@ class Linter {
 			if ( null === $content ) {
 				return null;
 			}
+			if ( 'css' === strtolower( pathinfo( $relative, PATHINFO_EXTENSION ) ) ) {
+				$content = Markup_Scanner::blank_css_comments( $content );
+			}
 			$this->scanners[ $path ] = new Markup_Scanner( $content );
 		}
 		return $this->scanners[ $path ];
@@ -785,16 +789,6 @@ class Linter {
 
 		/* translators: %s: JSON error message. */
 		return array( null, sprintf( __( 'Invalid JSON: %s.', 'morbeus-devtools' ), $detail ) );
-	}
-
-	/**
-	 * Regular expression that finds the definition of a slug in JSON.
-	 *
-	 * @param string $slug Slug.
-	 * @return string
-	 */
-	private function slug_pattern( $slug ) {
-		return '/"slug"\s*:\s*' . preg_quote( wp_json_encode( (string) $slug ), '/' ) . '/';
 	}
 
 	/**
