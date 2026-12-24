@@ -64,6 +64,7 @@ Only the list of enabled modules and the DevTools settings are stored, in two op
 == Changelog ==
 
 = Unreleased =
+* Site status: while `WP_DEBUG` is off, `WP_DEBUG_LOG` and `WP_DEBUG_DISPLAY` no longer look active: a value that is on is shown in a light pill as "On (WP_DEBUG is off)".
 * Lint: `var(--wp--preset--…)` inside block attributes is recognised; slugs completed by PHP are no longer reported as unknown; blocks with PHP values outside quotes are checked. What cannot be verified is listed (`unverified` in JSON).
 * Lint: a folder that cannot be read is listed as skipped instead of stopping the analysis; the CSV and summary formats warn about skipped files on STDERR.
 * Pre-launch check: `Disallow: /*` and a robots.txt that starts with a byte order mark are recognised as blocking the site; a saved result of another address or environment is ignored after a migration.

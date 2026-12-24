@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-24T14:21:49+00:00\n"
+"POT-Creation-Date: 2026-12-24T14:39:29+00:00\n"
 "Project-Id-Version: Morbeus DevTools 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/MorbeusDesign/morbeus-devtools/issues\n"
 "X-Domain: morbeus-devtools\n"
@@ -1472,63 +1472,69 @@ msgstr ""
 msgid "Note:"
 msgstr ""
 
-#: includes/site-status/class-site-status-view.php:292
+#: includes/site-status/class-site-status-view.php:293
 msgid "Custom file"
 msgstr ""
 
-#: includes/site-status/class-site-status-view.php:313
+#. translators: %s: value of a debug constant, for example "On" or "Custom file". WP_DEBUG is a constant name: do not translate it.
+#: includes/site-status/class-site-status-view.php:319
+#, php-format
+msgid "%s (WP_DEBUG is off)"
+msgstr ""
+
+#: includes/site-status/class-site-status-view.php:333
 msgid "Drop-in active"
 msgstr ""
 
-#: includes/site-status/class-site-status-view.php:315
+#: includes/site-status/class-site-status-view.php:335
 msgid "Not loaded"
 msgstr ""
 
-#: includes/site-status/class-site-status-view.php:317
+#: includes/site-status/class-site-status-view.php:337
 msgid "No drop-in"
 msgstr ""
 
-#: includes/site-status/class-site-status-view.php:321
-#: includes/site-status/class-site-status-view.php:323
+#: includes/site-status/class-site-status-view.php:341
+#: includes/site-status/class-site-status-view.php:343
 msgid "Permalinks"
 msgstr ""
 
-#: includes/site-status/class-site-status-view.php:321
+#: includes/site-status/class-site-status-view.php:341
 msgctxt "permalink structure"
 msgid "Plain"
 msgstr ""
 
-#: includes/site-status/class-site-status-view.php:328
+#: includes/site-status/class-site-status-view.php:348
 msgid "Persistent object cache"
 msgstr ""
 
-#: includes/site-status/class-site-status-view.php:328
+#: includes/site-status/class-site-status-view.php:348
 msgid "Yes"
 msgstr ""
 
-#: includes/site-status/class-site-status-view.php:328
+#: includes/site-status/class-site-status-view.php:348
 msgid "No"
 msgstr ""
 
-#: includes/site-status/class-site-status-view.php:329
+#: includes/site-status/class-site-status-view.php:349
 msgid "Page cache"
 msgstr ""
 
-#: includes/site-status/class-site-status-view.php:344
+#: includes/site-status/class-site-status-view.php:364
 msgctxt "setting state"
 msgid "On"
 msgstr ""
 
-#: includes/site-status/class-site-status-view.php:345
+#: includes/site-status/class-site-status-view.php:365
 msgctxt "setting state"
 msgid "Off"
 msgstr ""
 
-#: includes/site-status/class-site-status-view.php:369
+#: includes/site-status/class-site-status-view.php:389
 msgid "(see the warning in \"What to look at\")"
 msgstr ""
 
-#: includes/site-status/class-site-status-view.php:370
+#: includes/site-status/class-site-status-view.php:390
 msgid "(see the note in \"What to look at\")"
 msgstr ""
 

@@ -402,6 +402,49 @@ $morbeus_devtools_check( false === strpos( $morbeus_devtools_html, '<script>' ) 
 $morbeus_devtools_check( false === strpos( $morbeus_devtools_html, 'javascript:' ), 'hint link is escaped' );
 $morbeus_devtools_check( false !== strpos( $morbeus_devtools_html, 'is-fair' ) && false !== strpos( $morbeus_devtools_html, 'stroke-dasharray="75 100"' ), 'one warning: fair gauge at 75' );
 
+// Core reads WP_DEBUG_LOG and WP_DEBUG_DISPLAY together with WP_DEBUG: with
+// it off, their pills are light and say why. SCRIPT_DEBUG is independent.
+$morbeus_devtools_debug_view = new class() extends Site_Status_Report {
+	/**
+	 * Debug facts to use instead of the real ones.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public $debug = array();
+
+	/**
+	 * Real facts with the chosen debug facts.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	public function collect_facts() {
+		$facts          = parent::collect_facts();
+		$facts['debug'] = array_merge( $facts['debug'], $this->debug );
+		return $facts;
+	}
+};
+// Columns: WP_DEBUG, WP_DEBUG_LOG, WP_DEBUG_DISPLAY, SCRIPT_DEBUG, then the four expected pills.
+$morbeus_devtools_pill_cases = array(
+	array( false, 'off', true, true, 'off:Off', 'off:Off', 'off:On (WP_DEBUG is off)', 'on:On' ),
+	array( false, 'default', false, false, 'off:Off', 'off:On (WP_DEBUG is off)', 'off:Off', 'off:Off' ),
+	array( false, 'custom', true, false, 'off:Off', 'off:Custom file (WP_DEBUG is off)', 'off:On (WP_DEBUG is off)', 'off:Off' ),
+	array( true, 'default', true, false, 'on:On', 'on:On', 'on:On', 'off:Off' ),
+	array( true, 'custom', false, false, 'on:On', 'on:Custom file', 'off:Off', 'off:Off' ),
+);
+foreach ( $morbeus_devtools_pill_cases as $morbeus_devtools_case ) {
+	$morbeus_devtools_debug_view->debug = array_combine( array( 'wp_debug', 'wp_debug_log', 'wp_debug_display', 'script_debug' ), array_slice( $morbeus_devtools_case, 0, 4 ) );
+	ob_start();
+	( new Site_Status_View( $morbeus_devtools_debug_view ) )->render();
+	$morbeus_devtools_html = (string) ob_get_clean();
+	foreach ( array( 'WP_DEBUG', 'WP_DEBUG_LOG', 'WP_DEBUG_DISPLAY', 'SCRIPT_DEBUG' ) as $morbeus_devtools_index => $morbeus_devtools_name ) {
+		$morbeus_devtools_found = preg_match( '#<dt>' . $morbeus_devtools_name . '</dt><dd><span class="morbeus-devtools-pill is-(on|off)">([^<]*)</span>#', $morbeus_devtools_html, $morbeus_devtools_match ) ? $morbeus_devtools_match[1] . ':' . $morbeus_devtools_match[2] : 'no pill';
+		$morbeus_devtools_check(
+			$morbeus_devtools_case[ 4 + $morbeus_devtools_index ] === $morbeus_devtools_found,
+			$morbeus_devtools_name . ' pill with ' . wp_json_encode( $morbeus_devtools_debug_view->debug ) . ': expected ' . $morbeus_devtools_case[ 4 + $morbeus_devtools_index ] . ', got ' . $morbeus_devtools_found
+		);
+	}
+}
+
 wp_set_current_user( 0 );
 
 if ( $morbeus_devtools_state['failures'] ) {

@@ -163,7 +163,7 @@ The styles are a plain stylesheet, `includes/site-status/site-status.css`, loade
 | Summary | Score, rating, number of warnings and notes, environment type (`wp_get_environment_type()`) and development mode (`WP_DEVELOPMENT_MODE`). |
 | Versions | WordPress, PHP and database (MySQL, MariaDB, or SQLite with the SQLite Database Integration plugin). |
 | Theme | Active theme and version, parent theme for child themes, block or classic theme, `version` of the theme's `theme.json` (the child's file wins, as in core). |
-| Debugging | `WP_DEBUG`, `WP_DEBUG_LOG`, `WP_DEBUG_DISPLAY`, `SCRIPT_DEBUG`. |
+| Debugging | `WP_DEBUG`, `WP_DEBUG_LOG`, `WP_DEBUG_DISPLAY`, `SCRIPT_DEBUG`. WordPress reads `WP_DEBUG_LOG` and `WP_DEBUG_DISPLAY` together with `WP_DEBUG`: while that is off, a value that is on appears in a light pill as *On (WP_DEBUG is off)*. |
 | Permalinks and caching | Permalink structure, persistent object cache, page cache drop-in (`WP_CACHE` and `advanced-cache.php`) and PHP OPcache. |
 
 The hints explain what deserves attention. Warnings come first, then notes; when nothing is wrong the summary says *No problems found*.
@@ -810,7 +810,7 @@ The Site status tests check every hint on hand-made facts, read the real facts o
 
 ```bash
 wp eval-file wp-content/plugins/morbeus-devtools/tests/site-status/test-site-status.php
-# Success: All 78 assertions passed.
+# Success: All 98 assertions passed.
 ```
 
 The Pre-launch check tests try every check on hand-made input (robots.txt parsing, keys and salts, permissions, PHP end of life, thresholds), then run the real checks once and verify that no absolute path or key value reaches the output. They make two loopback requests and change nothing:
