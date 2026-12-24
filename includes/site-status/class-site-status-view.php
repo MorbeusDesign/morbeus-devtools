@@ -282,24 +282,44 @@ class Site_Status_View {
 	/**
 	 * Rows of the debugging group.
 	 *
+	 * WP_DEBUG_LOG and WP_DEBUG_DISPLAY depend on WP_DEBUG, SCRIPT_DEBUG does not.
+	 *
 	 * @param array<string, mixed> $debug Debug facts.
 	 * @return array<int, array{0: string, 1: string, 2: string, 3: string}>
 	 */
 	private function debug_rows( array $debug ) {
-		if ( 'default' === $debug['wp_debug_log'] ) {
-			$log = $this->flag( 'wp_debug_log', 'WP_DEBUG_LOG', true );
-		} elseif ( 'custom' === $debug['wp_debug_log'] ) {
-			$log = array( 'wp_debug_log', 'WP_DEBUG_LOG', __( 'Custom file', 'morbeus-devtools' ), 'on' );
-		} else {
-			$log = $this->flag( 'wp_debug_log', 'WP_DEBUG_LOG', false );
+		$log = $this->flag( 'wp_debug_log', 'WP_DEBUG_LOG', 'off' !== $debug['wp_debug_log'] );
+		if ( 'custom' === $debug['wp_debug_log'] ) {
+			$log[2] = __( 'Custom file', 'morbeus-devtools' );
 		}
+		$display = $this->flag( 'wp_debug_display', 'WP_DEBUG_DISPLAY', $debug['wp_debug_display'] );
 
 		return array(
 			$this->flag( 'wp_debug', 'WP_DEBUG', $debug['wp_debug'] ),
-			$log,
-			$this->flag( 'wp_debug_display', 'WP_DEBUG_DISPLAY', $debug['wp_debug_display'] ),
+			$debug['wp_debug'] ? $log : $this->without_debug( $log ),
+			$debug['wp_debug'] ? $display : $this->without_debug( $display ),
 			$this->flag( 'script_debug', 'SCRIPT_DEBUG', $debug['script_debug'] ),
 		);
+	}
+
+	/**
+	 * Row of a flag that depends on WP_DEBUG, while WP_DEBUG is off.
+	 *
+	 * The value is kept, because it applies as soon as WP_DEBUG is turned on,
+	 * but the pill is light and gives the reason. The text does not claim "no
+	 * effect": wp_die() reads WP_DEBUG_DISPLAY alone when it answers a JSON
+	 * request after a fatal error.
+	 *
+	 * @param array{0: string, 1: string, 2: string, 3: string} $row Row, see render_rows().
+	 * @return array{0: string, 1: string, 2: string, 3: string}
+	 */
+	private function without_debug( array $row ) {
+		if ( 'on' === $row[3] ) {
+			/* translators: %s: value of a debug constant, for example "On" or "Custom file". WP_DEBUG is a constant name: do not translate it. */
+			$row[2] = sprintf( __( '%s (WP_DEBUG is off)', 'morbeus-devtools' ), $row[2] );
+			$row[3] = 'off';
+		}
+		return $row;
 	}
 
 	/**

@@ -136,7 +136,8 @@
 
 .morbeus-devtools-rows > div {
 	display: flex;
-	gap: 12px;
+	flex-wrap: wrap;
+	gap: 4px 12px;
 	align-items: center;
 	justify-content: space-between;
 	min-height: 28px;
@@ -153,8 +154,10 @@
 	color: var(--mddt-text);
 }
 
+/* The auto margin keeps a value that does not fit next to its label on the right of its own line. */
 .morbeus-devtools-rows dd {
 	margin: 0;
+	margin-inline-start: auto;
 	text-align: end;
 	color: var(--mddt-muted);
 }
