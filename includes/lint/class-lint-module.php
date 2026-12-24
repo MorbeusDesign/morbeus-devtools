@@ -9,6 +9,7 @@ namespace Morbeus_DevTools\Modules\Lint;
 
 use Morbeus_DevTools\Admin_Page;
 use Morbeus_DevTools\Module;
+use Morbeus_DevTools\Options;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -64,8 +65,13 @@ class Lint_Module extends Module {
 
 		if ( is_admin() ) {
 			$admin->register_admin();
-			add_filter( 'morbeus_devtools_saved_results', array( __CLASS__, 'add_saved_result' ) );
 		}
+
+		// The presets you keep change the result: update the saved analysis.
+		add_action( 'add_option_' . Options::OPTION, array( __CLASS__, 'refresh_saved_result' ), 10, 0 );
+		add_action( 'update_option_' . Options::OPTION, array( __CLASS__, 'settings_updated' ), 10, 2 );
+		add_action( 'delete_option_' . Options::OPTION, array( __CLASS__, 'refresh_saved_result' ), 10, 0 );
+
 		add_filter( 'morbeus_devtools_pre_launch_checks', array( $admin, 'add_pre_launch_check' ) );
 
 		if ( did_action( 'rest_api_init' ) ) {
@@ -116,6 +122,32 @@ class Lint_Module extends Module {
 			'detail'   => $cached['age'],
 			'url'      => $url,
 		);
+	}
+
+	/**
+	 * Updates the saved analysis when the presets you keep change. Hooked to
+	 * update_option_{settings}.
+	 *
+	 * @param mixed $old_value Settings before.
+	 * @param mixed $value     Settings after.
+	 * @return void
+	 */
+	public static function settings_updated( $old_value, $value ) {
+		$before = is_array( $old_value ) && isset( $old_value['lint_allow_unused'] ) ? $old_value['lint_allow_unused'] : array();
+		$after  = is_array( $value ) && isset( $value['lint_allow_unused'] ) ? $value['lint_allow_unused'] : array();
+		if ( $before !== $after ) {
+			self::refresh_saved_result();
+		}
+	}
+
+	/**
+	 * Runs the saved analysis again, if there is one.
+	 *
+	 * @return void
+	 */
+	public static function refresh_saved_result() {
+		self::load_engine();
+		Lint_Runner::refresh_cached();
 	}
 
 	/**

@@ -234,13 +234,12 @@ delete_option( Options::OPTION );
 /*
  * Saved results.
  */
-add_filter( 'morbeus_devtools_saved_results', array( Lint_Module::class, 'add_saved_result' ) );
-add_filter( 'morbeus_devtools_saved_results', array( Pre_Launch_Module::class, 'add_saved_result' ) );
+( new Settings( new Module_Registry() ) )->register();
 delete_transient( Lint_Runner::TRANSIENT );
 delete_transient( Pre_Launch_Module::TRANSIENT );
 
 $morbeus_devtools_results = Settings::saved_results();
-$morbeus_devtools_check( array( 'lint', 'pre-launch' ) === array_keys( $morbeus_devtools_results ), 'Lint and Pre-launch list their saved result' );
+$morbeus_devtools_check( array( 'lint', 'pre-launch' ) === array_keys( $morbeus_devtools_results ), 'Lint and Pre-launch list their saved result, also when the module is disabled' );
 $morbeus_devtools_check( null === $morbeus_devtools_results['lint']['time'] && null === $morbeus_devtools_results['pre-launch']['time'], 'no time without a result' );
 
 $morbeus_devtools_now = time() - 2 * HOUR_IN_SECONDS;
@@ -356,8 +355,8 @@ $morbeus_devtools_theme_result = Lint_Runner::build_result(
 	time() - 60
 );
 $morbeus_devtools_check( array( 'color|accent-9', 'gradient|gradient-1' ) === $morbeus_devtools_theme_result['unused'], 'the runner stores the unused presets' );
-set_transient( Lint_Runner::TRANSIENT, $morbeus_devtools_theme_result, HOUR_IN_SECONDS );
 update_option( Options::OPTION, array( 'lint_allow_unused' => array( 'gradient-1' ) ) );
+set_transient( Lint_Runner::TRANSIENT, $morbeus_devtools_theme_result, HOUR_IN_SECONDS );
 ob_start();
 $morbeus_devtools_settings->render_tab();
 $morbeus_devtools_html = (string) ob_get_clean();
@@ -373,6 +372,48 @@ delete_transient( Lint_Runner::TRANSIENT );
 ob_start();
 $morbeus_devtools_settings_lint->render_tab();
 $morbeus_devtools_check( false !== strpos( (string) ob_get_clean(), 'Run an analysis in the' ), 'without an analysis the view says how to get the list' );
+
+/*
+ * Rows of disabled modules.
+ */
+update_option( Module_Registry::OPTION, array( 'pre-launch' ) );
+ob_start();
+$morbeus_devtools_settings_lint->render_tab();
+$morbeus_devtools_html = (string) ob_get_clean();
+$morbeus_devtools_check( false === strpos( $morbeus_devtools_html, 'name="result" value="lint"' ) && false !== strpos( $morbeus_devtools_html, 'name="result" value="pre-launch"' ), 'a disabled module without a saved result has no row' );
+set_transient( Lint_Runner::TRANSIENT, $morbeus_devtools_theme_result, HOUR_IN_SECONDS );
+ob_start();
+$morbeus_devtools_settings_lint->render_tab();
+$morbeus_devtools_check( false !== strpos( (string) ob_get_clean(), 'name="result" value="lint"' ), 'the saved result of a disabled module can be cleared' );
+update_option( Module_Registry::OPTION, array( 'lint', 'pre-launch' ) );
+
+/*
+ * The saved analysis follows the presets you keep.
+ */
+delete_option( Options::OPTION );
+if ( is_wp_error( ( new Lint_Runner() )->run_active_theme() ) ) {
+	WP_CLI::error( 'The active theme needs a theme.json.' );
+}
+$morbeus_devtools_unused = Lint_Runner::get_cached()['unused'];
+if ( $morbeus_devtools_unused && ! Lint_Config::from_theme_dir( get_stylesheet_directory() )->has_allow_unused_in_file() ) {
+	$morbeus_devtools_kept = $morbeus_devtools_unused[0];
+	update_option( Options::OPTION, array( 'lint_allow_unused' => array( $morbeus_devtools_kept ) ) );
+	$morbeus_devtools_check( ! in_array( $morbeus_devtools_kept, Lint_Runner::get_cached()['unused'], true ), 'keeping a preset for the first time updates the saved analysis' );
+	update_option( Options::OPTION, array( 'lint_allow_unused' => array( 'nothing-like-it' ) ) );
+	$morbeus_devtools_check( in_array( $morbeus_devtools_kept, Lint_Runner::get_cached()['unused'], true ), 'changing the list updates the saved analysis' );
+	update_option( Options::OPTION, array( 'lint_allow_unused' => array( $morbeus_devtools_kept ) ) );
+	delete_option( Options::OPTION );
+	$morbeus_devtools_check( in_array( $morbeus_devtools_kept, Lint_Runner::get_cached()['unused'], true ), 'resetting the settings updates the saved analysis' );
+} else {
+	WP_CLI::warning( 'Skipped 3 assertions: they need an active theme with an unused preset and no "allowUnused" of its own.' );
+}
+update_option( Options::OPTION, array( 'memory_limit' => '512M' ) );
+set_transient( Lint_Runner::TRANSIENT, $morbeus_devtools_theme_result, HOUR_IN_SECONDS );
+update_option( Options::OPTION, array( 'memory_limit' => '128M' ) );
+$morbeus_devtools_check( Lint_Runner::get_cached()['time'] === $morbeus_devtools_theme_result['time'], 'a saved analysis survives other settings' );
+delete_transient( Lint_Runner::TRANSIENT );
+update_option( Options::OPTION, array( 'lint_allow_unused' => array( 'x' ) ) );
+$morbeus_devtools_check( null === Lint_Runner::get_cached(), 'saving the settings does not start a first analysis' );
 
 /*
  * Start over.
