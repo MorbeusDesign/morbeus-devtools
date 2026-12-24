@@ -64,6 +64,11 @@ $morbeus_devtools_check( ! Checks::robots_blocks_all( "User-agent: BadBot\nDisal
 $morbeus_devtools_check( Checks::robots_blocks_all( "User-agent: Googlebot\nUser-agent: *\nDisallow: /\n" ), 'robots: group with several agents including *' );
 $morbeus_devtools_check( ! Checks::robots_blocks_all( "User-agent: *\nDisallow: /\nAllow: /\n" ), 'robots: Allow: / lifts the block' );
 $morbeus_devtools_check( ! Checks::robots_blocks_all( '' ), 'robots: empty file does not block' );
+$morbeus_devtools_check( Checks::robots_blocks_all( "User-agent: *\nDisallow: /*\n" ), 'robots: Disallow: /* blocks all' );
+$morbeus_devtools_check( Checks::robots_blocks_all( "User-agent: *\nDisallow: *\n" ), 'robots: Disallow: * blocks all' );
+$morbeus_devtools_check( ! Checks::robots_blocks_all( "User-agent: *\nDisallow: /*.pdf\n" ), 'robots: a pattern for some files does not block all' );
+$morbeus_devtools_check( ! Checks::robots_blocks_all( "User-agent: *\nDisallow: /\nAllow: /*\n" ), 'robots: Allow: /* lifts the block' );
+$morbeus_devtools_check( Checks::robots_blocks_all( "\xEF\xBB\xBFUser-agent: *\nDisallow: /\n" ), 'robots: a byte order mark does not hide the first line' );
 
 $morbeus_devtools_ok_robots = array(
 	'code' => 200,

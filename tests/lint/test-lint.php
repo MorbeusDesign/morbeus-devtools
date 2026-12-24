@@ -6,9 +6,9 @@
  *
  *     wp eval-file wp-content/plugins/morbeus-devtools/tests/lint/test-lint.php
  *
- * Read-only: it lints the fixture theme in tests/fixtures/lint-fixture in
- * place and touches neither the database nor the installed themes. Exits with
- * code 1 when an assertion fails.
+ * It lints the fixture themes in tests/fixtures in place and touches neither
+ * the database nor the installed themes. One test makes a small folder in the
+ * temporary directory and removes it. Exits with code 1 when an assertion fails.
  *
  * @package Morbeus_DevTools
  */
@@ -27,7 +27,9 @@ require_once $morbeus_devtools_lint_dir . 'class-lint-config.php';
 require_once $morbeus_devtools_lint_dir . 'class-preset-catalog.php';
 require_once $morbeus_devtools_lint_dir . 'class-markup-scanner.php';
 require_once $morbeus_devtools_lint_dir . 'class-linter.php';
+require_once $morbeus_devtools_lint_dir . 'class-lint-command.php';
 
+use Morbeus_DevTools\Modules\Lint\Lint_Command;
 use Morbeus_DevTools\Modules\Lint\Lint_Config;
 use Morbeus_DevTools\Modules\Lint\Linter;
 use Morbeus_DevTools\Modules\Lint\Markup_Scanner;
@@ -148,6 +150,89 @@ $morbeus_devtools_check( 'color' === $morbeus_devtools_refs[0]['type'] && 'x-y' 
 $morbeus_devtools_check( 'font-size' === $morbeus_devtools_refs[1]['type'] && 'x-large' === $morbeus_devtools_refs[1]['slug'] && 3 === $morbeus_devtools_refs[1]['line'], 'CSS variable reference with hyphenated type and slug' );
 $morbeus_devtools_check( '#aabbcc' === Preset_Catalog::normalize_value( ' #ABC ' ), 'short hex is expanded' );
 $morbeus_devtools_check( 'font-primary' === Preset_Catalog::normalize_slug( 'fontPrimary' ), 'slugs compare in kebab case' );
+
+// ---------------------------------------------------------------------------
+// Values built with PHP, escaped attributes and attributes that cannot be read.
+// ---------------------------------------------------------------------------
+$morbeus_devtools_dynamic = array(
+	'slug' => 'lint-dynamic',
+	'dir'  => dirname( __DIR__ ) . '/fixtures/lint-dynamic',
+);
+$morbeus_devtools_result  = ( new Linter( $morbeus_devtools_dynamic, null, new Lint_Config(), $morbeus_devtools_all ) )->run();
+$morbeus_devtools_f       = $morbeus_devtools_result['findings'];
+$morbeus_devtools_unused  = wp_list_pluck( $morbeus_devtools_find( $morbeus_devtools_f, 'unused-presets', 'lint-dynamic/theme.json' ), 'message' );
+$morbeus_devtools_pattern = 'lint-dynamic/patterns/dynamic.php';
+
+$morbeus_devtools_check( ! preg_grep( '/"brand"/', $morbeus_devtools_unused ), 'var() escaped in block attributes counts as a use' );
+$morbeus_devtools_hit = $morbeus_devtools_find( $morbeus_devtools_f, 'unknown-presets', 'lint-dynamic/templates/index.html', '"nowhere"' );
+$morbeus_devtools_check( 1 === count( $morbeus_devtools_hit ) && 1 === $morbeus_devtools_hit[0]['line'], 'unknown var() escaped in block attributes is an error on its line' );
+$morbeus_devtools_check( ! $morbeus_devtools_find( $morbeus_devtools_f, 'unknown-presets', $morbeus_devtools_pattern, 'tone' ), 'a slug completed by PHP is not an unknown preset' );
+$morbeus_devtools_check( ! preg_grep( '/"tone-1"/', $morbeus_devtools_unused ), 'a preset that a PHP-built slug may refer to is not unused' );
+$morbeus_devtools_check( (bool) preg_grep( '/"tonic"/', $morbeus_devtools_unused ), 'a preset that does not begin like the PHP-built slug is still unused' );
+$morbeus_devtools_check( 1 === count( $morbeus_devtools_find( $morbeus_devtools_f, 'unknown-presets', $morbeus_devtools_pattern, '"nope"' ) ), 'a PHP value outside quotes does not hide the block' );
+$morbeus_devtools_check( 1 === count( $morbeus_devtools_find( $morbeus_devtools_f, 'unknown-presets', $morbeus_devtools_pattern, '"nada"' ) ), 'PHP that prints whole attributes does not hide the block' );
+$morbeus_devtools_check(
+	isset( $morbeus_devtools_result['unverified'] ) && array( $morbeus_devtools_pattern . ':8', $morbeus_devtools_pattern . ':9', $morbeus_devtools_pattern . ':17' ) === $morbeus_devtools_result['unverified'],
+	'PHP-built slugs and unreadable attributes are listed as not verified: ' . wp_json_encode( isset( $morbeus_devtools_result['unverified'] ) ? $morbeus_devtools_result['unverified'] : null )
+);
+
+$morbeus_devtools_scanner = new Markup_Scanner( "'var(--wp--preset--color--' . \$slug . ')'\n'var:preset|color|tone-' . \$n\nvar(--wp--preset--color--tone)" );
+$morbeus_devtools_refs    = $morbeus_devtools_scanner->find_variable_references();
+$morbeus_devtools_check( array( true, true, false ) === array_column( wp_list_sort( $morbeus_devtools_refs, 'line' ), 'dynamic' ), 'slugs built by joining PHP strings are dynamic' );
+
+// A folder that cannot be read. Root can read everything and Windows has no such permission.
+if ( function_exists( 'posix_geteuid' ) && 0 !== posix_geteuid() ) {
+	$morbeus_devtools_temp = get_temp_dir() . 'morbeus-devtools-' . wp_generate_password( 8, false );
+	mkdir( $morbeus_devtools_temp . '/private', 0755, true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir
+	file_put_contents( $morbeus_devtools_temp . '/theme.json', '{"version":3}' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+	chmod( $morbeus_devtools_temp . '/private', 0000 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod
+	try {
+		$morbeus_devtools_result = ( new Linter(
+			array(
+				'slug' => 'temp',
+				'dir'  => $morbeus_devtools_temp,
+			),
+			null,
+			new Lint_Config(),
+			$morbeus_devtools_all
+		) )->run();
+	} catch ( Exception $morbeus_devtools_exception ) {
+		$morbeus_devtools_result = array( 'skipped' => array( get_class( $morbeus_devtools_exception ) ) );
+	}
+	$morbeus_devtools_check( array( 'temp/private' ) === $morbeus_devtools_result['skipped'], 'an unreadable folder is listed as skipped: ' . wp_json_encode( $morbeus_devtools_result['skipped'] ) );
+	chmod( $morbeus_devtools_temp . '/private', 0755 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod
+	rmdir( $morbeus_devtools_temp . '/private' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
+	wp_delete_file( $morbeus_devtools_temp . '/theme.json' );
+	rmdir( $morbeus_devtools_temp ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
+} else {
+	WP_CLI::log( 'Skipped: the unreadable folder test needs a user other than root.' );
+}
+
+// ---------------------------------------------------------------------------
+// Every format says what was not checked; CSV rows and the summary line stay clean.
+// ---------------------------------------------------------------------------
+$morbeus_devtools_output = new ReflectionMethod( Lint_Command::class, 'output' );
+$morbeus_devtools_output->setAccessible( true );
+$morbeus_devtools_logger = WP_CLI::get_logger();
+$morbeus_devtools_result = array(
+	'findings'      => array(),
+	'files_checked' => 1,
+	'skipped'       => array( 'temp/templates/big.html' ),
+	'unverified'    => array( 'temp/patterns/a.php:3' ),
+);
+foreach ( array( 'table', 'csv', 'summary', 'json' ) as $morbeus_devtools_format ) {
+	$morbeus_devtools_capture = new WP_CLI\Loggers\Execution();
+	WP_CLI::set_logger( $morbeus_devtools_capture );
+	$morbeus_devtools_capture->ob_start();
+	$morbeus_devtools_output->invoke( new Lint_Command(), $morbeus_devtools_result, 'temp', $morbeus_devtools_format );
+	$morbeus_devtools_capture->ob_end();
+	WP_CLI::set_logger( $morbeus_devtools_logger );
+
+	$morbeus_devtools_where = 'json' === $morbeus_devtools_format ? 'stdout' : 'stderr';
+	$morbeus_devtools_other = 'json' === $morbeus_devtools_format ? 'stderr' : 'stdout';
+	$morbeus_devtools_check( false !== strpos( $morbeus_devtools_capture->$morbeus_devtools_where, 'big.html' ) && false !== strpos( $morbeus_devtools_capture->$morbeus_devtools_where, 'a.php:3' ), $morbeus_devtools_format . ' names skipped files and places not verified' );
+	$morbeus_devtools_check( false === strpos( $morbeus_devtools_capture->$morbeus_devtools_other, 'big.html' ), $morbeus_devtools_format . ' keeps them out of ' . $morbeus_devtools_other );
+}
 
 // ---------------------------------------------------------------------------
 // Report.

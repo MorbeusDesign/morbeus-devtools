@@ -88,6 +88,14 @@ class Linter {
 	private $skipped = array();
 
 	/**
+	 * Places that were read but could not be checked, as "file:line":
+	 * preset slugs built with PHP and block attributes that are not JSON.
+	 *
+	 * @var string[]
+	 */
+	private $unverified = array();
+
+	/**
 	 * File contents cache, keyed by absolute path (null when skipped).
 	 *
 	 * @var array<string,string|null>
@@ -110,6 +118,14 @@ class Linter {
 	 * @var array<string,bool>|null
 	 */
 	private $used = null;
+
+	/**
+	 * Beginnings of preset slugs that PHP completes, such as "accent-" in
+	 * accent-<?php echo $n; ?>, as "type|start" (filled with $used).
+	 *
+	 * @var array<string,bool>
+	 */
+	private $used_starts = array();
 
 	/**
 	 * Presets reported by unused-presets, as "type|slug", so that the
@@ -147,16 +163,20 @@ class Linter {
 	 * @return array {
 	 *     @type array[]  $findings      Each with level, rule, file, line, message.
 	 *     @type int      $files_checked Number of theme files linted.
-	 *     @type string[] $skipped       Files that were not read.
+	 *     @type string[] $skipped       Files and folders that were not read.
+	 *     @type string[] $unverified    Places that could not be checked, as "file:line".
+	 *     @type string[] $unused        Unused presets, as "type|slug".
 	 * }
 	 */
 	public function run() {
-		$this->findings = array();
-		$this->skipped  = array();
-		$this->used     = null;
+		$this->findings    = array();
+		$this->skipped     = array();
+		$this->unverified  = array();
+		$this->used        = null;
+		$this->used_starts = array();
 
-		$files        = $this->list_files( $this->theme['dir'], true );
-		$parent_files = $this->parent ? $this->list_files( $this->parent['dir'], false ) : array();
+		$files        = $this->list_files( $this->theme, true );
+		$parent_files = $this->parent ? $this->list_files( $this->parent, false ) : array();
 		$this->files  = array(
 			'theme'  => $files,
 			'parent' => $parent_files,
@@ -260,6 +280,7 @@ class Linter {
 			'findings'      => $findings,
 			'files_checked' => count( array_unique( array_merge( $markup, $css, $json ) ) ),
 			'skipped'       => array_values( array_unique( $this->skipped ) ),
+			'unverified'    => array_values( array_unique( $this->unverified ) ),
 			'unused'        => array_values( array_unique( $this->unused ) ),
 		);
 	}
@@ -377,13 +398,12 @@ class Linter {
 			}
 		}
 
-		$used    = $this->get_used_references();
 		$missing = array();
 		foreach ( $own->all() as $preset ) {
 			if ( null !== $preset['block'] || ! in_array( $preset['type'], self::VARIATION_COMPLETE_TYPES, true ) || empty( $restated[ $preset['type'] ] ) ) {
 				continue;
 			}
-			if ( $variation->has( $preset['type'], $preset['slug'] ) || ! isset( $used[ $preset['type'] . '|' . Preset_Catalog::normalize_slug( $preset['slug'] ) ] ) ) {
+			if ( $variation->has( $preset['type'], $preset['slug'] ) || ! $this->is_used( $preset['type'], $preset['slug'] ) ) {
 				continue;
 			}
 			$missing[ $preset['type'] ][] = $preset['slug'];
@@ -429,8 +449,14 @@ class Linter {
 		$blocks     = $is_markup ? $scanner->scan_blocks() : array(
 			'references' => array(),
 			'literals'   => array(),
+			'unreadable' => array(),
 		);
 		$references = array_merge( $references, $blocks['references'] );
+		$unverified = array_merge( $blocks['unreadable'], wp_list_pluck( wp_list_filter( $references, array( 'dynamic' => true ) ), 'line' ) );
+		sort( $unverified );
+		foreach ( $unverified as $line ) {
+			$this->unverified[] = $this->theme['slug'] . '/' . $relative . ':' . $line;
+		}
 		if ( $scanner->failed() ) {
 			$this->skipped[] = $this->theme['slug'] . '/' . $relative;
 		}
@@ -439,6 +465,10 @@ class Linter {
 			$types   = Preset_Catalog::get_preset_metadata();
 			$unknown = array();
 			foreach ( $references as $reference ) {
+				// The full slug is known only when the code runs.
+				if ( $reference['dynamic'] ) {
+					continue;
+				}
 				if ( isset( $types[ $reference['type'] ] ) && $known->has( $reference['type'], $reference['slug'] ) ) {
 					continue;
 				}
@@ -526,11 +556,39 @@ class Linter {
 			$blocks     = $scanner->scan_blocks();
 			$references = array_merge( $scanner->find_variable_references(), $scanner->find_class_references(), $blocks['references'] );
 			foreach ( $references as $reference ) {
-				$this->used[ $reference['type'] . '|' . Preset_Catalog::normalize_slug( $reference['slug'] ) ] = true;
+				if ( empty( $reference['dynamic'] ) ) {
+					$this->used[ $reference['type'] . '|' . Preset_Catalog::normalize_slug( $reference['slug'] ) ] = true;
+				} elseif ( '' !== $reference['slug'] ) {
+					$end = '-' === substr( $reference['slug'], -1 ) ? '-' : '';
+
+					$this->used_starts[ $reference['type'] . '|' . Preset_Catalog::normalize_slug( $reference['slug'] ) . $end ] = true;
+				}
 			}
 		}
 
 		return $this->used;
+	}
+
+	/**
+	 * Whether a file references a preset, or builds a slug with PHP that
+	 * begins like it and so may reference it.
+	 *
+	 * @param string $type Preset type.
+	 * @param string $slug Preset slug.
+	 * @return bool
+	 */
+	private function is_used( $type, $slug ) {
+		$used = $this->get_used_references();
+		$key  = $type . '|' . Preset_Catalog::normalize_slug( $slug );
+		if ( isset( $used[ $key ] ) ) {
+			return true;
+		}
+		foreach ( array_keys( $this->used_starts ) as $start ) {
+			if ( 0 === strpos( $key, $start ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -540,10 +598,9 @@ class Linter {
 	 * @return void
 	 */
 	private function check_unused( Preset_Catalog $own ) {
-		$used       = $this->get_used_references();
 		$theme_json = $this->scanner( $this->theme, 'theme.json' );
 		foreach ( $own->all() as $preset ) {
-			if ( in_array( $preset['type'], self::UNUSED_EXEMPT_TYPES, true ) || isset( $used[ $preset['type'] . '|' . Preset_Catalog::normalize_slug( $preset['slug'] ) ] ) ) {
+			if ( in_array( $preset['type'], self::UNUSED_EXEMPT_TYPES, true ) || $this->is_used( $preset['type'], $preset['slug'] ) ) {
 				continue;
 			}
 			// Kept on purpose: listed in "allowUnused" or in the DevTools settings.
@@ -572,23 +629,28 @@ class Linter {
 	 * Lists the regular files of a theme, relative to its root.
 	 *
 	 * Skips dot directories, node_modules, vendor, symbolic links and, for the
-	 * linted theme, the ignore patterns of the configuration.
+	 * linted theme, the ignore patterns of the configuration. Folders that
+	 * cannot be read are added to the skipped files.
 	 *
-	 * @param string $dir          Theme root.
-	 * @param bool   $apply_ignore Whether to apply the ignore patterns.
+	 * @param array $theme        Theme (slug and dir).
+	 * @param bool  $apply_ignore Whether to apply the ignore patterns.
 	 * @return string[] Relative paths with forward slashes, sorted.
 	 */
-	private function list_files( $dir, $apply_ignore ) {
-		$root  = realpath( $dir );
+	private function list_files( array $theme, $apply_ignore ) {
+		$root  = realpath( $theme['dir'] );
 		$files = array();
 		if ( false === $root || ! is_dir( $root ) ) {
+			return $files;
+		}
+		if ( ! is_readable( $root ) ) {
+			$this->skipped[] = $theme['slug'];
 			return $files;
 		}
 
 		$directory = new \RecursiveDirectoryIterator( $root, \FilesystemIterator::SKIP_DOTS | \FilesystemIterator::CURRENT_AS_FILEINFO );
 		$filter    = new \RecursiveCallbackFilterIterator(
 			$directory,
-			function ( $file ) {
+			function ( $file ) use ( $root, $theme, $apply_ignore ) {
 				/**
 				 * Current entry.
 				 *
@@ -599,14 +661,24 @@ class Linter {
 				}
 				if ( $file->isDir() ) {
 					$name = $file->getFilename();
-					return '.' !== $name[0] && ! in_array( $name, self::SKIP_DIRS, true );
+					if ( '.' === $name[0] || in_array( $name, self::SKIP_DIRS, true ) ) {
+						return false;
+					}
+					if ( ! $file->isReadable() ) {
+						$relative = self::relative_path( $file, $root );
+						if ( ! $apply_ignore || ! $this->config->is_ignored( $relative ) ) {
+							$this->skipped[] = $theme['slug'] . '/' . $relative;
+						}
+						return false;
+					}
+					return true;
 				}
 				return $file->isFile();
 			}
 		);
 
 		foreach ( new \RecursiveIteratorIterator( $filter ) as $file ) {
-			$relative = str_replace( '\\', '/', substr( $file->getPathname(), strlen( $root ) + 1 ) );
+			$relative = self::relative_path( $file, $root );
 			if ( $apply_ignore && $this->config->is_ignored( $relative ) ) {
 				continue;
 			}
@@ -615,6 +687,17 @@ class Linter {
 
 		sort( $files );
 		return $files;
+	}
+
+	/**
+	 * Path of a file relative to the theme root, with forward slashes.
+	 *
+	 * @param \SplFileInfo $file File.
+	 * @param string       $root Real path of the theme root.
+	 * @return string
+	 */
+	private static function relative_path( \SplFileInfo $file, $root ) {
+		return str_replace( '\\', '/', substr( $file->getPathname(), strlen( $root ) + 1 ) );
 	}
 
 	/**

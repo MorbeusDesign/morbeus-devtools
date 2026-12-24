@@ -149,6 +149,7 @@ class Pre_Launch_Module extends Module {
 		}
 
 		$result = array(
+			'home'        => (string) get_option( 'home' ),
 			'environment' => wp_get_environment_type(),
 			'timestamp'   => time(),
 			'counts'      => Pre_Launch_Checks::count( $out ),
@@ -166,7 +167,8 @@ class Pre_Launch_Module extends Module {
 	 * @return array
 	 */
 	public static function add_saved_result( $results ) {
-		$cached = self::get_cached();
+		// A result of another address is listed too, so that it can be cleared.
+		$cached = self::get_stored();
 
 		$results['pre-launch'] = array(
 			'label'  => __( 'Pre-launch check', 'morbeus-devtools' ),
@@ -180,11 +182,31 @@ class Pre_Launch_Module extends Module {
 	}
 
 	/**
-	 * Last result, or null.
+	 * Last result of this site, or null.
+	 *
+	 * After a migration the database brings along the result of the old
+	 * address or environment, which says nothing about this one: ignore it.
 	 *
 	 * @return array|null
 	 */
 	public static function get_cached() {
+		$cached = self::get_stored();
+		if ( null === $cached || ! isset( $cached['home'], $cached['environment'] ) ) {
+			return null;
+		}
+		// The option, not home_url(), whose scheme follows the current request.
+		if ( get_option( 'home' ) !== $cached['home'] || wp_get_environment_type() !== $cached['environment'] ) {
+			return null;
+		}
+		return $cached;
+	}
+
+	/**
+	 * Stored result, whichever address it belongs to, or null.
+	 *
+	 * @return array|null
+	 */
+	private static function get_stored() {
 		$cached = get_transient( self::TRANSIENT );
 		if ( ! is_array( $cached ) || ! isset( $cached['timestamp'], $cached['counts'], $cached['groups'] ) || ! is_array( $cached['counts'] ) || ! is_array( $cached['groups'] ) ) {
 			return null;

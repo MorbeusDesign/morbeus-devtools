@@ -207,6 +207,12 @@ class Lint_Command {
 			$result['files_checked']
 		);
 
+		// JSON lists these in its own keys. In the other formats the warnings go
+		// to STDERR, so they never mix with the CSV rows or the summary line.
+		if ( 'json' !== $format ) {
+			$this->warn_incomplete( $result );
+		}
+
 		if ( 'json' === $format ) {
 			\WP_CLI::line(
 				wp_json_encode(
@@ -216,6 +222,7 @@ class Lint_Command {
 						'errors'        => $errors,
 						'warnings'      => $warns,
 						'skipped'       => array_map( array( $this, 'clean' ), $result['skipped'] ),
+						'unverified'    => array_map( array( $this, 'clean' ), $result['unverified'] ),
 						'findings'      => array_map(
 							function ( $finding ) {
 								$finding['line'] = (int) $finding['line'];
@@ -232,10 +239,6 @@ class Lint_Command {
 		} elseif ( 'summary' === $format ) {
 			\WP_CLI::line( $summary );
 		} else {
-			foreach ( $result['skipped'] as $file ) {
-				/* translators: %s: file path relative to the themes directory. */
-				\WP_CLI::warning( sprintf( __( '%s was skipped or only partly scanned: it is unreadable, larger than 1 MB or too complex to parse.', 'morbeus-devtools' ), $this->clean( $file ) ) );
-			}
 			if ( $findings ) {
 				\WP_CLI\Utils\format_items( 'table', $findings, array( 'level', 'rule', 'file', 'line', 'message' ) );
 			}
@@ -250,6 +253,23 @@ class Lint_Command {
 
 		if ( $errors ) {
 			\WP_CLI::halt( 1 );
+		}
+	}
+
+	/**
+	 * Warns about what the lint could not read or verify.
+	 *
+	 * @param array $result Linter result.
+	 * @return void
+	 */
+	private function warn_incomplete( array $result ) {
+		foreach ( $result['skipped'] as $file ) {
+			/* translators: %s: file path relative to the themes directory. */
+			\WP_CLI::warning( sprintf( __( '%s was skipped or only partly scanned: it is unreadable, larger than 1 MB or too complex to parse.', 'morbeus-devtools' ), $this->clean( $file ) ) );
+		}
+		if ( $result['unverified'] ) {
+			/* translators: %s: comma-separated list of file:line, relative to the themes directory. */
+			\WP_CLI::warning( sprintf( __( 'Not verified, because PHP builds the preset name or the block attributes are not valid JSON: %s', 'morbeus-devtools' ), $this->clean( implode( ', ', $result['unverified'] ) ) ) );
 		}
 	}
 

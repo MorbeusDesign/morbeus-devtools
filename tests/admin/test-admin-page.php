@@ -385,7 +385,8 @@ $morbeus_devtools_check( false === strpos( $morbeus_devtools_html, ABSPATH ), 'w
 set_transient(
 	Pre_Launch_Module::TRANSIENT,
 	array(
-		'environment' => 'local',
+		'home'        => get_option( 'home' ),
+		'environment' => wp_get_environment_type(),
 		'timestamp'   => time() - HOUR_IN_SECONDS,
 		'counts'      => array(
 			'good'     => 8,
@@ -397,6 +398,16 @@ set_transient(
 	),
 	Pre_Launch_Module::MAX_AGE
 );
+// After a migration the stored result belongs to another address or environment.
+$morbeus_devtools_stored = get_transient( Pre_Launch_Module::TRANSIENT );
+$morbeus_devtools_check( null !== Pre_Launch_Module::get_cached(), 'a pre-launch result of this site is used' );
+foreach ( array( 'home', 'environment' ) as $morbeus_devtools_key ) {
+	set_transient( Pre_Launch_Module::TRANSIENT, array( $morbeus_devtools_key => 'other' ) + $morbeus_devtools_stored, Pre_Launch_Module::MAX_AGE );
+	$morbeus_devtools_check( null === Pre_Launch_Module::get_cached(), 'a pre-launch result with another ' . $morbeus_devtools_key . ' is ignored' );
+	$morbeus_devtools_saved = Pre_Launch_Module::add_saved_result( array() );
+	$morbeus_devtools_check( null !== $morbeus_devtools_saved['pre-launch']['time'], 'but it can still be cleared in the settings' );
+}
+set_transient( Pre_Launch_Module::TRANSIENT, $morbeus_devtools_stored, Pre_Launch_Module::MAX_AGE );
 $morbeus_devtools_summary = $morbeus_devtools_prelaunch->get_dashboard_summary();
 $morbeus_devtools_check( 49 === $morbeus_devtools_summary['score'] && 2 === $morbeus_devtools_summary['count'], 'pre-launch summary from the cached result' );
 $morbeus_devtools_check( 0 === strpos( $morbeus_devtools_summary['value'], '8/10 OK' ), 'pre-launch summary reads 8/10 OK (got ' . $morbeus_devtools_summary['value'] . ')' );

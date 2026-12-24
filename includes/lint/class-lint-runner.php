@@ -102,7 +102,7 @@ class Lint_Runner {
 	 * @param string $slug   Theme directory name.
 	 * @param string $name   Theme name.
 	 * @param int    $time   Unix time of the analysis.
-	 * @return array{theme: string, theme_name: string, time: int, files_checked: int, errors: int, warnings: int, truncated: bool, skipped: string[], unused: string[], findings: array[]}
+	 * @return array{theme: string, theme_name: string, time: int, files_checked: int, errors: int, warnings: int, truncated: bool, skipped: string[], unverified: string[], unused: string[], findings: array[]}
 	 */
 	public static function build_result( array $result, $slug, $name, $time ) {
 		$findings = array_values( (array) $result['findings'] );
@@ -123,6 +123,8 @@ class Lint_Runner {
 			'warnings'      => isset( $counts['warning'] ) ? (int) $counts['warning'] : 0,
 			'truncated'     => count( $findings ) > self::MAX_FINDINGS,
 			'skipped'       => array_values( array_map( 'strval', (array) $result['skipped'] ) ),
+			// Places that could not be checked, as "file:line".
+			'unverified'    => isset( $result['unverified'] ) ? array_slice( array_values( array_map( 'strval', (array) $result['unverified'] ) ), 0, self::MAX_FINDINGS ) : array(),
 			// Unused presets as "type|slug", offered in the DevTools settings.
 			'unused'        => isset( $result['unused'] ) ? array_values( array_map( 'strval', (array) $result['unused'] ) ) : array(),
 			'findings'      => array_map(

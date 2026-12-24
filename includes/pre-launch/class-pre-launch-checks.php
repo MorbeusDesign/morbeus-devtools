@@ -238,7 +238,8 @@ class Pre_Launch_Checks {
 	 *
 	 * Only the groups that apply to "User-agent: *" count: "Disallow: /"
 	 * for one named bot is a legitimate choice. An "Allow: /" in the same
-	 * group lifts the block.
+	 * group lifts the block. "/*" and "*" match every path, like "/", and a
+	 * byte order mark at the start is ignored, as crawlers do.
 	 *
 	 * @param string $body robots.txt content.
 	 * @return bool
@@ -249,7 +250,9 @@ class Pre_Launch_Checks {
 		$blocked     = false;
 		$allowed_all = false;
 
-		foreach ( preg_split( '/\r\n|\r|\n/', (string) $body ) as $line ) {
+		$body = preg_replace( '/^\xEF\xBB\xBF/', '', (string) $body );
+
+		foreach ( preg_split( '/\r\n|\r|\n/', $body ) as $line ) {
 			$line = trim( preg_replace( '/#.*$/', '', $line ) );
 			if ( '' === $line || false === strpos( $line, ':' ) ) {
 				continue;
@@ -276,9 +279,13 @@ class Pre_Launch_Checks {
 			if ( ! in_array( '*', $agents, true ) ) {
 				continue;
 			}
-			if ( 'disallow' === $field && '/' === $value ) {
+			// An empty value matches nothing.
+			if ( ! preg_match( '#^(?:/\**|\*+)$#', $value ) ) {
+				continue;
+			}
+			if ( 'disallow' === $field ) {
 				$blocked = true;
-			} elseif ( 'allow' === $field && '/' === $value ) {
+			} else {
 				$allowed_all = true;
 			}
 		}

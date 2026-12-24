@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-20T19:01:54+00:00\n"
+"POT-Creation-Date: 2026-12-24T14:21:49+00:00\n"
 "Project-Id-Version: Morbeus DevTools 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/MorbeusDesign/morbeus-devtools/issues\n"
 "X-Domain: morbeus-devtools\n"
@@ -352,9 +352,9 @@ msgstr ""
 
 #: includes/class-settings.php:419
 #: includes/pre-launch/class-pre-launch-module.php:68
-#: includes/pre-launch/class-pre-launch-module.php:172
-#: includes/pre-launch/class-pre-launch-module.php:320
-#: includes/pre-launch/class-pre-launch-module.php:369
+#: includes/pre-launch/class-pre-launch-module.php:174
+#: includes/pre-launch/class-pre-launch-module.php:342
+#: includes/pre-launch/class-pre-launch-module.php:391
 msgid "Pre-launch check"
 msgstr ""
 
@@ -439,8 +439,8 @@ msgstr ""
 #. translators: %s: time span, for example "5 mins".
 #: includes/class-settings.php:660
 #: includes/class-settings.php:905
-#: includes/lint/class-lint-runner.php:175
-#: includes/pre-launch/class-pre-launch-module.php:204
+#: includes/lint/class-lint-runner.php:177
+#: includes/pre-launch/class-pre-launch-module.php:226
 #, php-format
 msgid "%s ago"
 msgstr ""
@@ -652,7 +652,7 @@ msgid "The active theme has no lint errors"
 msgstr ""
 
 #: includes/lint/class-lint-admin.php:312
-#: includes/pre-launch/class-pre-launch-module.php:451
+#: includes/pre-launch/class-pre-launch-module.php:473
 msgid "Design system"
 msgstr ""
 
@@ -724,10 +724,17 @@ msgid "%1$s: %2$d error(s), %3$d warning(s), %4$d file(s) checked."
 msgstr ""
 
 #. translators: %s: file path relative to the themes directory.
-#: includes/lint/class-lint-command.php:237
+#: includes/lint/class-lint-command.php:268
 #: includes/lint/admin.js:314
 #, js-format,php-format
 msgid "%s was skipped or only partly scanned: it is unreadable, larger than 1 MB or too complex to parse."
+msgstr ""
+
+#. translators: %s: comma-separated list of file:line, relative to the themes directory.
+#: includes/lint/class-lint-command.php:272
+#: includes/lint/admin.js:331
+#, js-format,php-format
+msgid "Not verified, because PHP builds the preset name or the block attributes are not valid JSON: %s"
 msgstr ""
 
 #: includes/lint/class-lint-config.php:110
@@ -809,13 +816,13 @@ msgid "The active theme has no theme.json: there is nothing to lint."
 msgstr ""
 
 #. translators: 1: number of errors as text, for example 3 errors; 2: number of warnings as text.
-#: includes/lint/class-lint-runner.php:205
+#: includes/lint/class-lint-runner.php:207
 #, php-format
 msgid "%1$s, %2$s"
 msgstr ""
 
 #. translators: %d: number of errors.
-#: includes/lint/class-lint-runner.php:207
+#: includes/lint/class-lint-runner.php:209
 #, php-format
 msgid "%d error"
 msgid_plural "%d errors"
@@ -823,7 +830,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of warnings.
-#: includes/lint/class-lint-runner.php:209
+#: includes/lint/class-lint-runner.php:211
 #: includes/site-status/class-site-status-report.php:359
 #, php-format
 msgid "%d warning"
@@ -831,82 +838,82 @@ msgid_plural "%d warnings"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/lint/class-linter.php:278
+#: includes/lint/class-linter.php:299
 msgid "Missing \"$schema\": add it to get validation and autocompletion in editors."
 msgstr ""
 
-#: includes/lint/class-linter.php:282
+#: includes/lint/class-linter.php:303
 msgid "Missing \"version\"."
 msgstr ""
 
-#: includes/lint/class-linter.php:286
+#: includes/lint/class-linter.php:307
 msgid "\"version\" must be an integer."
 msgstr ""
 
 #. translators: 1: version in theme.json, 2: latest version supported by WordPress.
-#: includes/lint/class-linter.php:289
+#: includes/lint/class-linter.php:310
 #, php-format
 msgid "Version %1$d is not supported by this WordPress version (latest: %2$d)."
 msgstr ""
 
 #. translators: 1: version in theme.json, 2: latest version supported by WordPress.
-#: includes/lint/class-linter.php:292
+#: includes/lint/class-linter.php:313
 #, php-format
 msgid "Version %1$d is outdated: the latest is %2$d."
 msgstr ""
 
 #. translators: %s: dotted key path such as settings.color.foo.
-#: includes/lint/class-linter.php:354
+#: includes/lint/class-linter.php:375
 #, php-format
 msgid "Unknown key \"%s\": this WordPress version ignores it."
 msgstr ""
 
 #. translators: 1: preset type, 2: comma-separated preset slugs.
-#: includes/lint/class-linter.php:405
+#: includes/lint/class-linter.php:425
 #, php-format
 msgid "Redefines the %1$s presets but leaves out %2$s, used by the theme: with this variation they keep their theme.json values."
 msgstr ""
 
 #. translators: 1: preset type, 2: preset slug.
-#: includes/lint/class-linter.php:456
+#: includes/lint/class-linter.php:486
 #, php-format
 msgid "Unknown preset type \"%1$s\" (in reference to \"%2$s\")."
 msgstr ""
 
 #. translators: 1: preset type, 2: preset slug.
-#: includes/lint/class-linter.php:459
+#: includes/lint/class-linter.php:489
 #, php-format
 msgid "Unknown %1$s preset \"%2$s\": no theme.json defines it."
 msgstr ""
 
 #. translators: %d: number of occurrences in the file.
-#: includes/lint/class-linter.php:463
+#: includes/lint/class-linter.php:493
 #, php-format
 msgid "(%d occurrences)"
 msgstr ""
 
 #. translators: 1: block name, 2: attribute path, 3: CSS value, 4: suggested preset references.
-#: includes/lint/class-linter.php:487
+#: includes/lint/class-linter.php:517
 #, php-format
 msgid "%1$s %2$s uses \"%3$s\", which matches a preset: use %4$s."
 msgstr ""
 
 #. translators: 1: preset type, 2: preset slug.
-#: includes/lint/class-linter.php:566
+#: includes/lint/class-linter.php:623
 #, php-format
 msgid "The %1$s preset \"%2$s\" is not used by any template, part, pattern, style or script."
 msgstr ""
 
-#: includes/lint/class-linter.php:693
+#: includes/lint/class-linter.php:776
 msgid "The file could not be read or is larger than 1 MB."
 msgstr ""
 
-#: includes/lint/class-linter.php:701
+#: includes/lint/class-linter.php:784
 msgid "the document must be a JSON object"
 msgstr ""
 
 #. translators: %s: JSON error message.
-#: includes/lint/class-linter.php:704
+#: includes/lint/class-linter.php:787
 #, php-format
 msgid "Invalid JSON: %s."
 msgstr ""
@@ -954,7 +961,7 @@ msgstr ""
 
 #. translators: 1: URL path, 2: HTTP status code.
 #: includes/pre-launch/class-pre-launch-checks.php:225
-#: includes/pre-launch/class-pre-launch-checks.php:325
+#: includes/pre-launch/class-pre-launch-checks.php:332
 #, php-format
 msgid "%1$s answers with HTTP status %2$d instead of 200."
 msgstr ""
@@ -971,261 +978,261 @@ msgstr ""
 msgid "/robots.txt answers 200 and does not block the whole site."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:312
+#: includes/pre-launch/class-pre-launch-checks.php:319
 msgid "XML sitemap"
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:316
+#: includes/pre-launch/class-pre-launch-checks.php:323
 msgid "The WordPress sitemap is turned off, for example by an SEO plugin. Check that the plugin provides its own sitemap."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:317
+#: includes/pre-launch/class-pre-launch-checks.php:324
 msgid "The WordPress sitemap is off because search engines are discouraged."
 msgstr ""
 
 #. translators: %s: URL path of the sitemap.
-#: includes/pre-launch/class-pre-launch-checks.php:328
+#: includes/pre-launch/class-pre-launch-checks.php:335
 #, php-format
 msgid "%s answers 200."
 msgstr ""
 
 #. translators: 1: URL path, 2: number of seconds.
-#: includes/pre-launch/class-pre-launch-checks.php:357
+#: includes/pre-launch/class-pre-launch-checks.php:364
 #, php-format
 msgid "Could not check %1$s: the site did not answer its own request within %2$d seconds. Open it in the browser to check it by hand."
 msgstr ""
 
 #. translators: %s: URL path.
-#: includes/pre-launch/class-pre-launch-checks.php:360
+#: includes/pre-launch/class-pre-launch-checks.php:367
 #, php-format
 msgid "Could not check %s: the site cannot send requests to itself (loopback request failed). Site Health has a test with details."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:375
+#: includes/pre-launch/class-pre-launch-checks.php:382
 msgid "Keys and salts"
 msgstr ""
 
 #. translators: %s: comma-separated constant names.
-#: includes/pre-launch/class-pre-launch-checks.php:403
+#: includes/pre-launch/class-pre-launch-checks.php:410
 #, php-format
 msgid "Not set or still the sample text: %s. WordPress then falls back to values stored in the database."
 msgstr ""
 
 #. translators: 1: comma-separated constant names, 2: number of characters.
-#: includes/pre-launch/class-pre-launch-checks.php:407
+#: includes/pre-launch/class-pre-launch-checks.php:414
 #, php-format
 msgid "Shorter than %2$d characters: %1$s."
 msgstr ""
 
 #. translators: %s: comma-separated constant names.
-#: includes/pre-launch/class-pre-launch-checks.php:411
+#: includes/pre-launch/class-pre-launch-checks.php:418
 #, php-format
 msgid "Same value used more than once: %s."
 msgstr ""
 
 #. translators: %d: number of characters.
-#: includes/pre-launch/class-pre-launch-checks.php:416
+#: includes/pre-launch/class-pre-launch-checks.php:423
 #, php-format
 msgid "All 8 keys and salts are set, unique and at least %d characters long."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:419
+#: includes/pre-launch/class-pre-launch-checks.php:426
 msgid "Replace them in wp-config.php with new values from the WordPress.org generator; everyone is logged out once."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:427
+#: includes/pre-launch/class-pre-launch-checks.php:434
 msgid "Generate new keys"
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:520
+#: includes/pre-launch/class-pre-launch-checks.php:527
 msgid "wp-config.php is not in a standard location, so its permissions were not checked."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:523
+#: includes/pre-launch/class-pre-launch-checks.php:530
 msgid "It is kept one folder above WordPress."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:526
+#: includes/pre-launch/class-pre-launch-checks.php:533
 msgid "wp-config.php can be changed by every user on the server. Set its permissions to 440 or 400."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:530
+#: includes/pre-launch/class-pre-launch-checks.php:537
 msgid "wp-config.php is writable by the web server. If your host allows it, set its permissions to 440 or 400."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:532
+#: includes/pre-launch/class-pre-launch-checks.php:539
 msgid "wp-config.php is writable by the web server, which is common on a development site."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:534
+#: includes/pre-launch/class-pre-launch-checks.php:541
 msgid "wp-config.php is read-only for the web server."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:545
+#: includes/pre-launch/class-pre-launch-checks.php:552
 msgid "WordPress folder"
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:547
+#: includes/pre-launch/class-pre-launch-checks.php:554
 msgid "plugins"
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:548
+#: includes/pre-launch/class-pre-launch-checks.php:555
 msgid "themes"
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:549
+#: includes/pre-launch/class-pre-launch-checks.php:556
 msgid "uploads"
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:566
+#: includes/pre-launch/class-pre-launch-checks.php:573
 msgid "Folder permissions"
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:569
+#: includes/pre-launch/class-pre-launch-checks.php:576
 msgid "Folder permissions cannot be checked on a Windows server."
 msgstr ""
 
 #. translators: %s: comma-separated folder names.
-#: includes/pre-launch/class-pre-launch-checks.php:575
+#: includes/pre-launch/class-pre-launch-checks.php:582
 #, php-format
 msgid "Writable by every user on the server (777): %s. 755 is enough for folders."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:577
+#: includes/pre-launch/class-pre-launch-checks.php:584
 msgid "No main folder is writable by every user on the server."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:590
+#: includes/pre-launch/class-pre-launch-checks.php:597
 msgid "There is no debug.log in wp-content."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:593
+#: includes/pre-launch/class-pre-launch-checks.php:600
 msgid "wp-content/debug.log exists and visitors may be able to download it. Delete it, or move the log outside the web root."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:595
+#: includes/pre-launch/class-pre-launch-checks.php:602
 msgid "wp-content/debug.log exists. Delete it before going live."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:605
+#: includes/pre-launch/class-pre-launch-checks.php:612
 msgid "wp-content location"
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:607
+#: includes/pre-launch/class-pre-launch-checks.php:614
 msgid "Standard: wp-content is inside the WordPress folder."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:609
+#: includes/pre-launch/class-pre-launch-checks.php:616
 msgid "Custom: wp-content is moved with WP_CONTENT_DIR. Check that migrations and backups include it."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:629
+#: includes/pre-launch/class-pre-launch-checks.php:636
 msgid "File editors"
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:631
+#: includes/pre-launch/class-pre-launch-checks.php:638
 msgid "The theme and plugin file editors are off (DISALLOW_FILE_EDIT)."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:634
+#: includes/pre-launch/class-pre-launch-checks.php:641
 msgid "Administrators can edit theme and plugin PHP files from wp-admin. Add define( 'DISALLOW_FILE_EDIT', true ); to wp-config.php."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:636
+#: includes/pre-launch/class-pre-launch-checks.php:643
 msgid "The file editors are on. Turn them off with DISALLOW_FILE_EDIT before going live."
 msgstr ""
 
 #. translators: %s: PHP version.
-#: includes/pre-launch/class-pre-launch-checks.php:663
+#: includes/pre-launch/class-pre-launch-checks.php:670
 #, php-format
 msgid "PHP %s is supported."
 msgstr ""
 
 #. translators: %s: PHP version.
-#: includes/pre-launch/class-pre-launch-checks.php:671
+#: includes/pre-launch/class-pre-launch-checks.php:678
 #, php-format
 msgid "PHP %s no longer receives security fixes. Ask your host for a supported version."
 msgstr ""
 
 #. translators: 1: PHP version, 2: date.
-#: includes/pre-launch/class-pre-launch-checks.php:674
+#: includes/pre-launch/class-pre-launch-checks.php:681
 #, php-format
 msgid "PHP %1$s has not received security fixes since %2$s. Ask your host for a newer version."
 msgstr ""
 
 #. translators: 1: PHP version, 2: date.
-#: includes/pre-launch/class-pre-launch-checks.php:682
+#: includes/pre-launch/class-pre-launch-checks.php:689
 #, php-format
 msgid "PHP %1$s receives security fixes only until %2$s. Plan the upgrade."
 msgstr ""
 
 #. translators: 1: PHP version, 2: date.
-#: includes/pre-launch/class-pre-launch-checks.php:686
+#: includes/pre-launch/class-pre-launch-checks.php:693
 #, php-format
 msgid "PHP %1$s receives security fixes until %2$s."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:698
+#: includes/pre-launch/class-pre-launch-checks.php:705
 msgid "On: compiled PHP files are kept in memory."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:700
+#: includes/pre-launch/class-pre-launch-checks.php:707
 msgid "Off: PHP files are compiled on every request. Ask your host to turn it on."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:712
-#: includes/pre-launch/class-pre-launch-checks.php:731
+#: includes/pre-launch/class-pre-launch-checks.php:719
+#: includes/pre-launch/class-pre-launch-checks.php:738
 msgid "No limit."
 msgstr ""
 
 #. translators: 1: configured value, 2: recommended minimum.
 #. translators: 1: file size, 2: recommended minimum.
-#: includes/pre-launch/class-pre-launch-checks.php:716
-#: includes/pre-launch/class-pre-launch-checks.php:754
+#: includes/pre-launch/class-pre-launch-checks.php:723
+#: includes/pre-launch/class-pre-launch-checks.php:761
 #, php-format
 msgid "%1$s (recommended: at least %2$s)."
 msgstr ""
 
 #. translators: 1: configured value, 2: recommended minimum.
-#: includes/pre-launch/class-pre-launch-checks.php:719
+#: includes/pre-launch/class-pre-launch-checks.php:726
 #, php-format
 msgid "%1$s is below the recommended %2$s."
 msgstr ""
 
 #. translators: 1: seconds, 2: recommended minimum in seconds.
-#: includes/pre-launch/class-pre-launch-checks.php:735
+#: includes/pre-launch/class-pre-launch-checks.php:742
 #, php-format
 msgid "%1$d s (recommended: at least %2$d s)."
 msgstr ""
 
 #. translators: 1: seconds, 2: recommended minimum in seconds.
-#: includes/pre-launch/class-pre-launch-checks.php:738
+#: includes/pre-launch/class-pre-launch-checks.php:745
 #, php-format
 msgid "%1$d s is below the recommended %2$d s: imports and updates may stop halfway."
 msgstr ""
 
 #. translators: 1: file size, 2: recommended minimum.
-#: includes/pre-launch/class-pre-launch-checks.php:757
+#: includes/pre-launch/class-pre-launch-checks.php:764
 #, php-format
 msgid "Uploads are limited to %1$s, below the recommended %2$s (upload_max_filesize and post_max_size)."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:794
-#: includes/pre-launch/class-pre-launch-module.php:414
+#: includes/pre-launch/class-pre-launch-checks.php:801
+#: includes/pre-launch/class-pre-launch-module.php:436
 msgid "Templates changed in the Site Editor"
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:797
+#: includes/pre-launch/class-pre-launch-checks.php:804
 msgid "Templates and template parts come from the theme files."
 msgstr ""
 
 #. translators: 1: number of templates, 2: number of template parts, 3: comma-separated slugs.
-#: includes/pre-launch/class-pre-launch-checks.php:806
+#: includes/pre-launch/class-pre-launch-checks.php:813
 #, php-format
 msgid "%1$d template(s) and %2$d template part(s) are saved in the database and override the theme files, so edits to those files do not show: %3$s. Reset them in the Site Editor, or copy the changes into the theme."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-checks.php:812
+#: includes/pre-launch/class-pre-launch-checks.php:819
 msgid "Open the Site Editor"
 msgstr ""
 
@@ -1233,12 +1240,12 @@ msgstr ""
 msgid "One-click check before going live or after a migration: search engines, keys and salts, permissions, PHP limits. Adds two Site Health tests."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-module.php:252
+#: includes/pre-launch/class-pre-launch-module.php:274
 msgid "Not run yet"
 msgstr ""
 
 #. translators: %d: number of critical checks.
-#: includes/pre-launch/class-pre-launch-module.php:268
+#: includes/pre-launch/class-pre-launch-module.php:290
 #, php-format
 msgid "%d critical"
 msgid_plural "%d critical"
@@ -1246,7 +1253,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of checks to look at.
-#: includes/pre-launch/class-pre-launch-module.php:272
+#: includes/pre-launch/class-pre-launch-module.php:294
 #, php-format
 msgid "%d to check"
 msgid_plural "%d to check"
@@ -1254,63 +1261,63 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of passed checks, 2: number of checks.
-#: includes/pre-launch/class-pre-launch-module.php:275
+#: includes/pre-launch/class-pre-launch-module.php:297
 #, php-format
 msgid "%1$d/%2$d OK"
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-module.php:370
+#: includes/pre-launch/class-pre-launch-module.php:392
 msgid "Run it before going live and after every migration. It only reads settings and files, and requests robots.txt and the sitemap from the site itself, as a search engine would."
 msgstr ""
 
 #. translators: %s: environment type, for example "production".
-#: includes/pre-launch/class-pre-launch-module.php:375
+#: includes/pre-launch/class-pre-launch-module.php:397
 #, php-format
 msgid "Environment type: %s. Some checks are stricter in production."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-module.php:382
+#: includes/pre-launch/class-pre-launch-module.php:404
 msgid "Run checks"
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-module.php:388
+#: includes/pre-launch/class-pre-launch-module.php:410
 msgid "HTTPS, available updates, WP_DEBUG and cron are already tested by Site Health, so they are not repeated here."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-module.php:390
+#: includes/pre-launch/class-pre-launch-module.php:412
 #: includes/site-status/class-site-status-view.php:104
 msgid "Open Site Health"
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-module.php:393
+#: includes/pre-launch/class-pre-launch-module.php:415
 msgid "This tab needs JavaScript."
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-module.php:410
+#: includes/pre-launch/class-pre-launch-module.php:432
 msgid "Theme and plugin file editors"
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-module.php:432
+#: includes/pre-launch/class-pre-launch-module.php:454
 msgid "The theme and plugin file editors are off"
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-module.php:433
+#: includes/pre-launch/class-pre-launch-module.php:455
 msgid "The theme and plugin file editors are on"
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-module.php:435
+#: includes/pre-launch/class-pre-launch-module.php:457
 msgid "Security"
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-module.php:448
+#: includes/pre-launch/class-pre-launch-module.php:470
 msgid "Templates come from the theme files"
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-module.php:449
+#: includes/pre-launch/class-pre-launch-module.php:471
 msgid "Some templates were changed in the Site Editor"
 msgstr ""
 
-#: includes/pre-launch/class-pre-launch-module.php:479
+#: includes/pre-launch/class-pre-launch-module.php:501
 msgid "Open the Pre-launch check"
 msgstr ""
 
@@ -1696,29 +1703,29 @@ msgstr ""
 msgid "%1$s, analysed %2$s."
 msgstr ""
 
-#: includes/lint/admin.js:329
+#: includes/lint/admin.js:346
 msgid "No problems found."
 msgstr ""
 
-#: includes/lint/admin.js:341
+#: includes/lint/admin.js:358
 msgid "Findings"
 msgstr ""
 
-#: includes/lint/admin.js:360
+#: includes/lint/admin.js:377
 msgid "Nothing to show with this filter."
 msgstr ""
 
 #. translators: %d: number of findings shown.
-#: includes/lint/admin.js:375
+#: includes/lint/admin.js:392
 #, js-format
 msgid "Only the first %d findings are listed. Run wp devtools lint for the full list."
 msgstr ""
 
-#: includes/lint/admin.js:415
+#: includes/lint/admin.js:432
 msgid "Analysing the theme…"
 msgstr ""
 
-#: includes/lint/admin.js:428
+#: includes/lint/admin.js:445
 msgid "The analysis failed. Try again, or run wp devtools lint."
 msgstr ""
 

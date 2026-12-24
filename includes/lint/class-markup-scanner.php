@@ -51,6 +51,12 @@ class Markup_Scanner {
 	const CSS_KEYWORDS = array( 'currentcolor', 'transparent', 'inherit', 'initial', 'unset', 'revert', 'revert-layer' );
 
 	/**
+	 * Stands for a PHP tag inside block attributes. A control character is
+	 * not allowed unescaped in JSON, so it cannot be part of the attributes.
+	 */
+	const PHP_MARK = "\x1A";
+
+	/**
 	 * Offsets of line starts, for offset-to-line lookups.
 	 *
 	 * @var int[]
@@ -90,24 +96,43 @@ class Markup_Scanner {
 	/**
 	 * Preset references written as var:preset|type|slug or var(--wp--preset--type--slug).
 	 *
-	 * @return array[] Each with type, slug, line.
+	 * A slug completed by code, such as accent-<?php echo $n; ?>, is dynamic:
+	 * "slug" then holds only the part that is written in the file.
+	 *
+	 * @return array[] Each with type, slug, line, dynamic.
 	 */
 	public function find_variable_references() {
 		$found = array();
 
+		// WordPress writes "--" as \u002d\u002d inside block attributes. The
+		// replacement never adds or removes a line, but it moves offsets, so
+		// lines are counted in the text that is searched.
+		$text = str_ireplace( '\u002d', '-', $this->content );
+		$self = $text === $this->content ? $this : new self( $text );
+
 		$patterns = array(
-			'/var:preset\|([a-z0-9-]+)\|([A-Za-z0-9_-]+)/',
-			'/var\(\s*--wp--preset--([a-z0-9-]+?)--([A-Za-z0-9_-]+)/',
+			'/var:preset\|([a-z0-9-]+)\|([A-Za-z0-9_-]*)/',
+			'/var\(\s*--wp--preset--([a-z0-9-]+?)--([A-Za-z0-9_-]*)/',
 		);
 
 		foreach ( $patterns as $pattern ) {
-			$count = preg_match_all( $pattern, $this->content, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE );
+			$count = preg_match_all( $pattern, $text, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE );
 			if ( false === $count ) {
 				$this->failed = true;
 				continue;
 			}
 			foreach ( $matches as $match ) {
-				$found[] = $this->reference( $match[1][0], $match[2][0], $match[0][1] );
+				$slug    = $match[2][0];
+				$dynamic = $this->is_completed_by_code( $slug, substr( $text, $match[0][1] + strlen( $match[0][0] ), 2 ) );
+				if ( '' === $slug && ! $dynamic ) {
+					continue;
+				}
+				$found[] = array(
+					'type'    => $match[1][0],
+					'slug'    => $slug,
+					'line'    => $self->line_of( $match[0][1] ),
+					'dynamic' => $dynamic,
+				);
 			}
 		}
 
@@ -153,14 +178,16 @@ class Markup_Scanner {
 	 * Scans block comments for slug attributes and literal style values.
 	 *
 	 * @return array {
-	 *     @type array[] $references Slug attributes: type, slug, line, block.
+	 *     @type array[] $references Slug attributes: type, slug, line, block, dynamic.
 	 *     @type array[] $literals   Literal values: type, value, line, block, attribute.
+	 *     @type int[]   $unreadable Lines of blocks whose attributes could not be decoded.
 	 * }
 	 */
 	public function scan_blocks() {
 		$result = array(
 			'references' => array(),
 			'literals'   => array(),
+			'unreadable' => array(),
 		);
 
 		$count = preg_match_all( self::BLOCK_COMMENT, $this->content, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE );
@@ -176,24 +203,28 @@ class Markup_Scanner {
 				continue;
 			}
 
-			// Patterns may print values with PHP inside the attributes; drop the PHP
-			// tags so the rest can be decoded. The code is never run.
-			$json  = preg_replace( '/<\?(?:php\b|=)?.*?(?:\?>|$)/s', '', $match['attrs'][0] );
-			$attrs = json_decode( (string) $json, true );
-			if ( ! is_array( $attrs ) ) {
+			$line  = $this->line_of( $match[0][1] );
+			$attrs = $this->decode_attributes( $match['attrs'][0] );
+			if ( null === $attrs ) {
+				$result['unreadable'][] = $line;
 				continue;
 			}
 
-			$line  = $this->line_of( $match[0][1] );
 			$block = ( '' !== $match['namespace'][0] ? $match['namespace'][0] : 'core/' ) . $match['name'][0];
 
 			foreach ( self::SLUG_ATTRIBUTES as $attribute => $type ) {
-				if ( isset( $attrs[ $attribute ] ) && is_string( $attrs[ $attribute ] ) && $this->looks_like_slug( $attrs[ $attribute ] ) ) {
+				if ( ! isset( $attrs[ $attribute ] ) || ! is_string( $attrs[ $attribute ] ) ) {
+					continue;
+				}
+				$parts   = explode( self::PHP_MARK, $attrs[ $attribute ], 2 );
+				$dynamic = isset( $parts[1] );
+				if ( $this->looks_like_slug( $parts[0] ) || ( $dynamic && '' === $parts[0] ) ) {
 					$result['references'][] = array(
-						'type'  => $type,
-						'slug'  => $attrs[ $attribute ],
-						'line'  => $line,
-						'block' => $block,
+						'type'    => $type,
+						'slug'    => $parts[0],
+						'line'    => $line,
+						'block'   => $block,
+						'dynamic' => $dynamic,
 					);
 				}
 			}
@@ -204,6 +235,49 @@ class Markup_Scanner {
 		}
 
 		return $result;
+	}
+
+	/**
+	 * Decodes block attributes that may contain PHP tags, without running them.
+	 *
+	 * Inside a string a tag becomes PHP_MARK, so callers can tell that the
+	 * value is incomplete; elsewhere it stands for a whole value and becomes
+	 * null. When that is not valid JSON, for example because PHP prints
+	 * whole attributes, the tags are dropped instead.
+	 *
+	 * @param string $raw Attributes as written in the block comment.
+	 * @return array|null Attributes, or null when they cannot be decoded.
+	 */
+	private function decode_attributes( $raw ) {
+		$marked = (string) preg_replace( '/<\?(?:php\b|=)?.*?(?:\?>|$)/s', self::PHP_MARK, $raw );
+		$json   = preg_replace_callback(
+			'/"(?:[^"\\\\]|\\\\.)*+"|' . self::PHP_MARK . '/s',
+			function ( $token ) {
+				return self::PHP_MARK === $token[0] ? 'null' : str_replace( self::PHP_MARK, '\u001a', $token[0] );
+			},
+			$marked
+		);
+
+		$attrs = json_decode( (string) $json, true );
+		if ( ! is_array( $attrs ) ) {
+			$attrs = json_decode( str_replace( self::PHP_MARK, '', $marked ), true );
+		}
+		return is_array( $attrs ) ? $attrs : null;
+	}
+
+	/**
+	 * Whether the slug found in a file is completed by code: a PHP tag, a
+	 * placeholder or a string that is joined to something else.
+	 *
+	 * @param string $slug Slug as written, possibly empty.
+	 * @param string $next The two characters after it.
+	 * @return bool
+	 */
+	private function is_completed_by_code( $slug, $next ) {
+		if ( in_array( $next, array( '<?', '${', '{$' ), true ) || ( '' !== $next && false !== strpos( '%$', $next[0] ) ) ) {
+			return true;
+		}
+		return ( '' === $slug || '-' === substr( $slug, -1 ) ) && '' !== $next && false !== strpos( '\'"', $next[0] );
 	}
 
 	/**
@@ -269,7 +343,7 @@ class Markup_Scanner {
 				continue;
 			}
 
-			if ( ! is_string( $value ) || '' === trim( $value ) || 0 === strpos( $value, 'var:' ) ) {
+			if ( ! is_string( $value ) || '' === trim( $value ) || 0 === strpos( $value, 'var:' ) || false !== strpos( $value, self::PHP_MARK ) ) {
 				continue;
 			}
 
@@ -304,21 +378,5 @@ class Markup_Scanner {
 	 */
 	private function looks_like_slug( $value ) {
 		return preg_match( '/^[A-Za-z0-9][A-Za-z0-9_-]*$/', $value ) && ! in_array( strtolower( $value ), self::CSS_KEYWORDS, true );
-	}
-
-	/**
-	 * Builds a reference entry.
-	 *
-	 * @param string $type   Preset type.
-	 * @param string $slug   Slug.
-	 * @param int    $offset Byte offset.
-	 * @return array
-	 */
-	private function reference( $type, $slug, $offset ) {
-		return array(
-			'type' => $type,
-			'slug' => $slug,
-			'line' => $this->line_of( $offset ),
-		);
 	}
 }
