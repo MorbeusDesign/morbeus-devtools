@@ -64,6 +64,10 @@ Only the list of enabled modules and the DevTools settings are stored, in two op
 == Changelog ==
 
 = Unreleased =
+* Lint: `var(--wp--preset--…)` inside block attributes is recognised; slugs completed by PHP are no longer reported as unknown; blocks with PHP values outside quotes are checked. What cannot be verified is listed (`unverified` in JSON).
+* Lint: a folder that cannot be read is listed as skipped instead of stopping the analysis; the CSV and summary formats warn about skipped files on STDERR.
+* Pre-launch check: `Disallow: /*` and a robots.txt that starts with a byte order mark are recognised as blocking the site; a saved result of another address or environment is ignored after a migration.
+* The release archive no longer contains the documentation images.
 * DevTools settings: module toggles move out of the tabs into a Settings view, opened from a ⚙ Settings link at the right end of the tab bar and from the Plugins screen (old Modules tab links still work). New settings: presets allowed to stay unused by the lint (`lint.allowUnused` in `morbeus-devtools.json` takes precedence), minimum `memory_limit` of the pre-launch check, points per serious and minor finding for the site status and lint scores, saved results with their age and a Clear button, and whether deleting the plugin keeps the settings. Translated into German and Italian.
 * Settings view, clearer: the Lint card lists the presets the last analysis found unused as checkboxes and shows an example in the text field; plain-language texts with examples for the minimum PHP memory and the score (worked example with the saved values); the Settings link is an outlined button that stands out in the tab bar.
 * Start over: restore the default settings, clear all saved results and optionally turn off all modules, after a confirmation step that lists every change.

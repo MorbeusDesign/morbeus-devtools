@@ -1,0 +1,13 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"settings": {
+		"color": {
+			"palette": [
+				{ "slug": "brand", "color": "#123456", "name": "Brand" },
+				{ "slug": "tone-1", "color": "#abcdef", "name": "Tone 1" },
+				{ "slug": "tonic", "color": "#fedcba", "name": "Tonic" }
+			]
+		}
+	}
+}

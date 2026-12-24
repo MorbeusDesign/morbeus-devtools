@@ -99,7 +99,8 @@ Presets are read through core's `WP_Theme_JSON`, so the list of preset types, sc
 Limits worth knowing:
 
 - Only theme files are checked. Templates customised in the Site Editor (stored in the database) and presets added in the global styles (user origin) are not.
-- Block attributes that are not plain JSON are skipped; PHP tags inside attributes are removed before decoding, without running them.
+- PHP in patterns is never run. A slug that PHP completes (`accent-<?php echo $n; ?>`) cannot be checked: it is listed as *not verified*, and presets that begin the same way (`accent-1`) are not reported as unused. Blocks whose attributes are not valid JSON even without their PHP tags are listed as *not verified* too.
+- Files and folders that cannot be read are listed as skipped. Neither list changes the exit code; with `--format=csv` and `--format=summary` both go to STDERR, with `--format=json` they are the `skipped` and `unverified` keys.
 - Folders whose name starts with a dot, `node_modules`, `vendor`, symbolic links and files larger than 1 MB are not read.
 - Hard-coded values are compared exactly (after lowercasing, removing spaces and expanding `#abc` to `#aabbcc`): `#fff` matches `#FFFFFF`, but `rgb(255,255,255)` or `16px` against `1rem` do not.
 
@@ -220,7 +221,7 @@ How it stays safe:
 
 - **Read-only.** It reads options, constants and file permissions and stores nothing. Fixes are links (Reading settings, Site Editor, the WordPress.org key generator), never automatic changes.
 - **Loopback requests.** robots.txt and the sitemap are requested from the site itself with `wp_remote_get()`, without cookies, as a crawler sees them, with a 5-second timeout and a 256 KB limit. A timeout or a failed request says nothing about the file itself (local servers often answer their own requests slowly), so outside production it is a grey *Info* row that asks you to open the file in the browser; in production it stays yellow. The message is generic: the error text is not shown, because it can name hosts or paths. Site Health has a loopback test with details.
-- **Last result.** The last result is kept for a week in the `morbeus_devtools_pre_launch` transient, so the tab shows it on load, with its age, and the dashboard widget can summarise it (for example *10/12 OK · 2 to check*) without running anything. It holds the same labels and messages the tab shows, never a path or a key value. A *To fix* filter shows only the rows that need action.
+- **Last result.** The last result is kept for a week in the `morbeus_devtools_pre_launch` transient, so the tab shows it on load, with its age, and the dashboard widget can summarise it (for example *10/12 OK · 2 to check*) without running anything. It holds the same labels and messages the tab shows, never a path or a key value. A result of another site address or environment type, as after a migration, is ignored: the tab and the widget say *Not run yet* until you run the check again. A *To fix* filter shows only the rows that need action.
 - **No paths, no secrets.** Messages never contain `ABSPATH`, `WP_CONTENT_DIR` or any other absolute path, nor key or salt values.
 - **Access.** `POST /wp-json/morbeus-devtools/v1/pre-launch` needs `manage_options` (super admin on multisite) and the REST cookie nonce, which `wp.apiFetch` sends.
 
@@ -545,6 +546,7 @@ The JSON format is meant for scripts:
     "errors": 1,
     "warnings": 2,
     "skipped": [],
+    "unverified": [],
     "findings": [
         { "level": "error", "rule": "unknown-presets", "file": "my-theme/templates/index.html", "line": 3, "message": "Unknown color preset \"brand\": no theme.json defines it." }
     ]
@@ -788,11 +790,11 @@ composer global require --dev wp-coding-standards/wpcs:^3 dealerdirect/phpcodesn
 phpcs
 ```
 
-The Lint tests run inside WordPress with WP-CLI, on a development site where the plugin is active. They lint the fixture theme in `tests/fixtures/lint-fixture` in place and change nothing:
+The Lint tests run inside WordPress with WP-CLI, on a development site where the plugin is active. They lint the fixture themes in `tests/fixtures` in place; one test, skipped for root, makes a small folder in the temporary directory and removes it:
 
 ```bash
 wp eval-file wp-content/plugins/morbeus-devtools/tests/lint/test-lint.php
-# Success: All 37 assertions passed.
+# Success: All 55 assertions passed.
 ```
 
 The Alt-text guard tests scan `tests/fixtures/alt-text/content.html`, post content written by the block editor itself, and are read-only too:
@@ -815,14 +817,14 @@ The Pre-launch check tests try every check on hand-made input (robots.txt parsin
 
 ```bash
 wp eval-file wp-content/plugins/morbeus-devtools/tests/pre-launch/test-pre-launch.php
-# Success: All 120 assertions passed.
+# Success: All 125 assertions passed.
 ```
 
 The DevTools page tests need the Lint, Site status and Pre-launch check modules enabled. They check the tabs each role sees, that anonymous users get 401 and editors 403 on every REST route, the lint cache (theme switch, age, truncation, order), the Site Health tests and the dashboard widget (weakest-area score, rows, links, disabled modules, nothing runs on render). They run the linter, which writes the `morbeus_devtools_lint` transient like the Lint tab does, and put back the lint and pre-launch transients found before:
 
 ```bash
 wp eval-file wp-content/plugins/morbeus-devtools/tests/admin/test-admin-page.php
-# Success: All 77 assertions passed.
+# Success: All 82 assertions passed.
 ```
 
 The settings tests check validation (presets, memory sizes, points), the effect of each setting on the linter, the pre-launch threshold and both scores, the saved results and their Clear action, the presets offered from the last analysis, Start over with its confirmation step, the Settings view and `uninstall.php` with both choices. They need the Lint and Pre-launch check modules enabled, change the settings while they run and put back the values found before:

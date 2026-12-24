@@ -321,6 +321,23 @@
 			);
 		} );
 
+		if ( result.unverified && result.unverified.length ) {
+			output.appendChild(
+				el(
+					'p',
+					'morbeus-devtools-notice is-info',
+					sprintf(
+						/* translators: %s: comma-separated list of file:line, relative to the themes directory. */
+						__(
+							'Not verified, because PHP builds the preset name or the block attributes are not valid JSON: %s',
+							'morbeus-devtools'
+						),
+						result.unverified.map( shortPath ).join( ', ' )
+					)
+				)
+			);
+		}
+
 		if ( ! result.findings.length ) {
 			output.appendChild(
 				el(
