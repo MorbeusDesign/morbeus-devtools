@@ -2,6 +2,11 @@
 	"$schema": "https://schemas.wp.org/trunk/theme.json",
 	"version": 3,
 	"settings": {
+		"typography": {
+			"fontSizes": [
+				{ "slug": "tonic", "size": "1rem", "name": "Tonic [text]" }
+			]
+		},
 		"color": {
 			"palette": [
 				{ "slug": "brand", "color": "#123456", "name": "Brand" },

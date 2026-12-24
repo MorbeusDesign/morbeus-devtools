@@ -1,3 +1,14 @@
 /*
 Theme Name: Lint fixture with dynamic values
 */
+
+/* It's gone: color: var(--wp--preset--color--retired);
+   tonic was var(--wp--preset--color--tonic). */
+.a::before {
+	content: "/* text";
+	font-size: var(--wp--preset--font-size--tonic); /* note */ color: var(--wp--preset--color--lost);
+}
+
+.b {
+	content: "*/";
+}

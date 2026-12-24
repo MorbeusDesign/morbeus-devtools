@@ -77,20 +77,9 @@ class Lint_Command {
 		}
 
 		$theme = $this->resolve_theme( \WP_CLI\Utils\get_flag_value( $assoc_args, 'theme', null ) );
-		$dirs  = array(
-			'slug' => $theme->get_stylesheet(),
-			'dir'  => $theme->get_stylesheet_directory(),
-		);
 
-		$parent = null;
-		if ( $theme->parent() ) {
-			$parent = array(
-				'slug' => $theme->parent()->get_stylesheet(),
-				'dir'  => $theme->parent()->get_stylesheet_directory(),
-			);
-		}
-
-		if ( ! is_file( $dirs['dir'] . '/theme.json' ) && ! ( $parent && is_file( $parent['dir'] . '/theme.json' ) ) ) {
+		list( $dirs, $parent ) = Lint_Runner::theme_dirs( $theme );
+		if ( ! Lint_Runner::has_theme_json( $dirs, $parent ) ) {
 			/* translators: %s: theme directory name. */
 			\WP_CLI::error( sprintf( __( 'Theme "%s" has no theme.json: there is nothing to lint.', 'morbeus-devtools' ), $this->clean( $dirs['slug'] ) ), 2 );
 		}
@@ -148,33 +137,25 @@ class Lint_Command {
 	 * @return array<string,string|null> Rule id => level override or null.
 	 */
 	private function resolve_rules( Lint_Config $config, $only ) {
-		$selected = Lint_Config::RULES;
-		$explicit = array();
+		if ( null === $only ) {
+			return Lint_Runner::default_rules( $config );
+		}
 
-		if ( null !== $only ) {
-			$explicit = array_values( array_unique( array_filter( array_map( 'trim', explode( ',', true === $only ? '' : (string) $only ) ) ) ) );
-			if ( ! $explicit ) {
-				\WP_CLI::error( __( '--only needs at least one rule.', 'morbeus-devtools' ), 2 );
-			}
-			$unknown = array_diff( $explicit, Lint_Config::RULES );
-			if ( $unknown ) {
-				/* translators: 1: comma-separated unknown rules, 2: comma-separated available rules. */
-				\WP_CLI::error( sprintf( __( 'Unknown rule(s): %1$s. Available rules: %2$s.', 'morbeus-devtools' ), $this->clean( implode( ', ', $unknown ) ), implode( ', ', Lint_Config::RULES ) ), 2 );
-			}
-			$selected = $explicit;
+		$selected = array_values( array_unique( array_filter( array_map( 'trim', explode( ',', true === $only ? '' : (string) $only ) ) ) ) );
+		if ( ! $selected ) {
+			\WP_CLI::error( __( '--only needs at least one rule.', 'morbeus-devtools' ), 2 );
+		}
+		$unknown = array_diff( $selected, Lint_Config::RULES );
+		if ( $unknown ) {
+			/* translators: 1: comma-separated unknown rules, 2: comma-separated available rules. */
+			\WP_CLI::error( sprintf( __( 'Unknown rule(s): %1$s. Available rules: %2$s.', 'morbeus-devtools' ), $this->clean( implode( ', ', $unknown ) ), implode( ', ', Lint_Config::RULES ) ), 2 );
 		}
 
 		$rules = array();
 		foreach ( $selected as $rule ) {
 			$level = $config->get_rule_level( $rule );
-			if ( 'off' === $level ) {
-				if ( ! in_array( $rule, $explicit, true ) ) {
-					continue;
-				}
-				// --only wins over "off": run the rule with its default levels.
-				$level = null;
-			}
-			$rules[ $rule ] = $level;
+			// --only wins over "off": the rule runs with its default levels.
+			$rules[ $rule ] = 'off' === $level ? null : $level;
 		}
 
 		return $rules;

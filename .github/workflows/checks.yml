@@ -1,0 +1,97 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Read-only token: these jobs only check the code.
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  standards:
+    name: Coding standards
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # Actions are pinned to a commit, so a moved tag cannot change what runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - name: Install the standards outside the plugin
+        run: |
+          mkdir "$RUNNER_TEMP/standards"
+          cd "$RUNNER_TEMP/standards"
+          composer init --no-interaction --name=checks/standards
+          composer config allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+          composer require --no-interaction --no-progress wp-coding-standards/wpcs:^3 phpcompatibility/phpcompatibility-wp:^2
+
+      - name: WordPress Coding Standards
+        run: '"$RUNNER_TEMP/standards/vendor/bin/phpcs"'
+
+      - name: PHP 7.4 compatibility
+        run: >
+          "$RUNNER_TEMP/standards/vendor/bin/phpcs" --standard=PHPCompatibilityWP
+          --runtime-set testVersion 7.4- --extensions=php --ignore=languages,tests/fixtures .
+
+  tests:
+    name: Tests (PHP ${{ matrix.php }}, WordPress ${{ matrix.wp }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Oldest supported versions, then the current ones.
+          - php: '7.4'
+            wp: '6.5'
+          - php: '8.3'
+            wp: latest
+    env:
+      WP_CLI_PHP_ARGS: -d memory_limit=512M
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli, intl, mbstring
+          tools: wp-cli
+          coverage: none
+
+      - name: Install WordPress with the plugin
+        run: |
+          sudo systemctl start mysql.service
+          mkdir "$RUNNER_TEMP/site"
+          cd "$RUNNER_TEMP/site"
+          wp core download --version='${{ matrix.wp }}'
+          # Throwaway site: root/root is the default MySQL login of the runner.
+          wp config create --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1
+          wp db create
+          wp core install --url=http://localhost --title=Checks --admin_user=admin --admin_email=admin@example.org --skip-email
+          ln -s "$GITHUB_WORKSPACE" wp-content/plugins/morbeus-devtools
+          wp plugin activate morbeus-devtools
+          wp devtools module enable site-status lint pre-launch alt-text --yes
+
+      - name: Run the tests
+        run: |
+          cd "$RUNNER_TEMP/site"
+          failed=0
+          for test in "$GITHUB_WORKSPACE"/tests/*/test-*.php; do
+            echo "== $(basename "$test")"
+            wp eval-file "$test" || failed=1
+          done
+          exit "$failed"

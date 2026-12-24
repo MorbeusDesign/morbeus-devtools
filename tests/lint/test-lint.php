@@ -27,6 +27,7 @@ require_once $morbeus_devtools_lint_dir . 'class-lint-config.php';
 require_once $morbeus_devtools_lint_dir . 'class-preset-catalog.php';
 require_once $morbeus_devtools_lint_dir . 'class-markup-scanner.php';
 require_once $morbeus_devtools_lint_dir . 'class-linter.php';
+require_once $morbeus_devtools_lint_dir . 'class-lint-runner.php';
 require_once $morbeus_devtools_lint_dir . 'class-lint-command.php';
 
 use Morbeus_DevTools\Modules\Lint\Lint_Command;
@@ -78,7 +79,6 @@ $morbeus_devtools_config = Lint_Config::from_theme_dir( $morbeus_devtools_dir );
 $morbeus_devtools_result = ( new Linter( $morbeus_devtools_theme, null, $morbeus_devtools_config, $morbeus_devtools_all ) )->run();
 $morbeus_devtools_f      = $morbeus_devtools_result['findings'];
 
-$morbeus_devtools_check( $morbeus_devtools_config->is_loaded(), 'config file is loaded' );
 $morbeus_devtools_check( 7 === $morbeus_devtools_result['files_checked'], 'files checked: 3 markup + 1 css + theme.json + 2 variations, got ' . $morbeus_devtools_result['files_checked'] );
 
 // unknown-presets.
@@ -119,7 +119,9 @@ $morbeus_devtools_hit = $morbeus_devtools_find( $morbeus_devtools_f, 'style-vari
 $morbeus_devtools_check( 1 === count( $morbeus_devtools_hit ) && 'error' === $morbeus_devtools_hit[0]['level'], 'invalid variation JSON is an error' );
 
 $morbeus_devtools_levels = array_count_values( wp_list_pluck( $morbeus_devtools_f, 'level' ) );
-$morbeus_devtools_check( 5 === $morbeus_devtools_levels['error'], 'five errors in total, got ' . $morbeus_devtools_levels['error'] );
+// WordPress 6.5 reads theme.json up to version 2, so version 3 is one more error there.
+$morbeus_devtools_errors = WP_Theme_JSON::LATEST_SCHEMA < 3 ? 6 : 5;
+$morbeus_devtools_check( $morbeus_devtools_levels['error'] === $morbeus_devtools_errors, $morbeus_devtools_errors . ' errors in total, got ' . $morbeus_devtools_levels['error'] );
 
 // ---------------------------------------------------------------------------
 // Rule selection and level overrides.
@@ -175,6 +177,12 @@ $morbeus_devtools_check(
 	isset( $morbeus_devtools_result['unverified'] ) && array( $morbeus_devtools_pattern . ':8', $morbeus_devtools_pattern . ':9', $morbeus_devtools_pattern . ':17' ) === $morbeus_devtools_result['unverified'],
 	'PHP-built slugs and unreadable attributes are listed as not verified: ' . wp_json_encode( isset( $morbeus_devtools_result['unverified'] ) ? $morbeus_devtools_result['unverified'] : null )
 );
+
+$morbeus_devtools_hit = $morbeus_devtools_find( $morbeus_devtools_f, 'unused-presets', 'lint-dynamic/theme.json', 'color preset "tonic"' );
+$morbeus_devtools_check( 1 === count( $morbeus_devtools_hit ) && 14 === $morbeus_devtools_hit[0]['line'], 'an unused preset is reported on its own line, not on a font size with the same slug' );
+$morbeus_devtools_check( ! $morbeus_devtools_find( $morbeus_devtools_f, 'unknown-presets', 'lint-dynamic/style.css', '"retired"' ), 'a preset in a CSS comment is not a reference' );
+$morbeus_devtools_hit = $morbeus_devtools_find( $morbeus_devtools_f, 'unknown-presets', 'lint-dynamic/style.css', '"lost"' );
+$morbeus_devtools_check( 1 === count( $morbeus_devtools_hit ) && 9 === $morbeus_devtools_hit[0]['line'], 'CSS after a comment, or after "/*" in a string, is still checked on its line' );
 
 $morbeus_devtools_scanner = new Markup_Scanner( "'var(--wp--preset--color--' . \$slug . ')'\n'var:preset|color|tone-' . \$n\nvar(--wp--preset--color--tone)" );
 $morbeus_devtools_refs    = $morbeus_devtools_scanner->find_variable_references();

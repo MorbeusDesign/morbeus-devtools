@@ -325,6 +325,54 @@ class Markup_Scanner {
 	}
 
 	/**
+	 * Line where a preset is defined in a theme.json file, or 0 when it is
+	 * not written there (for example when it comes from spacingScale).
+	 *
+	 * Only the lists of the preset's own type are searched, because presets
+	 * of different types often share a slug.
+	 *
+	 * @param string $key  Key that holds the list of presets, such as "palette".
+	 * @param string $slug Preset slug.
+	 * @return int
+	 */
+	public function line_of_preset( $key, $slug ) {
+		$slug_regex = '/"slug"\s*:\s*' . preg_quote( wp_json_encode( (string) $slug ), '/' ) . '/';
+		// A key followed by a balanced JSON list; brackets in strings do not count.
+		$list_regex = '/"' . preg_quote( $key, '/' ) . '"\s*:\s*(\[(?:[^\[\]"]++|"(?:[^"\\\\]|\\\\.)*+"|(?1))*+\])/s';
+
+		$count = preg_match_all( $list_regex, $this->content, $lists, PREG_OFFSET_CAPTURE );
+		if ( false === $count ) {
+			// Too complex for PCRE: the first match in the file is a fair guess.
+			return $this->line_of_pattern( $slug_regex );
+		}
+		foreach ( $lists[1] as $list ) {
+			if ( preg_match( $slug_regex, $list[0], $match, PREG_OFFSET_CAPTURE ) ) {
+				return $this->line_of( $list[1] + $match[0][1] );
+			}
+		}
+		return 0;
+	}
+
+	/**
+	 * Replaces CSS comments with spaces, so that what they mention does not
+	 * count as code. Line breaks stay, so line numbers do not change.
+	 *
+	 * @param string $css CSS.
+	 * @return string
+	 */
+	public static function blank_css_comments( $css ) {
+		// Strings and url() are matched first: a comment cannot start in them.
+		$blanked = preg_replace_callback(
+			'~"(?:[^"\\\\\n]|\\\\.)*+"|\'(?:[^\'\\\\\n]|\\\\.)*+\'|url\(\s*+[^"\'\s)][^)]*+\)|/\*.*?(?:\*/|$)~is',
+			function ( $token ) {
+				return 0 === strpos( $token[0], '/*' ) ? preg_replace( '/[^\n]/', ' ', $token[0] ) : $token[0];
+			},
+			(string) $css
+		);
+		return null === $blanked ? (string) $css : $blanked;
+	}
+
+	/**
 	 * Walks a style attribute and records literal colours, font sizes and spacing values.
 	 *
 	 * @param array    $node     Current node.

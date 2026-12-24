@@ -66,6 +66,12 @@ class Settings {
 		add_action( 'admin_post_' . self::CLEAR_ACTION, array( $this, 'handle_clear' ) );
 		add_action( 'admin_post_' . self::RESET_ACTION, array( $this, 'handle_reset' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( MORBEUS_DEVTOOLS_FILE ), array( $this, 'action_links' ) );
+
+		// Added here, not by the modules, so that the result of a module that
+		// was disabled later can still be cleared.
+		foreach ( array( Modules\Lint\Lint_Module::class, Modules\Pre_Launch\Pre_Launch_Module::class ) as $module ) {
+			add_filter( 'morbeus_devtools_saved_results', array( $module, 'add_saved_result' ), 5 );
+		}
 	}
 
 	/**
@@ -118,7 +124,7 @@ class Settings {
 	}
 
 	/**
-	 * Saved results that can be cleared, from the enabled modules.
+	 * Saved results that can be cleared.
 	 *
 	 * @return array<string, array{label: string, time: int|null, detail: string, clear: callable}>
 	 */
@@ -278,9 +284,7 @@ class Settings {
 				<?php submit_button(); ?>
 			</form>
 
-			<?php if ( $results ) : ?>
-				<?php $this->render_saved_results( $results ); ?>
-			<?php endif; ?>
+			<?php $this->render_saved_results( $results ); ?>
 
 			<?php $this->render_reset_card(); ?>
 		</div>
@@ -885,6 +889,16 @@ class Settings {
 	 * @return void
 	 */
 	private function render_saved_results( array $results ) {
+		// A disabled module has a row only while there is something to clear.
+		$modules = $this->modules->all();
+		foreach ( $results as $id => $result ) {
+			if ( null === $result['time'] && isset( $modules[ $id ] ) && ! $this->modules->is_enabled( $id ) ) {
+				unset( $results[ $id ] );
+			}
+		}
+		if ( ! $results ) {
+			return;
+		}
 		?>
 		<section class="morbeus-devtools-card is-flush morbeus-devtools-settings__results" aria-labelledby="morbeus-devtools-settings-results">
 			<div class="morbeus-devtools-card__bar">
