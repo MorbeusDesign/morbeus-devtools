@@ -10,7 +10,7 @@ Morbeus DevTools is a single WordPress plugin made of small, independently activ
 
 The plugin is **generic**: it is not tied to any specific theme. Every check reads its configuration from the active theme's `theme.json` or from an optional configuration file, never from hard-coded paths, slugs or tokens.
 
-> **Status:** early development, not released yet. All four modules work: **Lint** (`wp devtools lint` and its admin tab), **Alt-text guard** (editor checks and `wp devtools alt-text report`), **Site status** and **Pre-launch check**, together with the [DevTools page](#the-devtools-page), its settings and the [dashboard widget](#the-dashboard-widget). The next step is the 1.0 release. See the [roadmap](#roadmap).
+> **Status:** version 1.0.0, the first public release. It includes four modules: **Lint** (`wp devtools lint` and its admin tab), **Alt-text guard** (editor checks and `wp devtools alt-text report`), **Site status** and **Pre-launch check**, together with the [DevTools page](#the-devtools-page), its settings and the [dashboard widget](#the-dashboard-widget). To install it, see [Installation](#installation).
 
 ---
 
@@ -391,11 +391,9 @@ Tested up to WordPress 7.2.
 
 ## Installation
 
-The plugin is not yet released. Once a first version is available:
-
 **From a release ZIP**
 
-1. Download the latest release ZIP from the [Releases](../../releases) page.
+1. Download `morbeus-devtools-<version>.zip` from the [latest release](../../releases/latest). Do not use GitHub's automatic "Source code" archives: their folder name contains the version, so WordPress would install each version as a separate plugin.
 2. In the WordPress admin, go to **Plugins → Add New → Upload Plugin** and upload the ZIP.
 3. Activate **Morbeus DevTools**.
 
@@ -755,6 +753,7 @@ morbeus-devtools/
 ├── docs/                             # Project and design notes
 │   └── images/                       # Diagrams and screenshots used in this README
 ├── phpcs.xml.dist                    # WordPress Coding Standards ruleset
+├── LICENSE                           # GNU General Public License, version 2
 ├── readme.txt                        # WordPress.org format
 └── README.md                         # This file
 ```
@@ -850,13 +849,21 @@ The two tab scripts follow the WordPress JavaScript coding standards (`@wordpres
 
 To try the lint command itself on the fixture, copy `tests/fixtures/lint-fixture` into `wp-content/themes/` of a development site and run `wp devtools lint --theme=lint-fixture`: it reports 5 errors and 9 warnings and exits with code `1`. The `tests/` folder is left out of release archives (`.gitattributes`).
 
+### Building the release ZIP
+
+The version number is in three places that must match: the plugin header and `MORBEUS_DEVTOOLS_VERSION` in `morbeus-devtools.php`, and `Stable tag` in `readme.txt`. The `.pot` and `.po` headers follow when the [translations](#translations) are regenerated. The ZIP is built from the tag, so it holds only committed files, without the paths marked `export-ignore` in `.gitattributes`:
+
+```bash
+git archive --format=zip --prefix=morbeus-devtools/ --output=../morbeus-devtools-1.0.0.zip v1.0.0
+```
+
 Deactivating the plugin keeps its data. Deleting it from the Plugins screen runs `uninstall.php`, which always removes the saved results (the `morbeus_devtools_lint` and `morbeus_devtools_pre_launch` transients) and, unless **Keep the settings** was chosen in the Settings view, the `morbeus_devtools_modules` and `morbeus_devtools_settings` options; on a multisite network it does this on every site, following each site's choice. The plugin stores nothing else.
 
 ---
 
 ## Roadmap
 
-<p align="center"><img src="docs/images/roadmap.svg" alt="Roadmap: 0.1 scaffold, 0.2 lint, 0.3 alt-text guard, 0.4 site status and 0.5 DevTools page are done; the 1.0 release is next: version number and ZIP on GitHub." width="760"></p>
+<p align="center"><img src="docs/images/roadmap.svg" alt="Roadmap: 0.1 scaffold, 0.2 lint, 0.3 alt-text guard, 0.4 site status and 0.5 DevTools page and 1.0, the first public release, are done." width="760"></p>
 
 | Milestone | Scope |
 | --- | --- |
@@ -865,7 +872,7 @@ Deactivating the plugin keeps its data. Deleting it from the Plugins screen runs
 | **0.3** (done) | Alt-text guard: editor notice, pre-publish check, sidebar panel, decorative flag (core's `isDecorative` on WordPress 7.1+), `wp devtools alt-text report`. |
 | **0.4** (done) | Site status dashboard widget: theme, versions, debug flags, environment and development mode, permalinks and caching hints. |
 | **0.5** (done) | DevTools page with a Settings view and tabs: Site status, Lint with an *Analyse theme* button over REST, Pre-launch check (search engines, keys and salts, permissions, PHP limits, templates changed in the Site Editor); Site Health tests for lint errors, file editors and template overrides. Dashboard widget as a traffic light (one score, one row per area, cached results only); the details live on the page. |
-| **1.0** (next) | First public release: version number, changelog and release ZIP on GitHub. The configuration file, the German and Italian translations and `readme.txt` are already in place. |
+| **1.0** (done) | First public release: version number, changelog and release ZIP on GitHub, with the German and Italian translations. |
 
 See [`docs/project-setup.md`](docs/project-setup.md) for the ground rules and the workflow.
 
