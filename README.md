@@ -856,7 +856,7 @@ Deactivating the plugin keeps its data. Deleting it from the Plugins screen runs
 
 ## Roadmap
 
-<p align="center"><img src="docs/images/roadmap.svg" alt="Roadmap: 0.1 scaffold, 0.2 lint, 0.3 alt-text guard, 0.4 site status and 0.5 DevTools page are done; the 1.0 release is next." width="760"></p>
+<p align="center"><img src="docs/images/roadmap.svg" alt="Roadmap: 0.1 scaffold, 0.2 lint, 0.3 alt-text guard, 0.4 site status and 0.5 DevTools page are done; the 1.0 release is next: version number and ZIP on GitHub." width="760"></p>
 
 | Milestone | Scope |
 | --- | --- |
@@ -865,7 +865,7 @@ Deactivating the plugin keeps its data. Deleting it from the Plugins screen runs
 | **0.3** (done) | Alt-text guard: editor notice, pre-publish check, sidebar panel, decorative flag (core's `isDecorative` on WordPress 7.1+), `wp devtools alt-text report`. |
 | **0.4** (done) | Site status dashboard widget: theme, versions, debug flags, environment and development mode, permalinks and caching hints. |
 | **0.5** (done) | DevTools page with a Settings view and tabs: Site status, Lint with an *Analyse theme* button over REST, Pre-launch check (search engines, keys and salts, permissions, PHP limits, templates changed in the Site Editor); Site Health tests for lint errors, file editors and template overrides. Dashboard widget as a traffic light (one score, one row per area, cached results only); the details live on the page. |
-| **1.0** | Stabilised configuration format, translations, `readme.txt`, first public release. |
+| **1.0** (next) | First public release: version number, changelog and release ZIP on GitHub. The configuration file, the German and Italian translations and `readme.txt` are already in place. |
 
 See [`docs/project-setup.md`](docs/project-setup.md) for the ground rules and the workflow.
 
