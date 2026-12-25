@@ -3,3 +3,5 @@
 /.gitattributes export-ignore
 /.github export-ignore
 /docs export-ignore
+# Its images are not in the archive; readme.txt is the WordPress readme.
+/README.md export-ignore
