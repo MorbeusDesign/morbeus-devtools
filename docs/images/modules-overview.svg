@@ -32,7 +32,7 @@
 <line x1="406" y1="248" x2="720" y2="248" stroke="#d0d7de"/>
 <text x="406" y="270" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="start">wp devtools alt-text report</text>
 <rect x="24" y="304" width="346" height="206" rx="10" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
-<text x="40" y="332" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Site status widget</text>
+<text x="40" y="332" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Site status</text>
 <text x="40" y="352" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">site-status</text>
 <rect x="266" y="364" width="88" height="22" rx="11" fill="#f6f8fa" stroke="#d0d7de"/>
 <text x="310.0" y="379" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#59636e" text-anchor="middle">v0.4 · 0.5</text>
@@ -42,7 +42,7 @@
 <text x="40" y="430" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="start">and caching hints with a score gauge.</text>
 <text x="40" y="448" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1f2328" text-anchor="start">Read-only.</text>
 <line x1="40" y1="472" x2="354" y2="472" stroke="#d0d7de"/>
-<text x="40" y="494" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="start">Dashboard · DevTools &gt; Overview</text>
+<text x="40" y="494" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="start">Dashboard · DevTools &gt; Site status</text>
 <rect x="390" y="304" width="346" height="206" rx="10" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
 <text x="406" y="332" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Pre-launch check</text>
 <text x="406" y="352" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">pre-launch</text>

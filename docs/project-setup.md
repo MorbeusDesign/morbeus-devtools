@@ -1,6 +1,6 @@
 # Project setup and roadmap
 
-This document records how Morbeus DevTools is organised and the order in which its modules will be built.
+This document records how Morbeus DevTools is organised and the order in which its modules are built.
 
 ## Goal
 
@@ -28,8 +28,11 @@ Development is tested against a local WordPress installation running a block the
 
 ## Roadmap
 
+Steps 1 to 5 are done; the 1.0 release is next.
+
 1. **Scaffold** — plugin header, bootstrap, module loader, base module class, settings to enable/disable modules.
 2. **Lint module (first)** — WP-CLI command `wp devtools lint`: unknown presets, hard-coded values that match a preset, unused presets, `theme.json` schema/version checks; table and JSON output; CI-friendly exit codes.
 3. **Alt-text guard** — block editor notice and pre-publish check for images without alt text, explicit "decorative" option, read-only CLI report.
-4. **Site status widget** — admin dashboard widget summarising theme, versions, debug flags, environment type and caching hints.
-5. **1.0 release** — stable configuration format, translations (`.pot`), `readme.txt`, first public release.
+4. **Site status** — report on theme, versions, debug flags, environment type and caching hints, summarised in the dashboard widget.
+5. **DevTools page and Pre-launch check** — one admin page with a tab per module and a Settings view; go-live checks for search engines, keys and salts, permissions and PHP limits.
+6. **1.0 release** — stable configuration format, translations (`.pot`), `readme.txt`, first public release.
